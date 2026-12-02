@@ -1,0 +1,48 @@
+== ./cpuloop4
+6404045639,,cpu_core/cycles/u,3787459750,99.00,, 6402610517,,cpu_core/instructions/u,3787459750,99.00,, 3789.07,msec,task-clock:u,3789070791,100.00,, 
+== python3 cpuloop.py
+4088123542,,cpu_core/cycles/u,2421715846,100.00,, 22180914792,,cpu_core/instructions/u,2421715846,100.00,, 2421.72,msec,task-clock:u,2421715846,100.00,, 
+== ./ipc_heavy
+8004641659,,cpu_core/cycles/u,4733211367,99.00,, 18002611514,,cpu_core/instructions/u,4733211367,99.00,, 4735.00,msec,task-clock:u,4734997652,100.00,, 
+== ./cpuloop4
+6404296090,,cpu_core/cycles/u,3788416228,99.00,, 6402808991,,cpu_core/instructions/u,3788416228,99.00,, 3788.43,msec,task-clock:u,3788426488,100.00,, 
+== python3 cpuloop.py
+4241828544,,cpu_core/cycles/u,2511624733,99.00,, 22850688345,,cpu_core/instructions/u,2511624733,99.00,, 2513.27,msec,task-clock:u,2513271784,100.00,, 
+== ./ipc_heavy
+8004986373,,cpu_core/cycles/u,4734705674,99.00,, 18002809976,,cpu_core/instructions/u,4734705674,99.00,, 4735.43,msec,task-clock:u,4735429624,100.00,, 
+== ./cpuloop4
+6404073716,,cpu_core/cycles/u,3787545236,99.00,, 6402610523,,cpu_core/instructions/u,3787545236,99.00,, 3789.25,msec,task-clock:u,3789251834,100.00,, 
+== python3 cpuloop.py
+4157293433,,cpu_core/cycles/u,2462822843,99.00,, 22360814740,,cpu_core/instructions/u,2462822843,99.00,, 2462.91,msec,task-clock:u,2462910430,100.00,, 
+== ./ipc_heavy
+8005077609,,cpu_core/cycles/u,4734686880,99.00,, 18002809953,,cpu_core/instructions/u,4734686880,99.00,, 4734.85,msec,task-clock:u,4734853359,100.00,, 
+== ./cpuloop4
+6408050928,,cpu_core/cycles/u,3835463320,99.00,, 6402615634,,cpu_core/instructions/u,3835463320,99.00,, 3837.24,msec,task-clock:u,3837237259,100.00,, 
+== python3 cpuloop.py
+4010888907,,cpu_core/cycles/u,2379908308,99.00,, 21850927834,,cpu_core/instructions/u,2379908308,99.00,, 2380.01,msec,task-clock:u,2380009686,100.00,, 
+== ./ipc_heavy
+8005173235,,cpu_core/cycles/u,4733401412,99.00,, 18002611498,,cpu_core/instructions/u,4733401412,99.00,, 4735.31,msec,task-clock:u,4735314487,100.00,, 
+== ./cpuloop4
+6404578306,,cpu_core/cycles/u,3788190923,99.00,, 6402610528,,cpu_core/instructions/u,3788190923,99.00,, 3789.99,msec,task-clock:u,3789990543,100.00,, 
+== python3 cpuloop.py
+4029240687,,cpu_core/cycles/u,2386449415,99.00,, 21850936937,,cpu_core/instructions/u,2386449415,99.00,, 2387.15,msec,task-clock:u,2387148650,100.00,, 
+== ./ipc_heavy
+8005256373,,cpu_core/cycles/u,4733883090,99.00,, 18002611511,,cpu_core/instructions/u,4733883090,99.00,, 4735.49,msec,task-clock:u,4735487305,100.00,, 
+== ./cpuloop4
+6407431451,,cpu_core/cycles/u,3797265173,99.00,, 6402610540,,cpu_core/instructions/u,3797265173,99.00,, 3798.98,msec,task-clock:u,3798980120,100.00,, 
+== python3 cpuloop.py
+4009748862,,cpu_core/cycles/u,2374115814,99.00,, 21850673834,,cpu_core/instructions/u,2374115814,99.00,, 2375.93,msec,task-clock:u,2375926490,100.00,, 
+== ./ipc_heavy
+8008004277,,cpu_core/cycles/u,4739518552,99.00,, 18002809964,,cpu_core/instructions/u,4739518552,99.00,, 4739.61,msec,task-clock:u,4739608163,100.00,, 
+== ./cpuloop4
+6405188689,,cpu_core/cycles/u,3791029625,99.00,, 6402610529,,cpu_core/instructions/u,3791029625,99.00,, 3792.65,msec,task-clock:u,3792650485,100.00,, 
+== python3 cpuloop.py
+4076549864,,cpu_core/cycles/u,2414519750,99.00,, 22000883942,,cpu_core/instructions/u,2414519750,99.00,, 2414.54,msec,task-clock:u,2414535418,100.00,, 
+== ./ipc_heavy
+8007782154,,cpu_core/cycles/u,4738897180,99.00,, 18002611504,,cpu_core/instructions/u,4738897180,99.00,, 4740.74,msec,task-clock:u,4740742536,100.00,, 
+== ./cpuloop4
+6405197198,,cpu_core/cycles/u,3791948880,99.00,, 6402610516,,cpu_core/instructions/u,3791948880,99.00,, 3793.62,msec,task-clock:u,3793621772,100.00,, 
+== python3 cpuloop.py
+4260179738,,cpu_core/cycles/u,2523229626,99.00,, 22820856581,,cpu_core/instructions/u,2523229626,99.00,, 2523.99,msec,task-clock:u,2523987735,100.00,, 
+== ./ipc_heavy
+8007805356,,cpu_core/cycles/u,4740177498,99.00,, 18002611493,,cpu_core/instructions/u,4740177498,99.00,, 4741.79,msec,task-clock:u,4741791248,100.00,, 

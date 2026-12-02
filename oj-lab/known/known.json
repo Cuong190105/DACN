@@ -1,0 +1,7 @@
+[
+ {"name":"cpp_cpuloop","files":["cpuloop"],"cmd":["./cpuloop"]},
+ {"name":"py_cpuloop","files":["cpuloop.py"],"cmd":["python3","cpuloop.py"]},
+ {"name":"cpp_mem100","files":["mem100"],"cmd":["./mem100"]},
+ {"name":"java_cpuloop","files":["CpuLoop.class"],"cmd":["java","-cp",".","CpuLoop"]},
+ {"name":"java_alloc","files":["AllocHeavy.class"],"cmd":["java","-cp",".","AllocHeavy"]}
+]
