@@ -1,0 +1,32 @@
+# Language registry. {src} = saved source file, {out} = build dir, {main} = main class / file.
+# Java: fixed -Xmx (as OJs do), otherwise the JVM sizes its heap from the cgroup memory limit,
+# which made java_alloc 440-470 ms vs ~310 ms (oj_context.md §11). -p must allow JVM threads.
+languages:
+  cpp:
+    name: C++20
+    version: g++ 16.2
+    source_name: main.cpp
+    compile_cmd: [g++, -O2, -std=c++20, -o, "{out}/main", "{src}"]
+    run_cmd: [./main]
+    artifacts: [main]
+    procs: 1
+    tl_mult: 1.0
+  java:
+    name: Java
+    version: system
+    source_name: Main.java
+    compile_cmd: [javac, -nowarn, -d, "{out}", "{src}"]
+    run_cmd: [java, -Xmx768m, -Xss64m, -cp, ., "{main}"]
+    artifacts: ["*.class"]
+    procs: 64
+    mem_extra_kb: 1048576
+    tl_mult: 2.0
+  py:
+    name: Python 3
+    version: "3.14"
+    source_name: main.py
+    compile_cmd: [python3, -m, py_compile, "{src}"]   # syntax check only
+    run_cmd: [python3, main.py]
+    artifacts: [main.py]
+    procs: 1
+    tl_mult: 3.0

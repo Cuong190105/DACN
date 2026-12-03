@@ -1,0 +1,284 @@
+{
+ "_comment": "Evaluation set: e1 LCS (compute, cache-resident; B = full table), e2 BFS on a random graph (memory latency; B = adjacency lists), e3 prefix sums with one output line per input (I/O, syscalls; B = flush per line). Python runs only t1 of e1/e2.",
+ "mem_kb": 1048576,
+ "tests": {
+  "e1": [
+   "t1",
+   "t2"
+  ],
+  "e2": [
+   "t1",
+   "t2"
+  ],
+  "e3": [
+   "t1",
+   "t2"
+  ]
+ },
+ "submissions": [
+  {
+   "id": "e1_cpp_A",
+   "problem": "e1",
+   "lang": "cpp",
+   "variant": "A",
+   "files": [
+    "bin/e1_cpp_A"
+   ],
+   "cmd": [
+    "./e1_cpp_A"
+   ]
+  },
+  {
+   "id": "e1_java_A",
+   "problem": "e1",
+   "lang": "java",
+   "variant": "A",
+   "files": [
+    "bin/E1A.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "E1A"
+   ]
+  },
+  {
+   "id": "e1_py_A",
+   "problem": "e1",
+   "lang": "py",
+   "variant": "A",
+   "files": [
+    "bin/e1_py_A.py"
+   ],
+   "cmd": [
+    "python3",
+    "e1_py_A.py"
+   ],
+   "tests": [
+    "t1"
+   ]
+  },
+  {
+   "id": "e1_cpp_B",
+   "problem": "e1",
+   "lang": "cpp",
+   "variant": "B",
+   "files": [
+    "bin/e1_cpp_B"
+   ],
+   "cmd": [
+    "./e1_cpp_B"
+   ]
+  },
+  {
+   "id": "e1_java_B",
+   "problem": "e1",
+   "lang": "java",
+   "variant": "B",
+   "files": [
+    "bin/E1B.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "E1B"
+   ]
+  },
+  {
+   "id": "e1_py_B",
+   "problem": "e1",
+   "lang": "py",
+   "variant": "B",
+   "files": [
+    "bin/e1_py_B.py"
+   ],
+   "cmd": [
+    "python3",
+    "e1_py_B.py"
+   ],
+   "tests": [
+    "t1"
+   ]
+  },
+  {
+   "id": "e2_cpp_A",
+   "problem": "e2",
+   "lang": "cpp",
+   "variant": "A",
+   "files": [
+    "bin/e2_cpp_A"
+   ],
+   "cmd": [
+    "./e2_cpp_A"
+   ]
+  },
+  {
+   "id": "e2_java_A",
+   "problem": "e2",
+   "lang": "java",
+   "variant": "A",
+   "files": [
+    "bin/E2A.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "E2A"
+   ]
+  },
+  {
+   "id": "e2_py_A",
+   "problem": "e2",
+   "lang": "py",
+   "variant": "A",
+   "files": [
+    "bin/e2_py_A.py"
+   ],
+   "cmd": [
+    "python3",
+    "e2_py_A.py"
+   ],
+   "tests": [
+    "t1"
+   ]
+  },
+  {
+   "id": "e2_cpp_B",
+   "problem": "e2",
+   "lang": "cpp",
+   "variant": "B",
+   "files": [
+    "bin/e2_cpp_B"
+   ],
+   "cmd": [
+    "./e2_cpp_B"
+   ]
+  },
+  {
+   "id": "e2_java_B",
+   "problem": "e2",
+   "lang": "java",
+   "variant": "B",
+   "files": [
+    "bin/E2B.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "E2B"
+   ]
+  },
+  {
+   "id": "e2_py_B",
+   "problem": "e2",
+   "lang": "py",
+   "variant": "B",
+   "files": [
+    "bin/e2_py_B.py"
+   ],
+   "cmd": [
+    "python3",
+    "e2_py_B.py"
+   ],
+   "tests": [
+    "t1"
+   ]
+  },
+  {
+   "id": "e3_cpp_A",
+   "problem": "e3",
+   "lang": "cpp",
+   "variant": "A",
+   "files": [
+    "bin/e3_cpp_A"
+   ],
+   "cmd": [
+    "./e3_cpp_A"
+   ]
+  },
+  {
+   "id": "e3_java_A",
+   "problem": "e3",
+   "lang": "java",
+   "variant": "A",
+   "files": [
+    "bin/E3A.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "E3A"
+   ]
+  },
+  {
+   "id": "e3_py_A",
+   "problem": "e3",
+   "lang": "py",
+   "variant": "A",
+   "files": [
+    "bin/e3_py_A.py"
+   ],
+   "cmd": [
+    "python3",
+    "e3_py_A.py"
+   ]
+  },
+  {
+   "id": "e3_cpp_B",
+   "problem": "e3",
+   "lang": "cpp",
+   "variant": "B",
+   "files": [
+    "bin/e3_cpp_B"
+   ],
+   "cmd": [
+    "./e3_cpp_B"
+   ]
+  },
+  {
+   "id": "e3_java_B",
+   "problem": "e3",
+   "lang": "java",
+   "variant": "B",
+   "files": [
+    "bin/E3B.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "E3B"
+   ]
+  },
+  {
+   "id": "e3_py_B",
+   "problem": "e3",
+   "lang": "py",
+   "variant": "B",
+   "files": [
+    "bin/e3_py_B.py"
+   ],
+   "cmd": [
+    "python3",
+    "e3_py_B.py"
+   ]
+  }
+ ]
+}

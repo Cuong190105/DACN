@@ -1,0 +1,47 @@
+# Worker profiles. The worker RECORDS the actual hardware state and flags a mismatch with
+# expect_no_turbo; it changes no_turbo only inside an experiment segment that asks for it
+# (`set_no_turbo`, needs sudo), and restores the original value afterwards.
+# box: isolate box; its boxN.cpus in /usr/local/etc/isolate must equal cpu (box1.cpus = 2).
+# CPU 3 is the SMT sibling of CPU 2 and is left idle by convention.
+profiles:
+  default:
+    backend: isolate
+    box: 1
+    cpu: 2
+    expect_no_turbo: 0
+    cooldown_s: 0
+    perf: true
+    sample_ms: 50
+  controlled:
+    backend: isolate
+    box: 1
+    cpu: 2
+    expect_no_turbo: 1
+    set_no_turbo: 1
+    cooldown_s: 2
+    perf: true
+    sample_ms: 50
+  turbo:            # same as default, but an experiment segment forces turbo on
+    backend: isolate
+    box: 1
+    cpu: 2
+    expect_no_turbo: 0
+    set_no_turbo: 0
+    cooldown_s: 0
+    perf: true
+    sample_ms: 50
+  realistic:        # box 9 has no cpus line: the scheduler may use P- and E-cores
+    backend: isolate
+    box: 9
+    cpu: null
+    expect_no_turbo: 0
+    cooldown_s: 0
+    perf: true
+    sample_ms: 50
+  direct:           # measurement only, NOT a sandbox
+    backend: direct
+    cpu: 2
+    expect_no_turbo: null
+    cooldown_s: 0
+    perf: true
+    sample_ms: 50

@@ -1,0 +1,1342 @@
+== block 1/4: B = cpp_cpuloop,java_alloc for 180s, turbo on
+  cooling: 70.0°C, 0s
+  cooling: 51.0°C, 10s
+  cooling: 51.0°C, 20s
+  cooling: 50.0°C, 30s
+  cooling: 50.0°C, 40s
+  cooling: 50.0°C, 50s
+  cooling: 49.0°C, 60s
+  cooling: 50.0°C, 70s
+  cooling: 50.0°C, 80s
+  cooling: 50.0°C, 90s
+  cooling: 50.0°C, 100s
+  cooling: 49.0°C, 110s
+[B0    0.0s] cpp_cpuloop    pinned    tc=  365.8 eff=4.38 Tmax=44.0 thr_ms=0 W=13.3 
+[B0    0.4s] java_alloc     pinned    tc=  368.7 eff=3.12 Tmax=44.0 thr_ms=0 W=20.6 MultiCoreTurbo:33%
+[B0    0.9s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=59.0 thr_ms=0 W=13.3 MultiCoreTurbo:12%
+[B0    1.3s] java_alloc     pinned    tc=  350.8 eff=3.21 Tmax=59.0 thr_ms=0 W=20.1 MultiCoreTurbo:12%
+[B0    1.7s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=59.0 thr_ms=0 W=13.5 
+[B0    2.1s] java_alloc     pinned    tc=  357.5 eff=3.21 Tmax=59.0 thr_ms=0 W=20.2 
+[B0    2.5s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=59.0 thr_ms=0 W=13.5 MultiCoreTurbo:12%
+[B0    2.9s] java_alloc     pinned    tc=  354.1 eff=3.21 Tmax=68.0 thr_ms=0 W=20.2 MultiCoreTurbo:12%
+[B0    3.3s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=68.0 thr_ms=0 W=13.5 MultiCoreTurbo:38%
+[B0    3.7s] java_alloc     pinned    tc=  354.7 eff=3.21 Tmax=68.0 thr_ms=0 W=20.3 
+[B0    4.1s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=68.0 thr_ms=0 W=13.5 MultiCoreTurbo:12%
+[B0    4.5s] java_alloc     pinned    tc=  351.4 eff=3.19 Tmax=63.0 thr_ms=0 W=20.4 MultiCoreTurbo:25%
+[B0    4.9s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=63.0 thr_ms=0 W=13.7 MultiCoreTurbo:12%
+[B0    5.2s] java_alloc     pinned    tc=  356.7 eff=3.22 Tmax=62.0 thr_ms=0 W=20.1 
+[B0    5.7s] cpp_cpuloop    pinned    tc=  366.3 eff=4.37 Tmax=62.0 thr_ms=0 W=13.6 
+[B0    6.0s] java_alloc     pinned    tc=  355.2 eff=3.21 Tmax=74.0 thr_ms=0 W=20.3 MultiCoreTurbo:38%
+[B0    6.5s] cpp_cpuloop    pinned    tc=  366.8 eff=4.37 Tmax=74.0 thr_ms=0 W=13.7 MultiCoreTurbo:12%
+[B0    6.8s] java_alloc     pinned    tc=  360.7 eff=3.23 Tmax=74.0 thr_ms=0 W=20.3 
+[B0    7.2s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=70.0 thr_ms=0 W=13.5 MultiCoreTurbo:12%
+[B0    7.7s] java_alloc     pinned    tc=  357.7 eff=3.21 Tmax=70.0 thr_ms=0 W=20.4 
+[B0    8.1s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=70.0 thr_ms=0 W=13.8 
+[B0    8.5s] java_alloc     pinned    tc=  359.4 eff=3.21 Tmax=63.0 thr_ms=0 W=20.3 MultiCoreTurbo:12%
+[B0    8.9s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=63.0 thr_ms=0 W=13.5 MultiCoreTurbo:12%
+[B0    9.3s] java_alloc     pinned    tc=  362.7 eff=3.23 Tmax=63.0 thr_ms=0 W=20.4 
+[B0    9.7s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=63.0 thr_ms=0 W=13.6 
+[B0   10.1s] java_alloc     pinned    tc=  352.7 eff=3.21 Tmax=75.0 thr_ms=0 W=20.4 
+[B0   10.5s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=75.0 thr_ms=0 W=13.8 
+[B0   10.9s] java_alloc     pinned    tc=  354.4 eff=3.22 Tmax=75.0 thr_ms=0 W=20.5 
+[B0   11.3s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=64.0 thr_ms=0 W=14.2 
+[B0   11.7s] java_alloc     pinned    tc=  355.9 eff=3.22 Tmax=64.0 thr_ms=0 W=20.8 Amps:12%
+[B0   12.1s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=66.0 thr_ms=0 W=14.0 
+[B0   12.4s] java_alloc     pinned    tc=  354.3 eff=3.20 Tmax=66.0 thr_ms=0 W=20.6 
+[B0   12.9s] cpp_cpuloop    pinned    tc=  367.4 eff=4.36 Tmax=66.0 thr_ms=0 W=14.0 Amps:12%
+[B0   13.2s] java_alloc     pinned    tc=  355.3 eff=3.23 Tmax=75.0 thr_ms=0 W=20.6 
+[B0   13.7s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=75.0 thr_ms=0 W=13.7 
+[B0   14.1s] java_alloc     pinned    tc=  357.4 eff=3.21 Tmax=75.0 thr_ms=0 W=20.5 
+[B0   14.4s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=72.0 thr_ms=0 W=13.9 
+[B0   14.8s] java_alloc     pinned    tc=  362.1 eff=3.23 Tmax=72.0 thr_ms=0 W=20.5 
+[B0   15.3s] cpp_cpuloop    pinned    tc=  366.8 eff=4.37 Tmax=72.0 thr_ms=0 W=13.9 
+[B0   15.7s] java_alloc     pinned    tc=  351.2 eff=3.21 Tmax=67.0 thr_ms=0 W=20.8 
+[B0   16.1s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=67.0 thr_ms=0 W=13.8 
+[B0   16.4s] java_alloc     pinned    tc=  358.2 eff=3.21 Tmax=57.0 thr_ms=0 W=20.7 
+[B0   16.9s] cpp_cpuloop    pinned    tc=  367.0 eff=4.36 Tmax=57.0 thr_ms=0 W=13.9 
+[B0   17.3s] java_alloc     pinned    tc=  353.5 eff=3.21 Tmax=76.0 thr_ms=0 W=20.6 
+[B0   17.6s] cpp_cpuloop    pinned    tc=  366.3 eff=4.37 Tmax=76.0 thr_ms=0 W=13.9 
+[B0   18.1s] java_alloc     pinned    tc=  353.8 eff=3.21 Tmax=76.0 thr_ms=0 W=20.7 MultiCoreTurbo:12%
+[B0   18.4s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=76.0 thr_ms=0 W=13.9 MultiCoreTurbo:12%
+[B0   18.9s] java_alloc     pinned    tc=  355.2 eff=3.22 Tmax=67.0 thr_ms=0 W=20.8 
+[B0   19.2s] cpp_cpuloop    pinned    tc=  367.0 eff=4.36 Tmax=67.0 thr_ms=0 W=14.0 
+[B0   19.6s] java_alloc     pinned    tc=  355.1 eff=3.20 Tmax=67.0 thr_ms=0 W=20.4 MultiCoreTurbo:25%
+[B0   20.0s] cpp_cpuloop    pinned    tc=  366.3 eff=4.37 Tmax=67.0 thr_ms=0 W=14.1 
+[B0   20.4s] java_alloc     pinned    tc=  354.9 eff=3.22 Tmax=77.0 thr_ms=0 W=20.7 
+[B0   20.8s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=77.0 thr_ms=0 W=14.2 
+[B0   21.2s] java_alloc     pinned    tc=  355.5 eff=3.21 Tmax=77.0 thr_ms=0 W=20.6 
+[B0   21.6s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=75.0 thr_ms=0 W=14.1 
+[B0   22.0s] java_alloc     pinned    tc=  354.9 eff=3.20 Tmax=75.0 thr_ms=0 W=20.7 
+[B0   22.4s] cpp_cpuloop    pinned    tc=  366.8 eff=4.37 Tmax=75.0 thr_ms=0 W=13.8 MultiCoreTurbo:12%
+[B0   22.8s] java_alloc     pinned    tc=  356.1 eff=3.21 Tmax=68.0 thr_ms=0 W=20.6 MultiCoreTurbo:25%
+[B0   23.2s] cpp_cpuloop    pinned    tc=  367.0 eff=4.37 Tmax=68.0 thr_ms=0 W=14.1 
+[B0   23.6s] java_alloc     pinned    tc=  353.8 eff=3.22 Tmax=83.0 thr_ms=0 W=21.0 
+[B0   24.0s] cpp_cpuloop    pinned    tc=  367.1 eff=4.36 Tmax=83.0 thr_ms=0 W=14.0 
+[B0   24.4s] java_alloc     pinned    tc=  349.9 eff=3.19 Tmax=83.0 thr_ms=0 W=20.8 
+[B0   24.8s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=77.0 thr_ms=0 W=14.0 
+[B0   25.2s] java_alloc     pinned    tc=  347.6 eff=3.18 Tmax=77.0 thr_ms=0 W=21.1 
+[B0   25.6s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=77.0 thr_ms=0 W=14.0 
+[B0   26.0s] java_alloc     pinned    tc=  361.4 eff=3.22 Tmax=70.0 thr_ms=0 W=20.8 
+[B0   26.4s] cpp_cpuloop    pinned    tc=  366.9 eff=4.37 Tmax=70.0 thr_ms=0 W=14.3 MultiCoreTurbo:12%
+[B0   26.8s] java_alloc     pinned    tc=  353.6 eff=3.19 Tmax=70.0 thr_ms=0 W=20.8 
+[B0   27.2s] cpp_cpuloop    pinned    tc=  367.3 eff=4.36 Tmax=70.0 thr_ms=0 W=14.1 MultiCoreTurbo:12%
+[B0   27.6s] java_alloc     pinned    tc=  356.1 eff=3.20 Tmax=81.0 thr_ms=0 W=20.7 MultiCoreTurbo:12%
+[B0   28.0s] cpp_cpuloop    pinned    tc=  366.3 eff=4.37 Tmax=81.0 thr_ms=0 W=14.1 
+[B0   28.4s] java_alloc     pinned    tc=  352.8 eff=3.20 Tmax=81.0 thr_ms=0 W=20.9 MultiCoreTurbo:25%
+[B0   28.8s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=81.0 thr_ms=0 W=14.4 MultiCoreTurbo:12%
+[B0   29.2s] java_alloc     pinned    tc=  354.7 eff=3.20 Tmax=74.0 thr_ms=0 W=20.7 MultiCoreTurbo:12%
+[B0   29.6s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=74.0 thr_ms=0 W=14.4 
+[B0   30.0s] java_alloc     pinned    tc=  356.5 eff=3.21 Tmax=70.0 thr_ms=0 W=20.7 
+[B0   30.4s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=70.0 thr_ms=0 W=14.1 
+[B0   30.8s] java_alloc     pinned    tc=  355.8 eff=3.21 Tmax=83.0 thr_ms=0 W=20.7 MultiCoreTurbo:12%
+[B0   31.2s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=83.0 thr_ms=0 W=14.5 MultiCoreTurbo:12%
+[B0   31.6s] java_alloc     pinned    tc=  365.0 eff=3.23 Tmax=83.0 thr_ms=2 W=21.8 MultiCoreTurbo:38%
+[B0   32.0s] cpp_cpuloop    pinned    tc=  367.9 eff=4.35 Tmax=79.0 thr_ms=0 W=15.1 
+[B0   32.4s] java_alloc     pinned    tc=  359.8 eff=3.20 Tmax=79.0 thr_ms=2 W=21.6 
+[B0   32.8s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=79.0 thr_ms=0 W=14.2 MultiCoreTurbo:12%
+[B0   33.2s] java_alloc     pinned    tc=  356.8 eff=3.21 Tmax=74.0 thr_ms=1 W=20.7 
+[B0   33.6s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=74.0 thr_ms=0 W=14.1 Amps:12%
+[B0   34.0s] java_alloc     pinned    tc=  357.6 eff=3.21 Tmax=62.0 thr_ms=3 W=20.6 Amps:12%
+[B0   34.4s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=62.0 thr_ms=0 W=14.3 
+[B0   34.8s] java_alloc     pinned    tc=  357.4 eff=3.21 Tmax=84.0 thr_ms=1 W=20.7 MultiCoreTurbo:12%
+[B0   35.2s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=84.0 thr_ms=0 W=14.1 MultiCoreTurbo:12%
+[B0   35.6s] java_alloc     pinned    tc=  356.0 eff=3.20 Tmax=84.0 thr_ms=4 W=20.8 MultiCoreTurbo:38%
+[B0   36.0s] cpp_cpuloop    pinned    tc=  367.0 eff=4.36 Tmax=84.0 thr_ms=0 W=14.2 MultiCoreTurbo:12%
+[B0   36.4s] java_alloc     pinned    tc=  358.9 eff=3.21 Tmax=74.0 thr_ms=4 W=20.8 
+[B0   36.8s] cpp_cpuloop    pinned    tc=  367.2 eff=4.36 Tmax=74.0 thr_ms=0 W=14.2 
+[B0   37.2s] java_alloc     pinned    tc=  357.6 eff=3.20 Tmax=74.0 thr_ms=3 W=20.7 
+[B0   37.6s] cpp_cpuloop    pinned    tc=  366.9 eff=4.37 Tmax=74.0 thr_ms=0 W=14.7 MultiCoreTurbo:25%
+[B0   38.0s] java_alloc     pinned    tc=  356.3 eff=3.20 Tmax=85.0 thr_ms=2 W=20.8 MultiCoreTurbo:12%
+[B0   38.4s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=85.0 thr_ms=0 W=14.2 
+[B0   38.8s] java_alloc     pinned    tc=  358.4 eff=3.21 Tmax=85.0 thr_ms=4 W=20.8 
+[B0   39.2s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=81.0 thr_ms=0 W=14.4 
+[B0   39.6s] java_alloc     pinned    tc=  360.4 eff=3.22 Tmax=81.0 thr_ms=3 W=20.9 MultiCoreTurbo:38%
+[B0   40.0s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=81.0 thr_ms=0 W=14.6 
+[B0   40.4s] java_alloc     pinned    tc=  356.9 eff=3.19 Tmax=75.0 thr_ms=2 W=20.7 MultiCoreTurbo:25%
+[B0   40.8s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=75.0 thr_ms=0 W=14.4 
+[B0   41.2s] java_alloc     pinned    tc=  359.4 eff=3.19 Tmax=72.0 thr_ms=4 W=20.7 MultiCoreTurbo:12%
+[B0   41.6s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=72.0 thr_ms=0 W=14.4 MultiCoreTurbo:12%
+[B0   42.0s] java_alloc     pinned    tc=  356.8 eff=3.21 Tmax=87.0 thr_ms=4 W=20.9 MultiCoreTurbo:25%
+[B0   42.4s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=87.0 thr_ms=0 W=14.6 
+[B0   42.8s] java_alloc     pinned    tc=  355.9 eff=3.20 Tmax=87.0 thr_ms=2 W=20.8 
+[B0   43.2s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=81.0 thr_ms=0 W=14.1 
+[B0   43.6s] java_alloc     pinned    tc=  357.2 eff=3.21 Tmax=81.0 thr_ms=4 W=20.9 
+[B0   44.0s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=81.0 thr_ms=0 W=14.4 
+[B0   44.4s] java_alloc     pinned    tc=  357.6 eff=3.22 Tmax=75.0 thr_ms=3 W=20.9 MultiCoreTurbo:50%
+[B0   44.8s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=75.0 thr_ms=0 W=14.3 
+[B0   45.2s] java_alloc     pinned    tc=  356.2 eff=3.22 Tmax=64.0 thr_ms=6 W=20.8 
+[B0   45.6s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=64.0 thr_ms=0 W=14.5 
+[B0   46.0s] java_alloc     pinned    tc=  355.8 eff=3.20 Tmax=85.0 thr_ms=5 W=20.8 
+[B0   46.4s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=85.0 thr_ms=0 W=14.4 
+[B0   46.8s] java_alloc     pinned    tc=  363.3 eff=3.21 Tmax=85.0 thr_ms=5 W=21.0 MultiCoreTurbo:25%
+[B0   47.2s] cpp_cpuloop    pinned    tc=  367.1 eff=4.36 Tmax=85.0 thr_ms=0 W=14.6 
+[B0   47.6s] java_alloc     pinned    tc=  357.5 eff=3.21 Tmax=76.0 thr_ms=6 W=20.7 MultiCoreTurbo:12%
+[B0   48.0s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=76.0 thr_ms=0 W=14.3 Amps:12%
+[B0   48.4s] java_alloc     pinned    tc=  356.7 eff=3.21 Tmax=75.0 thr_ms=6 W=20.9 
+[B0   48.8s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=75.0 thr_ms=0 W=14.4 
+[B0   49.2s] java_alloc     pinned    tc=  356.6 eff=3.19 Tmax=88.0 thr_ms=5 W=21.0 
+[B0   49.6s] cpp_cpuloop    pinned    tc=  369.9 eff=4.33 Tmax=88.0 thr_ms=0 W=14.0 PL1:25%,MultiCoreTurbo:12%
+[B0   50.0s] java_alloc     pinned    tc=  361.4 eff=2.91 Tmax=88.0 thr_ms=0 W=18.3 PL1:75%
+[B0   50.4s] cpp_cpuloop    pinned    tc=  390.7 eff=4.10 Tmax=77.0 thr_ms=0 W=12.2 PL1:100%
+[B0   50.8s] java_alloc     pinned    tc=  365.4 eff=2.86 Tmax=77.0 thr_ms=0 W=17.4 PL1:88%,MultiCoreTurbo:12%
+[B0   51.2s] cpp_cpuloop    pinned    tc=  391.2 eff=4.09 Tmax=77.0 thr_ms=0 W=12.2 PL1:100%,MultiCoreTurbo:11%
+[B0   51.7s] java_alloc     pinned    tc=  366.5 eff=2.85 Tmax=71.0 thr_ms=0 W=17.6 PL1:100%
+[B0   52.1s] cpp_cpuloop    pinned    tc=  395.8 eff=4.05 Tmax=74.0 thr_ms=0 W=12.2 PL1:100%
+[B0   52.5s] java_alloc     pinned    tc=  369.3 eff=2.86 Tmax=74.0 thr_ms=0 W=17.4 PL1:100%
+[B0   52.9s] cpp_cpuloop    pinned    tc=  391.8 eff=4.09 Tmax=74.0 thr_ms=0 W=12.0 PL1:100%
+[B0   53.4s] java_alloc     pinned    tc=  366.0 eff=2.87 Tmax=83.0 thr_ms=0 W=17.8 PL1:75%,MultiCoreTurbo:12%
+[B0   53.8s] cpp_cpuloop    pinned    tc=  392.1 eff=4.08 Tmax=83.0 thr_ms=0 W=12.2 PL1:100%
+[B0   54.2s] java_alloc     pinned    tc=  368.9 eff=2.88 Tmax=83.0 thr_ms=0 W=17.3 PL1:100%
+[B0   54.6s] cpp_cpuloop    pinned    tc=  390.7 eff=4.10 Tmax=77.0 thr_ms=0 W=12.3 PL1:100%,MultiCoreTurbo:11%
+[B0   55.0s] java_alloc     pinned    tc=  369.9 eff=2.86 Tmax=77.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0   55.5s] cpp_cpuloop    pinned    tc=  390.6 eff=4.10 Tmax=77.0 thr_ms=0 W=12.2 PL1:100%
+[B0   55.9s] java_alloc     pinned    tc=  366.6 eff=2.87 Tmax=72.0 thr_ms=0 W=17.6 PL1:88%
+[B0   56.3s] cpp_cpuloop    pinned    tc=  391.0 eff=4.10 Tmax=75.0 thr_ms=0 W=12.3 PL1:100%
+[B0   56.7s] java_alloc     pinned    tc=  367.5 eff=2.88 Tmax=75.0 thr_ms=0 W=17.6 PL1:100%
+[B0   57.1s] cpp_cpuloop    pinned    tc=  390.9 eff=4.10 Tmax=75.0 thr_ms=0 W=12.3 PL1:100%,MultiCoreTurbo:22%
+[B0   57.5s] java_alloc     pinned    tc=  370.7 eff=2.90 Tmax=69.0 thr_ms=0 W=17.6 PL1:100%,MultiCoreTurbo:22%
+[B0   58.0s] cpp_cpuloop    pinned    tc=  390.2 eff=4.11 Tmax=69.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:22%
+[B0   58.4s] java_alloc     pinned    tc=  361.5 eff=2.85 Tmax=83.0 thr_ms=0 W=17.6 PL1:88%
+[B0   58.8s] cpp_cpuloop    pinned    tc=  390.4 eff=4.10 Tmax=83.0 thr_ms=0 W=12.3 PL1:100%,MultiCoreTurbo:11%
+[B0   59.2s] java_alloc     pinned    tc=  370.3 eff=2.89 Tmax=83.0 thr_ms=0 W=17.5 PL1:89%,MultiCoreTurbo:11%
+[B0   59.6s] cpp_cpuloop    pinned    tc=  389.6 eff=4.11 Tmax=79.0 thr_ms=0 W=12.8 PL1:100%,MultiCoreTurbo:11%
+[B0   60.1s] java_alloc     pinned    tc=  375.4 eff=2.79 Tmax=79.0 thr_ms=0 W=17.8 PL1:89%,MultiCoreTurbo:11%
+[B0   60.5s] cpp_cpuloop    pinned    tc=  402.5 eff=3.98 Tmax=79.0 thr_ms=0 W=12.2 PL1:100%
+[B0   60.9s] java_alloc     pinned    tc=  371.8 eff=2.84 Tmax=71.0 thr_ms=0 W=17.2 PL1:100%
+[B0   61.3s] cpp_cpuloop    pinned    tc=  392.3 eff=4.08 Tmax=72.0 thr_ms=0 W=12.5 PL1:100%
+[B0   61.8s] java_alloc     pinned    tc=  376.1 eff=2.88 Tmax=72.0 thr_ms=0 W=17.6 PL1:100%
+[B0   62.2s] cpp_cpuloop    pinned    tc=  392.0 eff=4.09 Tmax=72.0 thr_ms=0 W=12.1 PL1:100%,MultiCoreTurbo:11%
+[B0   62.6s] java_alloc     pinned    tc=  367.5 eff=2.88 Tmax=85.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:38%
+[B0   63.0s] cpp_cpuloop    pinned    tc=  390.9 eff=4.10 Tmax=85.0 thr_ms=0 W=12.5 PL1:100%
+[B0   63.4s] java_alloc     pinned    tc=  368.8 eff=2.88 Tmax=85.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:22%
+[B0   63.9s] cpp_cpuloop    pinned    tc=  390.0 eff=4.11 Tmax=80.0 thr_ms=0 W=12.3 PL1:89%
+[B0   64.3s] java_alloc     pinned    tc=  366.9 eff=2.89 Tmax=80.0 thr_ms=0 W=17.6 PL1:62%,MultiCoreTurbo:25%
+[B0   64.7s] cpp_cpuloop    pinned    tc=  388.3 eff=4.12 Tmax=80.0 thr_ms=0 W=12.5 PL1:89%
+[B0   65.1s] java_alloc     pinned    tc=  368.5 eff=2.87 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%
+[B0   65.5s] cpp_cpuloop    pinned    tc=  390.0 eff=4.11 Tmax=72.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   66.0s] java_alloc     pinned    tc=  366.0 eff=2.89 Tmax=72.0 thr_ms=0 W=17.7 PL1:88%
+[B0   66.4s] cpp_cpuloop    pinned    tc=  387.6 eff=4.13 Tmax=72.0 thr_ms=0 W=12.4 PL1:89%
+[B0   66.8s] java_alloc     pinned    tc=  367.5 eff=2.89 Tmax=66.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:11%
+[B0   67.2s] cpp_cpuloop    pinned    tc=  387.5 eff=4.13 Tmax=66.0 thr_ms=0 W=12.3 PL1:89%
+[B0   67.6s] java_alloc     pinned    tc=  368.6 eff=2.90 Tmax=79.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B0   68.0s] cpp_cpuloop    pinned    tc=  391.0 eff=4.10 Tmax=79.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:22%
+[B0   68.5s] java_alloc     pinned    tc=  366.8 eff=2.88 Tmax=79.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B0   68.9s] cpp_cpuloop    pinned    tc=  389.0 eff=4.12 Tmax=67.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:11%
+[B0   69.3s] java_alloc     pinned    tc=  359.9 eff=2.87 Tmax=67.0 thr_ms=0 W=17.9 PL1:75%,MultiCoreTurbo:25%
+[B0   69.7s] cpp_cpuloop    pinned    tc=  389.7 eff=4.11 Tmax=71.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   70.1s] java_alloc     pinned    tc=  368.4 eff=2.90 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%
+[B0   70.5s] cpp_cpuloop    pinned    tc=  388.7 eff=4.12 Tmax=72.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   71.0s] java_alloc     pinned    tc=  366.5 eff=2.89 Tmax=72.0 thr_ms=0 W=17.8 PL1:88%
+[B0   71.4s] cpp_cpuloop    pinned    tc=  387.1 eff=4.14 Tmax=72.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B0   71.8s] java_alloc     pinned    tc=  372.9 eff=2.92 Tmax=79.0 thr_ms=0 W=17.6 PL1:78%,MultiCoreTurbo:11%
+[B0   72.2s] cpp_cpuloop    pinned    tc=  387.7 eff=4.13 Tmax=79.0 thr_ms=0 W=12.3 PL1:89%
+[B0   72.6s] java_alloc     pinned    tc=  366.2 eff=2.90 Tmax=79.0 thr_ms=0 W=17.8 PL1:88%
+[B0   73.0s] cpp_cpuloop    pinned    tc=  388.0 eff=4.13 Tmax=72.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   73.5s] java_alloc     pinned    tc=  366.4 eff=2.90 Tmax=72.0 thr_ms=0 W=17.7 PL1:75%,MultiCoreTurbo:25%
+[B0   73.9s] cpp_cpuloop    pinned    tc=  387.1 eff=4.14 Tmax=72.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   74.3s] java_alloc     pinned    tc=  365.6 eff=2.91 Tmax=70.0 thr_ms=0 W=17.8 Amps:12%,PL1:88%
+[B0   74.7s] cpp_cpuloop    pinned    tc=  386.5 eff=4.14 Tmax=70.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B0   75.1s] java_alloc     pinned    tc=  369.7 eff=2.91 Tmax=70.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0   75.6s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=70.0 thr_ms=0 W=12.5 PL1:89%
+[B0   76.0s] java_alloc     pinned    tc=  365.6 eff=2.92 Tmax=80.0 thr_ms=0 W=17.7 PL1:88%
+[B0   76.4s] cpp_cpuloop    pinned    tc=  388.5 eff=4.12 Tmax=80.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B0   76.8s] java_alloc     pinned    tc=  363.6 eff=2.87 Tmax=80.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0   77.2s] cpp_cpuloop    pinned    tc=  387.9 eff=4.13 Tmax=75.0 thr_ms=0 W=12.3 PL1:89%
+[B0   77.6s] java_alloc     pinned    tc=  367.5 eff=2.89 Tmax=75.0 thr_ms=0 W=17.7 PL1:88%
+[B0   78.0s] cpp_cpuloop    pinned    tc=  390.0 eff=4.11 Tmax=75.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   78.5s] java_alloc     pinned    tc=  366.0 eff=2.90 Tmax=70.0 thr_ms=0 W=17.5 PL1:88%,MultiCoreTurbo:12%
+[B0   78.9s] cpp_cpuloop    pinned    tc=  387.2 eff=4.14 Tmax=70.0 thr_ms=0 W=12.6 PL1:89%,MultiCoreTurbo:11%
+[B0   79.3s] java_alloc     pinned    tc=  367.5 eff=2.92 Tmax=70.0 thr_ms=0 W=17.6 PL1:88%
+[B0   79.7s] cpp_cpuloop    pinned    tc=  386.5 eff=4.14 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   80.1s] java_alloc     pinned    tc=  363.2 eff=2.89 Tmax=80.0 thr_ms=0 W=17.8 PL1:88%
+[B0   80.5s] cpp_cpuloop    pinned    tc=  386.9 eff=4.14 Tmax=80.0 thr_ms=0 W=12.6 PL1:89%
+[B0   81.0s] java_alloc     pinned    tc=  371.0 eff=2.91 Tmax=80.0 thr_ms=0 W=17.6 Amps:12%,PL1:88%
+[B0   81.4s] cpp_cpuloop    pinned    tc=  387.6 eff=4.13 Tmax=74.0 thr_ms=0 W=12.3 PL1:89%
+[B0   81.8s] java_alloc     pinned    tc=  365.4 eff=2.90 Tmax=74.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0   82.2s] cpp_cpuloop    pinned    tc=  387.7 eff=4.13 Tmax=74.0 thr_ms=0 W=12.7 PL1:89%,MultiCoreTurbo:11%
+[B0   82.7s] java_alloc     pinned    tc=  379.9 eff=2.91 Tmax=67.0 thr_ms=0 W=17.5 PL1:89%,MultiCoreTurbo:22%
+[B0   83.1s] cpp_cpuloop    pinned    tc=  389.2 eff=4.12 Tmax=70.0 thr_ms=0 W=12.3 Amps:11%,PL1:78%,MultiCoreTurbo:11%
+[B0   83.5s] java_alloc     pinned    tc=  369.0 eff=2.89 Tmax=70.0 thr_ms=0 W=17.7 PL1:88%
+[B0   83.9s] cpp_cpuloop    pinned    tc=  386.7 eff=4.14 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%
+[B0   84.3s] java_alloc     pinned    tc=  368.6 eff=2.92 Tmax=71.0 thr_ms=0 W=17.7 PL1:88%
+[B0   84.7s] cpp_cpuloop    pinned    tc=  390.0 eff=4.11 Tmax=71.0 thr_ms=0 W=12.5 PL1:100%
+[B0   85.2s] java_alloc     pinned    tc=  383.6 eff=2.91 Tmax=77.0 thr_ms=0 W=17.6 PL1:89%
+[B0   85.6s] cpp_cpuloop    pinned    tc=  389.6 eff=4.11 Tmax=77.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   86.0s] java_alloc     pinned    tc=  358.1 eff=2.87 Tmax=77.0 thr_ms=0 W=17.8 PL1:75%,MultiCoreTurbo:25%
+[B0   86.4s] cpp_cpuloop    pinned    tc=  386.7 eff=4.14 Tmax=64.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   86.8s] java_alloc     pinned    tc=  364.5 eff=2.90 Tmax=64.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B0   87.3s] cpp_cpuloop    pinned    tc=  387.1 eff=4.14 Tmax=70.0 thr_ms=0 W=12.2 PL1:89%
+[B0   87.7s] java_alloc     pinned    tc=  365.6 eff=2.91 Tmax=70.0 thr_ms=0 W=17.7 PL1:88%
+[B0   88.1s] cpp_cpuloop    pinned    tc=  388.3 eff=4.12 Tmax=72.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   88.5s] java_alloc     pinned    tc=  370.1 eff=2.92 Tmax=72.0 thr_ms=0 W=17.8 PL1:88%
+[B0   88.9s] cpp_cpuloop    pinned    tc=  388.3 eff=4.13 Tmax=72.0 thr_ms=0 W=12.6 PL1:100%
+[B0   89.3s] java_alloc     pinned    tc=  384.9 eff=2.91 Tmax=79.0 thr_ms=0 W=17.3 PL1:100%,MultiCoreTurbo:22%
+[B0   89.8s] cpp_cpuloop    pinned    tc=  390.2 eff=4.11 Tmax=79.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B0   90.2s] java_alloc     pinned    tc=  369.1 eff=2.89 Tmax=79.0 thr_ms=0 W=17.5 PL1:100%
+[B0   90.6s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=74.0 thr_ms=0 W=12.3 PL1:89%
+[B0   91.0s] java_alloc     pinned    tc=  370.0 eff=2.92 Tmax=74.0 thr_ms=0 W=17.7 PL1:88%
+[B0   91.5s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=74.0 thr_ms=0 W=12.4 PL1:89%
+[B0   91.9s] java_alloc     pinned    tc=  365.6 eff=2.91 Tmax=68.0 thr_ms=0 W=17.7 PL1:88%
+[B0   92.3s] cpp_cpuloop    pinned    tc=  386.2 eff=4.15 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%
+[B0   92.7s] java_alloc     pinned    tc=  373.7 eff=2.87 Tmax=70.0 thr_ms=0 W=18.0 PL1:78%,MultiCoreTurbo:11%
+[B0   93.1s] cpp_cpuloop    pinned    tc=  392.1 eff=4.08 Tmax=70.0 thr_ms=0 W=12.2 PL1:100%
+[B0   93.5s] java_alloc     pinned    tc=  367.5 eff=2.90 Tmax=83.0 thr_ms=0 W=17.5 PL1:88%
+[B0   94.0s] cpp_cpuloop    pinned    tc=  386.7 eff=4.14 Tmax=83.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B0   94.4s] java_alloc     pinned    tc=  368.1 eff=2.91 Tmax=83.0 thr_ms=0 W=17.6 PL1:88%
+[B0   94.8s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=76.0 thr_ms=0 W=12.4 PL1:89%
+[B0   95.2s] java_alloc     pinned    tc=  368.9 eff=2.91 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%
+[B0   95.6s] cpp_cpuloop    pinned    tc=  386.6 eff=4.14 Tmax=76.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B0   96.0s] java_alloc     pinned    tc=  366.8 eff=2.92 Tmax=67.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0   96.5s] cpp_cpuloop    pinned    tc=  385.9 eff=4.15 Tmax=70.0 thr_ms=0 W=12.5 PL1:89%
+[B0   96.9s] java_alloc     pinned    tc=  366.7 eff=2.91 Tmax=70.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0   97.3s] cpp_cpuloop    pinned    tc=  386.6 eff=4.14 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0   97.7s] java_alloc     pinned    tc=  368.4 eff=2.91 Tmax=83.0 thr_ms=0 W=17.8 PL1:88%
+[B0   98.1s] cpp_cpuloop    pinned    tc=  391.6 eff=4.09 Tmax=83.0 thr_ms=0 W=12.6 PL1:100%,MultiCoreTurbo:11%
+[B0   98.5s] java_alloc     pinned    tc=  371.0 eff=2.92 Tmax=83.0 thr_ms=0 W=17.5 PL1:100%
+[B0   99.0s] cpp_cpuloop    pinned    tc=  386.6 eff=4.14 Tmax=76.0 thr_ms=0 W=12.3 PL1:89%
+[B0   99.4s] java_alloc     pinned    tc=  366.8 eff=2.92 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0   99.8s] cpp_cpuloop    pinned    tc=  387.5 eff=4.13 Tmax=62.0 thr_ms=0 W=12.5 PL1:89%
+[B0  100.2s] java_alloc     pinned    tc=  363.8 eff=2.91 Tmax=62.0 thr_ms=0 W=17.6 PL1:88%
+[B0  100.6s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=68.0 thr_ms=0 W=12.4 PL1:89%
+[B0  101.1s] java_alloc     pinned    tc=  369.1 eff=2.90 Tmax=68.0 thr_ms=0 W=17.9 PL1:88%
+[B0  101.5s] cpp_cpuloop    pinned    tc=  388.5 eff=4.12 Tmax=70.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B0  101.9s] java_alloc     pinned    tc=  366.3 eff=2.90 Tmax=70.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  102.3s] cpp_cpuloop    pinned    tc=  386.7 eff=4.14 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%
+[B0  102.7s] java_alloc     pinned    tc=  364.7 eff=2.91 Tmax=76.0 thr_ms=0 W=17.8 PL1:88%
+[B0  103.2s] cpp_cpuloop    pinned    tc=  388.2 eff=4.13 Tmax=76.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  103.6s] java_alloc     pinned    tc=  369.7 eff=2.91 Tmax=76.0 thr_ms=0 W=17.6 PL1:67%,MultiCoreTurbo:44%
+[B0  104.0s] cpp_cpuloop    pinned    tc=  387.4 eff=4.14 Tmax=72.0 thr_ms=0 W=12.5 PL1:89%
+[B0  104.4s] java_alloc     pinned    tc=  366.0 eff=2.92 Tmax=72.0 thr_ms=0 W=17.7 PL1:88%
+[B0  104.8s] cpp_cpuloop    pinned    tc=  386.3 eff=4.15 Tmax=72.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:22%
+[B0  105.2s] java_alloc     pinned    tc=  367.1 eff=2.92 Tmax=68.0 thr_ms=0 W=17.7 PL1:88%
+[B0  105.6s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=70.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:11%
+[B0  106.1s] java_alloc     pinned    tc=  375.2 eff=2.92 Tmax=70.0 thr_ms=0 W=17.8 PL1:89%,MultiCoreTurbo:11%
+[B0  106.5s] cpp_cpuloop    pinned    tc=  386.3 eff=4.15 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%
+[B0  106.9s] java_alloc     pinned    tc=  368.2 eff=2.92 Tmax=80.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  107.3s] cpp_cpuloop    pinned    tc=  389.6 eff=4.11 Tmax=80.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:22%
+[B0  107.8s] java_alloc     pinned    tc=  363.6 eff=2.88 Tmax=80.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B0  108.2s] cpp_cpuloop    pinned    tc=  386.2 eff=4.15 Tmax=74.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  108.6s] java_alloc     pinned    tc=  367.4 eff=2.91 Tmax=74.0 thr_ms=0 W=17.7 PL1:88%
+[B0  109.0s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=74.0 thr_ms=0 W=12.3 PL1:89%
+[B0  109.4s] java_alloc     pinned    tc=  367.9 eff=2.91 Tmax=66.0 thr_ms=0 W=17.9 PL1:75%,MultiCoreTurbo:12%
+[B0  109.8s] cpp_cpuloop    pinned    tc=  389.5 eff=4.11 Tmax=70.0 thr_ms=0 W=12.4 PL1:89%
+[B0  110.2s] java_alloc     pinned    tc=  368.9 eff=2.90 Tmax=70.0 thr_ms=0 W=17.5 PL1:88%
+[B0  110.7s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=70.0 thr_ms=0 W=12.5 PL1:89%
+[B0  111.1s] java_alloc     pinned    tc=  362.2 eff=2.88 Tmax=80.0 thr_ms=0 W=17.7 PL1:75%,MultiCoreTurbo:12%
+[B0  111.5s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=80.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  111.9s] java_alloc     pinned    tc=  367.4 eff=2.91 Tmax=80.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:25%
+[B0  112.3s] cpp_cpuloop    pinned    tc=  385.5 eff=4.16 Tmax=75.0 thr_ms=0 W=12.4 PL1:78%
+[B0  112.7s] java_alloc     pinned    tc=  364.8 eff=2.92 Tmax=75.0 thr_ms=0 W=17.6 Amps:12%,PL1:88%
+[B0  113.2s] cpp_cpuloop    pinned    tc=  390.1 eff=4.11 Tmax=75.0 thr_ms=0 W=12.5 PL1:100%
+[B0  113.6s] java_alloc     pinned    tc=  369.8 eff=2.91 Tmax=67.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:22%
+[B0  114.0s] cpp_cpuloop    pinned    tc=  387.2 eff=4.14 Tmax=67.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B0  114.4s] java_alloc     pinned    tc=  372.9 eff=2.93 Tmax=67.0 thr_ms=0 W=17.7 PL1:89%
+[B0  114.8s] cpp_cpuloop    pinned    tc=  387.9 eff=4.13 Tmax=67.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:22%
+[B0  115.2s] java_alloc     pinned    tc=  383.0 eff=2.95 Tmax=62.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:11%
+[B0  115.7s] cpp_cpuloop    pinned    tc=  387.9 eff=4.13 Tmax=62.0 thr_ms=0 W=12.6 PL1:89%
+[B0  116.1s] java_alloc     pinned    tc=  365.6 eff=2.90 Tmax=76.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  116.5s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=76.0 thr_ms=0 W=12.3 PL1:78%
+[B0  116.9s] java_alloc     pinned    tc=  368.8 eff=2.92 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%
+[B0  117.4s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=71.0 thr_ms=0 W=12.5 PL1:89%
+[B0  117.8s] java_alloc     pinned    tc=  364.8 eff=2.90 Tmax=71.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  118.2s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=71.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:11%
+[B0  118.6s] java_alloc     pinned    tc=  368.2 eff=2.93 Tmax=67.0 thr_ms=0 W=17.8 PL1:88%
+[B0  119.0s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=68.0 thr_ms=0 W=12.3 PL1:78%
+[B0  119.4s] java_alloc     pinned    tc=  366.9 eff=2.93 Tmax=68.0 thr_ms=0 W=17.7 PL1:88%
+[B0  119.8s] cpp_cpuloop    pinned    tc=  387.2 eff=4.14 Tmax=68.0 thr_ms=0 W=12.4 PL1:89%
+[B0  120.3s] java_alloc     pinned    tc=  371.6 eff=2.91 Tmax=79.0 thr_ms=0 W=17.9 PL1:89%,MultiCoreTurbo:11%
+[B0  120.7s] cpp_cpuloop    pinned    tc=  386.8 eff=4.14 Tmax=79.0 thr_ms=0 W=12.2 PL1:89%
+[B0  121.1s] java_alloc     pinned    tc=  367.9 eff=2.92 Tmax=79.0 thr_ms=0 W=17.6 PL1:88%
+[B0  121.5s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=71.0 thr_ms=0 W=12.4 PL1:78%
+[B0  122.0s] java_alloc     pinned    tc=  367.0 eff=2.92 Tmax=71.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  122.4s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=71.0 thr_ms=0 W=12.4 PL1:89%
+[B0  122.8s] java_alloc     pinned    tc=  367.6 eff=2.92 Tmax=66.0 thr_ms=0 W=17.8 Amps:12%,PL1:88%,MultiCoreTurbo:25%
+[B0  123.2s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=70.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:11%
+[B0  123.6s] java_alloc     pinned    tc=  367.6 eff=2.91 Tmax=70.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B0  124.0s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=70.0 thr_ms=0 W=12.2 PL1:89%
+[B0  124.5s] java_alloc     pinned    tc=  364.1 eff=2.90 Tmax=83.0 thr_ms=0 W=17.7 PL1:88%
+[B0  124.9s] cpp_cpuloop    pinned    tc=  388.2 eff=4.13 Tmax=83.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B0  125.3s] java_alloc     pinned    tc=  367.6 eff=2.92 Tmax=83.0 thr_ms=0 W=17.7 PL1:75%,MultiCoreTurbo:12%
+[B0  125.7s] cpp_cpuloop    pinned    tc=  385.1 eff=4.16 Tmax=74.0 thr_ms=0 W=12.4 PL1:78%
+[B0  126.1s] java_alloc     pinned    tc=  365.9 eff=2.90 Tmax=74.0 thr_ms=0 W=17.6 PL1:88%
+[B0  126.5s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=74.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:22%
+[B0  127.0s] java_alloc     pinned    tc=  364.9 eff=2.92 Tmax=66.0 thr_ms=0 W=18.0 PL1:88%
+[B0  127.4s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=67.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:11%
+[B0  127.8s] java_alloc     pinned    tc=  369.6 eff=2.90 Tmax=67.0 thr_ms=0 W=17.9 PL1:78%,MultiCoreTurbo:44%
+[B0  128.2s] cpp_cpuloop    pinned    tc=  390.4 eff=4.10 Tmax=67.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:22%
+[B0  128.6s] java_alloc     pinned    tc=  369.7 eff=2.91 Tmax=62.0 thr_ms=0 W=17.6 PL1:88%
+[B0  129.0s] cpp_cpuloop    pinned    tc=  387.4 eff=4.14 Tmax=62.0 thr_ms=0 W=12.3 PL1:89%
+[B0  129.4s] java_alloc     pinned    tc=  365.4 eff=2.92 Tmax=76.0 thr_ms=0 W=17.6 PL1:88%
+[B0  129.9s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=76.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B0  130.3s] java_alloc     pinned    tc=  366.8 eff=2.93 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%
+[B0  130.7s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=59.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:33%
+[B0  131.1s] java_alloc     pinned    tc=  369.6 eff=2.93 Tmax=59.0 thr_ms=0 W=17.7 PL1:88%
+[B0  131.5s] cpp_cpuloop    pinned    tc=  384.1 eff=4.17 Tmax=67.0 thr_ms=0 W=12.5 PL1:78%
+[B0  132.0s] java_alloc     pinned    tc=  364.2 eff=2.91 Tmax=67.0 thr_ms=0 W=17.8 PL1:88%
+[B0  132.4s] cpp_cpuloop    pinned    tc=  385.9 eff=4.15 Tmax=72.0 thr_ms=0 W=12.3 PL1:89%
+[B0  132.8s] java_alloc     pinned    tc=  366.6 eff=2.92 Tmax=72.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  133.2s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=72.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B0  133.6s] java_alloc     pinned    tc=  361.8 eff=2.90 Tmax=77.0 thr_ms=0 W=17.8 PL1:88%
+[B0  134.0s] cpp_cpuloop    pinned    tc=  385.1 eff=4.16 Tmax=77.0 thr_ms=0 W=12.3 PL1:78%
+[B0  134.4s] java_alloc     pinned    tc=  367.2 eff=2.93 Tmax=77.0 thr_ms=0 W=17.7 PL1:88%
+[B0  134.9s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=62.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B0  135.3s] java_alloc     pinned    tc=  366.6 eff=2.93 Tmax=62.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  135.7s] cpp_cpuloop    pinned    tc=  387.4 eff=4.13 Tmax=67.0 thr_ms=0 W=12.5 PL1:89%
+[B0  136.1s] java_alloc     pinned    tc=  369.3 eff=2.92 Tmax=67.0 thr_ms=0 W=17.7 PL1:88%
+[B0  136.5s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=71.0 thr_ms=0 W=12.4 PL1:89%
+[B0  136.9s] java_alloc     pinned    tc=  365.4 eff=2.87 Tmax=71.0 thr_ms=0 W=17.8 PL1:75%,MultiCoreTurbo:12%
+[B0  137.4s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=71.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B0  137.8s] java_alloc     pinned    tc=  368.4 eff=2.91 Tmax=76.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B0  138.2s] cpp_cpuloop    pinned    tc=  386.5 eff=4.14 Tmax=76.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:11%
+[B0  138.6s] java_alloc     pinned    tc=  369.1 eff=2.90 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%
+[B0  139.0s] cpp_cpuloop    pinned    tc=  387.4 eff=4.13 Tmax=60.0 thr_ms=0 W=12.4 PL1:89%
+[B0  139.4s] java_alloc     pinned    tc=  367.5 eff=2.91 Tmax=60.0 thr_ms=0 W=17.7 PL1:88%
+[B0  139.9s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=67.0 thr_ms=0 W=12.3 PL1:89%
+[B0  140.3s] java_alloc     pinned    tc=  373.2 eff=2.94 Tmax=67.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B0  140.7s] cpp_cpuloop    pinned    tc=  384.6 eff=4.17 Tmax=70.0 thr_ms=0 W=12.3 PL1:78%
+[B0  141.1s] java_alloc     pinned    tc=  362.9 eff=2.90 Tmax=70.0 thr_ms=0 W=18.0 PL1:88%,MultiCoreTurbo:12%
+[B0  141.5s] cpp_cpuloop    pinned    tc=  386.7 eff=4.14 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  141.9s] java_alloc     pinned    tc=  366.2 eff=2.91 Tmax=75.0 thr_ms=0 W=17.6 PL1:88%
+[B0  142.3s] cpp_cpuloop    pinned    tc=  385.4 eff=4.16 Tmax=75.0 thr_ms=0 W=12.3 PL1:67%,MultiCoreTurbo:11%
+[B0  142.8s] java_alloc     pinned    tc=  366.1 eff=2.90 Tmax=75.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B0  143.2s] cpp_cpuloop    pinned    tc=  385.5 eff=4.15 Tmax=63.0 thr_ms=0 W=12.4 PL1:78%
+[B0  143.6s] java_alloc     pinned    tc=  361.2 eff=2.89 Tmax=63.0 thr_ms=0 W=17.8 PL1:88%
+[B0  144.0s] cpp_cpuloop    pinned    tc=  390.9 eff=4.10 Tmax=67.0 thr_ms=0 W=12.3 PL1:89%
+[B0  144.4s] java_alloc     pinned    tc=  374.6 eff=2.92 Tmax=67.0 thr_ms=0 W=17.7 PL1:78%,MultiCoreTurbo:11%
+[B0  144.9s] cpp_cpuloop    pinned    tc=  386.6 eff=4.14 Tmax=67.0 thr_ms=0 W=12.3 PL1:89%
+[B0  145.3s] java_alloc     pinned    tc=  368.5 eff=2.91 Tmax=67.0 thr_ms=0 W=17.6 PL1:88%
+[B0  145.7s] cpp_cpuloop    pinned    tc=  385.9 eff=4.15 Tmax=67.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B0  146.1s] java_alloc     pinned    tc=  367.4 eff=2.92 Tmax=76.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  146.5s] cpp_cpuloop    pinned    tc=  385.5 eff=4.16 Tmax=76.0 thr_ms=0 W=12.3 PL1:78%
+[B0  146.9s] java_alloc     pinned    tc=  369.7 eff=2.92 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  147.4s] cpp_cpuloop    pinned    tc=  385.0 eff=4.16 Tmax=71.0 thr_ms=0 W=12.4 PL1:78%
+[B0  147.8s] java_alloc     pinned    tc=  367.1 eff=2.92 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  148.2s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=71.0 thr_ms=0 W=12.3 PL1:78%
+[B0  148.6s] java_alloc     pinned    tc=  366.0 eff=2.93 Tmax=67.0 thr_ms=0 W=17.7 PL1:88%
+[B0  149.0s] cpp_cpuloop    pinned    tc=  385.9 eff=4.15 Tmax=67.0 thr_ms=0 W=12.5 PL1:89%
+[B0  149.4s] java_alloc     pinned    tc=  369.1 eff=2.88 Tmax=67.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B0  149.8s] cpp_cpuloop    pinned    tc=  386.8 eff=4.14 Tmax=67.0 thr_ms=0 W=12.3 PL1:89%
+[B0  150.3s] java_alloc     pinned    tc=  366.8 eff=2.91 Tmax=77.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B0  150.7s] cpp_cpuloop    pinned    tc=  388.9 eff=4.12 Tmax=77.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  151.1s] java_alloc     pinned    tc=  372.1 eff=2.93 Tmax=77.0 thr_ms=0 W=17.6 PL1:78%,MultiCoreTurbo:33%
+[B0  151.5s] cpp_cpuloop    pinned    tc=  385.4 eff=4.16 Tmax=71.0 thr_ms=0 W=12.2 PL1:78%
+[B0  151.9s] java_alloc     pinned    tc=  365.1 eff=2.93 Tmax=71.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  152.3s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=71.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B0  152.8s] java_alloc     pinned    tc=  366.6 eff=2.92 Tmax=66.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  153.2s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=68.0 thr_ms=0 W=12.3 PL1:78%
+[B0  153.6s] java_alloc     pinned    tc=  368.7 eff=2.92 Tmax=68.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:25%
+[B0  154.0s] cpp_cpuloop    pinned    tc=  387.7 eff=4.13 Tmax=68.0 thr_ms=0 W=12.4 PL1:89%
+[B0  154.4s] java_alloc     pinned    tc=  368.5 eff=2.89 Tmax=81.0 thr_ms=0 W=17.6 PL1:88%
+[B0  154.8s] cpp_cpuloop    pinned    tc=  387.3 eff=4.14 Tmax=81.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  155.3s] java_alloc     pinned    tc=  367.7 eff=2.93 Tmax=81.0 thr_ms=0 W=17.9 PL1:88%
+[B0  155.7s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=76.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B0  156.1s] java_alloc     pinned    tc=  384.2 eff=2.94 Tmax=76.0 thr_ms=0 W=17.6 PL1:89%
+[B0  156.5s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=66.0 thr_ms=0 W=12.3 PL1:89%
+[B0  157.0s] java_alloc     pinned    tc=  358.1 eff=2.89 Tmax=66.0 thr_ms=0 W=17.9 PL1:88%
+[B0  157.4s] cpp_cpuloop    pinned    tc=  386.2 eff=4.15 Tmax=67.0 thr_ms=0 W=12.2 PL1:89%
+[B0  157.8s] java_alloc     pinned    tc=  369.0 eff=2.90 Tmax=67.0 thr_ms=0 W=17.8 PL1:78%,MultiCoreTurbo:22%
+[B0  158.2s] cpp_cpuloop    pinned    tc=  387.8 eff=4.13 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  158.6s] java_alloc     pinned    tc=  370.1 eff=2.92 Tmax=70.0 thr_ms=0 W=17.8 PL1:78%,MultiCoreTurbo:11%
+[B0  159.0s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%
+[B0  159.5s] java_alloc     pinned    tc=  374.5 eff=2.93 Tmax=77.0 thr_ms=0 W=17.7 PL1:78%,MultiCoreTurbo:44%
+[B0  159.9s] cpp_cpuloop    pinned    tc=  386.6 eff=4.14 Tmax=77.0 thr_ms=0 W=12.2 PL1:89%
+[B0  160.3s] java_alloc     pinned    tc=  369.5 eff=2.93 Tmax=77.0 thr_ms=0 W=17.8 PL1:75%,MultiCoreTurbo:25%
+[B0  160.7s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=71.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B0  161.1s] java_alloc     pinned    tc=  369.4 eff=2.90 Tmax=71.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:33%
+[B0  161.6s] cpp_cpuloop    pinned    tc=  386.4 eff=4.15 Tmax=71.0 thr_ms=0 W=12.5 PL1:89%
+[B0  162.0s] java_alloc     pinned    tc=  371.3 eff=2.92 Tmax=66.0 thr_ms=0 W=17.7 Amps:11%,PL1:89%,MultiCoreTurbo:22%
+[B0  162.4s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=67.0 thr_ms=0 W=12.3 PL1:78%
+[B0  162.8s] java_alloc     pinned    tc=  366.0 eff=2.92 Tmax=67.0 thr_ms=0 W=17.6 PL1:88%
+[B0  163.2s] cpp_cpuloop    pinned    tc=  384.7 eff=4.16 Tmax=67.0 thr_ms=0 W=12.5 PL1:78%
+[B0  163.6s] java_alloc     pinned    tc=  366.6 eff=2.92 Tmax=77.0 thr_ms=0 W=17.8 PL1:88%
+[B0  164.1s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=77.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:22%
+[B0  164.5s] java_alloc     pinned    tc=  367.9 eff=2.93 Tmax=77.0 thr_ms=0 W=17.7 PL1:88%
+[B0  164.9s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=71.0 thr_ms=0 W=12.5 PL1:89%
+[B0  165.3s] java_alloc     pinned    tc=  367.6 eff=2.92 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%
+[B0  165.7s] cpp_cpuloop    pinned    tc=  385.3 eff=4.16 Tmax=71.0 thr_ms=0 W=12.4 PL1:78%
+[B0  166.1s] java_alloc     pinned    tc=  368.7 eff=2.92 Tmax=64.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:25%
+[B0  166.6s] cpp_cpuloop    pinned    tc=  384.5 eff=4.17 Tmax=67.0 thr_ms=0 W=12.4 PL1:78%
+[B0  167.0s] java_alloc     pinned    tc=  370.4 eff=2.92 Tmax=67.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B0  167.4s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=67.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:22%
+[B0  167.8s] java_alloc     pinned    tc=  366.3 eff=2.92 Tmax=79.0 thr_ms=0 W=17.6 PL1:88%
+[B0  168.2s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=79.0 thr_ms=0 W=12.4 PL1:78%
+[B0  168.6s] java_alloc     pinned    tc=  366.9 eff=2.92 Tmax=79.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  169.1s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=71.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B0  169.5s] java_alloc     pinned    tc=  366.5 eff=2.92 Tmax=71.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  169.9s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=71.0 thr_ms=0 W=12.5 PL1:89%
+[B0  170.3s] java_alloc     pinned    tc=  367.1 eff=2.93 Tmax=67.0 thr_ms=0 W=17.7 PL1:88%
+[B0  170.7s] cpp_cpuloop    pinned    tc=  387.4 eff=4.14 Tmax=67.0 thr_ms=0 W=12.3 PL1:89%
+[B0  171.2s] java_alloc     pinned    tc=  368.9 eff=2.91 Tmax=67.0 thr_ms=0 W=17.8 PL1:88%
+[B0  171.6s] cpp_cpuloop    pinned    tc=  385.3 eff=4.16 Tmax=67.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:22%
+[B0  172.0s] java_alloc     pinned    tc=  364.6 eff=2.91 Tmax=80.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  172.4s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=80.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B0  172.8s] java_alloc     pinned    tc=  366.9 eff=2.92 Tmax=80.0 thr_ms=0 W=18.0 PL1:88%
+[B0  173.2s] cpp_cpuloop    pinned    tc=  386.2 eff=4.15 Tmax=72.0 thr_ms=0 W=12.1 PL1:78%
+[B0  173.6s] java_alloc     pinned    tc=  368.8 eff=2.94 Tmax=72.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  174.1s] cpp_cpuloop    pinned    tc=  385.3 eff=4.16 Tmax=72.0 thr_ms=0 W=12.3 PL1:78%
+[B0  174.5s] java_alloc     pinned    tc=  369.1 eff=2.92 Tmax=66.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B0  174.9s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=67.0 thr_ms=0 W=12.3 PL1:89%
+[B0  175.3s] java_alloc     pinned    tc=  367.9 eff=2.92 Tmax=67.0 thr_ms=0 W=17.6 PL1:88%
+[B0  175.7s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=67.0 thr_ms=0 W=12.4 PL1:78%
+[B0  176.2s] java_alloc     pinned    tc=  367.9 eff=2.94 Tmax=81.0 thr_ms=0 W=17.8 PL1:88%
+[B0  176.6s] cpp_cpuloop    pinned    tc=  386.2 eff=4.15 Tmax=81.0 thr_ms=0 W=12.3 PL1:89%
+[B0  177.0s] java_alloc     pinned    tc=  365.7 eff=2.91 Tmax=81.0 thr_ms=0 W=17.7 PL1:88%
+[B0  177.4s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=74.0 thr_ms=0 W=12.3 PL1:78%
+[B0  177.8s] java_alloc     pinned    tc=  375.4 eff=2.94 Tmax=74.0 thr_ms=0 W=17.8 PL1:78%
+[B0  178.2s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=61.0 thr_ms=0 W=12.3 PL1:89%
+[B0  178.7s] java_alloc     pinned    tc=  366.6 eff=2.93 Tmax=61.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B0  179.1s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=66.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B0  179.5s] java_alloc     pinned    tc=  382.2 eff=2.92 Tmax=66.0 thr_ms=0 W=18.4 PL1:89%,MultiCoreTurbo:11%
+[B0  179.9s] cpp_cpuloop    pinned    tc=  409.9 eff=3.91 Tmax=66.0 thr_ms=0 W=13.1 PL1:100%
+== block 2/4: N = cpp_cpuloop,java_alloc for 180s, turbo OFF
+  cooling: 61.0°C, 0s
+  cooling: 55.0°C, 10s
+  cooling: 52.0°C, 20s
+  cooling: 51.0°C, 30s
+  cooling: 49.0°C, 40s
+  cooling: 49.0°C, 50s
+  cooling: 49.0°C, 60s
+  cooling: 48.0°C, 70s
+  cooling: 48.0°C, 80s
+  cooling: 48.0°C, 90s
+  cooling: 47.0°C, 100s
+  cooling: 48.0°C, 110s
+[N1    0.0s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N1    1.0s] java_alloc     pinned    tc=  641.0 eff=1.20 Tmax=41.0 thr_ms=0 W=7.4 
+[N1    1.8s] cpp_cpuloop    pinned    tc=  948.0 eff=1.69 Tmax=43.0 thr_ms=0 W=3.8 
+[N1    2.8s] java_alloc     pinned    tc=  635.4 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1    3.5s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1    4.5s] java_alloc     pinned    tc=  631.3 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N1    5.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1    6.2s] java_alloc     pinned    tc=  633.5 eff=1.20 Tmax=44.0 thr_ms=0 W=7.1 
+[N1    7.0s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=44.0 thr_ms=0 W=3.7 
+[N1    8.0s] java_alloc     pinned    tc=  633.2 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1    8.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1    9.7s] java_alloc     pinned    tc=  632.5 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1   10.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   11.4s] java_alloc     pinned    tc=  616.7 eff=1.18 Tmax=44.0 thr_ms=0 W=7.3 
+[N1   12.1s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=44.0 thr_ms=0 W=3.7 
+[N1   13.1s] java_alloc     pinned    tc=  633.1 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   13.8s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   14.9s] java_alloc     pinned    tc=  634.8 eff=1.19 Tmax=48.0 thr_ms=0 W=7.2 
+[N1   15.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.7 
+[N1   16.6s] java_alloc     pinned    tc=  634.1 eff=1.20 Tmax=46.0 thr_ms=0 W=7.1 
+[N1   17.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   18.3s] java_alloc     pinned    tc=  633.2 eff=1.19 Tmax=44.0 thr_ms=0 W=7.2 
+[N1   19.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.6 
+[N1   20.0s] java_alloc     pinned    tc=  633.8 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N1   20.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   21.8s] java_alloc     pinned    tc=  635.1 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1   22.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   23.5s] java_alloc     pinned    tc=  617.9 eff=1.18 Tmax=45.0 thr_ms=0 W=7.1 
+[N1   24.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1   25.2s] java_alloc     pinned    tc=  633.7 eff=1.19 Tmax=49.0 thr_ms=0 W=7.2 
+[N1   25.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1   26.9s] java_alloc     pinned    tc=  634.6 eff=1.20 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   27.7s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   28.7s] java_alloc     pinned    tc=  635.3 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N1   29.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   30.4s] java_alloc     pinned    tc=  633.3 eff=1.20 Tmax=48.0 thr_ms=0 W=7.2 
+[N1   31.1s] cpp_cpuloop    pinned    tc=  948.0 eff=1.69 Tmax=48.0 thr_ms=0 W=3.9 
+[N1   32.1s] java_alloc     pinned    tc=  632.7 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   32.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1   33.9s] java_alloc     pinned    tc=  635.0 eff=1.20 Tmax=46.0 thr_ms=0 W=7.1 
+[N1   34.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.8 
+[N1   35.6s] java_alloc     pinned    tc=  634.7 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N1   36.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   37.3s] java_alloc     pinned    tc=  635.2 eff=1.19 Tmax=48.0 thr_ms=0 W=7.2 
+[N1   38.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1   39.1s] java_alloc     pinned    tc=  634.8 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1   39.8s] cpp_cpuloop    pinned    tc=  948.0 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   40.8s] java_alloc     pinned    tc=  632.6 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1   41.5s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.9 
+[N1   42.5s] java_alloc     pinned    tc=  635.1 eff=1.20 Tmax=49.0 thr_ms=0 W=6.9 
+[N1   43.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.7 
+[N1   44.3s] java_alloc     pinned    tc=  633.6 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   45.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1   46.0s] java_alloc     pinned    tc=  632.0 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N1   46.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1   47.7s] java_alloc     pinned    tc=  632.9 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   48.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1   49.5s] java_alloc     pinned    tc=  634.3 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1   50.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.7 
+[N1   51.2s] java_alloc     pinned    tc=  633.9 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N1   51.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.8 
+[N1   52.9s] java_alloc     pinned    tc=  634.4 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N1   53.6s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   54.7s] java_alloc     pinned    tc=  634.6 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1   55.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1   56.4s] java_alloc     pinned    tc=  636.0 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   57.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.9 
+[N1   58.1s] java_alloc     pinned    tc=  634.7 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N1   58.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N1   59.9s] java_alloc     pinned    tc=  634.1 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   60.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1   61.6s] java_alloc     pinned    tc=  631.9 eff=1.19 Tmax=47.0 thr_ms=0 W=7.3 
+[N1   62.3s] cpp_cpuloop    pinned    tc=  948.0 eff=1.69 Tmax=47.0 thr_ms=0 W=4.0 
+[N1   63.3s] java_alloc     pinned    tc=  618.3 eff=1.18 Tmax=45.0 thr_ms=0 W=7.1 
+[N1   64.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.8 
+[N1   65.0s] java_alloc     pinned    tc=  636.5 eff=1.19 Tmax=48.0 thr_ms=0 W=7.2 
+[N1   65.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1   66.8s] java_alloc     pinned    tc=  635.1 eff=1.19 Tmax=48.0 thr_ms=0 W=7.3 
+[N1   67.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1   68.5s] java_alloc     pinned    tc=  617.0 eff=1.18 Tmax=46.0 thr_ms=0 W=7.3 
+[N1   69.2s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1   70.2s] java_alloc     pinned    tc=  635.8 eff=1.19 Tmax=48.0 thr_ms=0 W=7.2 
+[N1   70.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1   71.9s] java_alloc     pinned    tc=  633.0 eff=1.19 Tmax=49.0 thr_ms=0 W=7.2 
+[N1   72.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1   73.7s] java_alloc     pinned    tc=  633.9 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   74.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   75.4s] java_alloc     pinned    tc=  634.1 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N1   76.1s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1   77.1s] java_alloc     pinned    tc=  634.5 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1   77.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1   78.8s] java_alloc     pinned    tc=  636.9 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1   79.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   80.6s] java_alloc     pinned    tc=  631.9 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N1   81.3s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1   82.3s] java_alloc     pinned    tc=  631.9 eff=1.19 Tmax=49.0 thr_ms=0 W=7.2 
+[N1   83.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1   84.0s] java_alloc     pinned    tc=  632.4 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1   84.8s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=49.0 thr_ms=0 W=3.7 
+[N1   85.8s] java_alloc     pinned    tc=  635.7 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N1   86.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   87.5s] java_alloc     pinned    tc=  635.4 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   88.2s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   89.2s] java_alloc     pinned    tc=  618.5 eff=1.18 Tmax=47.0 thr_ms=0 W=7.2 
+[N1   90.0s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   91.0s] java_alloc     pinned    tc=  633.4 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1   91.7s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=47.0 thr_ms=0 W=3.9 
+[N1   92.7s] java_alloc     pinned    tc=  619.3 eff=1.18 Tmax=45.0 thr_ms=0 W=7.3 
+[N1   93.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1   94.4s] java_alloc     pinned    tc=  634.8 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1   95.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1   96.1s] java_alloc     pinned    tc=  635.4 eff=1.19 Tmax=49.0 thr_ms=0 W=6.9 
+[N1   96.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1   97.9s] java_alloc     pinned    tc=  638.1 eff=1.19 Tmax=45.0 thr_ms=0 W=7.4 
+[N1   98.6s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1   99.6s] java_alloc     pinned    tc=  633.6 eff=1.19 Tmax=49.0 thr_ms=0 W=7.2 
+[N1  100.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1  101.3s] java_alloc     pinned    tc=  633.9 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  102.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1  103.0s] java_alloc     pinned    tc=  636.0 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  103.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1  104.8s] java_alloc     pinned    tc=  633.8 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1  105.5s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1  106.5s] java_alloc     pinned    tc=  633.1 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  107.2s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1  108.2s] java_alloc     pinned    tc=  618.4 eff=1.18 Tmax=46.0 thr_ms=0 W=7.2 
+[N1  109.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1  110.0s] java_alloc     pinned    tc=  633.1 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N1  110.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1  111.7s] java_alloc     pinned    tc=  636.3 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1  112.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.9 
+[N1  113.4s] java_alloc     pinned    tc=  634.5 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1  114.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1  115.2s] java_alloc     pinned    tc=  620.3 eff=1.18 Tmax=46.0 thr_ms=0 W=7.2 
+[N1  115.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.9 
+[N1  116.9s] java_alloc     pinned    tc=  634.6 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  117.6s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1  118.6s] java_alloc     pinned    tc=  619.5 eff=1.18 Tmax=47.0 thr_ms=0 W=7.2 
+[N1  119.3s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.9 
+[N1  120.3s] java_alloc     pinned    tc=  636.2 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  121.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1  122.0s] java_alloc     pinned    tc=  636.2 eff=1.19 Tmax=48.0 thr_ms=0 W=7.3 
+[N1  122.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1  123.8s] java_alloc     pinned    tc=  635.1 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1  124.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.7 
+[N1  125.5s] java_alloc     pinned    tc=  617.5 eff=1.18 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  126.2s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.9 
+[N1  127.2s] java_alloc     pinned    tc=  634.4 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1  127.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=4.0 
+[N1  128.9s] java_alloc     pinned    tc=  634.6 eff=1.19 Tmax=48.0 thr_ms=0 W=7.2 
+[N1  129.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.9 
+[N1  130.7s] java_alloc     pinned    tc=  636.1 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1  131.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1  132.4s] java_alloc     pinned    tc=  635.4 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N1  133.1s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1  134.1s] java_alloc     pinned    tc=  633.9 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  134.8s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=49.0 thr_ms=0 W=3.7 
+[N1  135.9s] java_alloc     pinned    tc=  634.0 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1  136.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1  137.6s] java_alloc     pinned    tc=  637.9 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  138.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1  139.3s] java_alloc     pinned    tc=  635.9 eff=1.19 Tmax=49.0 thr_ms=0 W=7.2 
+[N1  140.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.7 
+[N1  141.1s] java_alloc     pinned    tc=  633.4 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1  141.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1  142.8s] java_alloc     pinned    tc=  633.8 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N1  143.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.9 
+[N1  144.5s] java_alloc     pinned    tc=  636.3 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N1  145.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1  146.2s] java_alloc     pinned    tc=  635.6 eff=1.19 Tmax=49.0 thr_ms=0 W=7.2 
+[N1  147.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.7 
+[N1  148.0s] java_alloc     pinned    tc=  635.6 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  148.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=49.0 thr_ms=0 W=3.7 
+[N1  149.7s] java_alloc     pinned    tc=  636.2 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N1  150.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N1  151.4s] java_alloc     pinned    tc=  617.5 eff=1.18 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  152.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1  153.2s] java_alloc     pinned    tc=  636.3 eff=1.19 Tmax=49.0 thr_ms=0 W=7.2 
+[N1  153.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.7 
+[N1  154.9s] java_alloc     pinned    tc=  614.6 eff=1.18 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  155.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1  156.6s] java_alloc     pinned    tc=  618.2 eff=1.18 Tmax=47.0 thr_ms=0 W=7.2 
+[N1  157.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.9 
+[N1  158.3s] java_alloc     pinned    tc=  635.3 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N1  159.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.9 
+[N1  160.1s] java_alloc     pinned    tc=  636.0 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N1  160.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N1  161.8s] java_alloc     pinned    tc=  636.4 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  162.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=49.0 thr_ms=0 W=3.8 
+[N1  163.5s] java_alloc     pinned    tc=  631.9 eff=1.19 Tmax=48.0 thr_ms=0 W=7.2 
+[N1  164.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.7 
+[N1  165.2s] java_alloc     pinned    tc=  634.8 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N1  166.0s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.9 
+[N1  167.0s] java_alloc     pinned    tc=  634.0 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1  167.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1  168.7s] java_alloc     pinned    tc=  633.5 eff=1.19 Tmax=49.0 thr_ms=0 W=7.1 
+[N1  169.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=49.0 thr_ms=0 W=3.9 
+[N1  170.4s] java_alloc     pinned    tc=  635.4 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  171.2s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1  172.2s] java_alloc     pinned    tc=  633.5 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  172.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N1  173.9s] java_alloc     pinned    tc=  634.3 eff=1.19 Tmax=48.0 thr_ms=0 W=7.1 
+[N1  174.6s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=48.0 thr_ms=0 W=3.8 
+[N1  175.6s] java_alloc     pinned    tc=  638.4 eff=1.19 Tmax=46.0 thr_ms=0 W=6.9 
+[N1  176.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1  177.4s] java_alloc     pinned    tc=  634.5 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N1  178.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N1  179.1s] java_alloc     pinned    tc=  616.1 eff=1.18 Tmax=47.0 thr_ms=0 W=7.3 
+[N1  179.8s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+== block 3/4: N = cpp_cpuloop,java_alloc for 180s, turbo OFF
+  cooling: 49.0°C, 0s
+  cooling: 48.0°C, 10s
+  cooling: 47.0°C, 20s
+  cooling: 47.0°C, 30s
+  cooling: 46.0°C, 40s
+  cooling: 46.0°C, 50s
+  cooling: 46.0°C, 60s
+  cooling: 45.0°C, 70s
+  cooling: 45.0°C, 80s
+  cooling: 45.0°C, 90s
+  cooling: 45.0°C, 100s
+  cooling: 44.0°C, 110s
+[N2    0.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=37.0 thr_ms=0 W=3.6 
+[N2    1.0s] java_alloc     pinned    tc=  641.0 eff=1.20 Tmax=41.0 thr_ms=0 W=7.2 
+[N2    1.8s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=41.0 thr_ms=0 W=3.7 
+[N2    2.8s] java_alloc     pinned    tc=  636.4 eff=1.20 Tmax=43.0 thr_ms=0 W=7.1 
+[N2    3.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=43.0 thr_ms=0 W=3.6 
+[N2    4.5s] java_alloc     pinned    tc=  635.2 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2    5.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=42.0 thr_ms=0 W=3.7 
+[N2    6.2s] java_alloc     pinned    tc=  634.6 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2    7.0s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=42.0 thr_ms=0 W=3.7 
+[N2    8.0s] java_alloc     pinned    tc=  635.7 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2    8.7s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2    9.7s] java_alloc     pinned    tc=  636.2 eff=1.19 Tmax=43.0 thr_ms=0 W=7.2 
+[N2   10.4s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=43.0 thr_ms=0 W=3.6 
+[N2   11.4s] java_alloc     pinned    tc=  633.6 eff=1.19 Tmax=42.0 thr_ms=0 W=7.2 
+[N2   12.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=42.0 thr_ms=0 W=3.7 
+[N2   13.2s] java_alloc     pinned    tc=  617.4 eff=1.18 Tmax=44.0 thr_ms=0 W=7.2 
+[N2   13.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=44.0 thr_ms=0 W=3.6 
+[N2   14.9s] java_alloc     pinned    tc=  636.2 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   15.6s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   16.6s] java_alloc     pinned    tc=  632.2 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2   17.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=40.0 thr_ms=0 W=3.6 
+[N2   18.3s] java_alloc     pinned    tc=  634.5 eff=1.19 Tmax=40.0 thr_ms=0 W=7.1 
+[N2   19.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=42.0 thr_ms=0 W=3.7 
+[N2   20.1s] java_alloc     pinned    tc=  636.9 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   20.8s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   21.8s] java_alloc     pinned    tc=  636.2 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   22.5s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   23.5s] java_alloc     pinned    tc=  633.7 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2   24.2s] cpp_cpuloop    pinned    tc=  948.0 eff=1.69 Tmax=42.0 thr_ms=0 W=3.7 
+[N2   25.3s] java_alloc     pinned    tc=  634.7 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   26.0s] cpp_cpuloop    pinned    tc=  948.0 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   27.0s] java_alloc     pinned    tc=  636.4 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   27.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   28.7s] java_alloc     pinned    tc=  633.4 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2   29.5s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   30.5s] java_alloc     pinned    tc=  635.7 eff=1.19 Tmax=44.0 thr_ms=0 W=7.2 
+[N2   31.2s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=44.0 thr_ms=0 W=3.9 
+[N2   32.2s] java_alloc     pinned    tc=  631.5 eff=1.19 Tmax=43.0 thr_ms=0 W=7.2 
+[N2   32.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   33.9s] java_alloc     pinned    tc=  635.7 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2   34.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=42.0 thr_ms=0 W=3.6 
+[N2   35.7s] java_alloc     pinned    tc=  636.1 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   36.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   37.4s] java_alloc     pinned    tc=  637.5 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   38.1s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   39.1s] java_alloc     pinned    tc=  638.5 eff=1.19 Tmax=44.0 thr_ms=0 W=6.8 
+[N2   39.9s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=43.0 thr_ms=0 W=3.8 
+[N2   40.9s] java_alloc     pinned    tc=  638.1 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   41.6s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   42.6s] java_alloc     pinned    tc=  634.3 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   43.3s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   44.3s] java_alloc     pinned    tc=  632.8 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   45.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   46.1s] java_alloc     pinned    tc=  617.4 eff=1.18 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   46.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   47.8s] java_alloc     pinned    tc=  622.0 eff=1.18 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   48.5s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   49.5s] java_alloc     pinned    tc=  634.6 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   50.2s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   51.2s] java_alloc     pinned    tc=  637.1 eff=1.19 Tmax=43.0 thr_ms=0 W=7.2 
+[N2   51.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   53.0s] java_alloc     pinned    tc=  636.4 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N2   53.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   54.7s] java_alloc     pinned    tc=  635.6 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   55.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   56.4s] java_alloc     pinned    tc=  636.9 eff=1.19 Tmax=43.0 thr_ms=0 W=7.3 
+[N2   57.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=42.0 thr_ms=0 W=3.7 
+[N2   58.1s] java_alloc     pinned    tc=  633.8 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2   58.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=44.0 thr_ms=0 W=3.7 
+[N2   59.9s] java_alloc     pinned    tc=  636.0 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N2   60.6s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   61.6s] java_alloc     pinned    tc=  633.6 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N2   62.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.6 
+[N2   63.4s] java_alloc     pinned    tc=  617.3 eff=1.18 Tmax=43.0 thr_ms=0 W=7.2 
+[N2   64.1s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   65.1s] java_alloc     pinned    tc=  634.7 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   65.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   66.8s] java_alloc     pinned    tc=  637.0 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N2   67.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2   68.5s] java_alloc     pinned    tc=  636.4 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   69.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=43.0 thr_ms=0 W=3.6 
+[N2   70.2s] java_alloc     pinned    tc=  635.6 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2   71.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.6 
+[N2   72.0s] java_alloc     pinned    tc=  636.9 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   72.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   73.7s] java_alloc     pinned    tc=  633.9 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   74.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   75.4s] java_alloc     pinned    tc=  636.3 eff=1.19 Tmax=42.0 thr_ms=0 W=7.1 
+[N2   76.2s] cpp_cpuloop    pinned    tc=  948.0 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   77.2s] java_alloc     pinned    tc=  635.8 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2   77.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2   78.9s] java_alloc     pinned    tc=  637.4 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2   79.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2   80.7s] java_alloc     pinned    tc=  636.3 eff=1.19 Tmax=43.0 thr_ms=0 W=7.2 
+[N2   81.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   82.4s] java_alloc     pinned    tc=  619.0 eff=1.18 Tmax=46.0 thr_ms=0 W=7.1 
+[N2   83.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N2   84.1s] java_alloc     pinned    tc=  635.1 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N2   84.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2   85.8s] java_alloc     pinned    tc=  635.6 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   86.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.8 
+[N2   87.6s] java_alloc     pinned    tc=  635.1 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2   88.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2   89.3s] java_alloc     pinned    tc=  636.8 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   90.0s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2   91.0s] java_alloc     pinned    tc=  637.6 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N2   91.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=4.2 
+[N2   92.8s] java_alloc     pinned    tc=  635.5 eff=1.19 Tmax=41.0 thr_ms=0 W=7.2 
+[N2   93.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=44.0 thr_ms=0 W=3.8 
+[N2   94.5s] java_alloc     pinned    tc=  633.9 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2   95.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2   96.2s] java_alloc     pinned    tc=  634.9 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2   97.0s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=45.0 thr_ms=0 W=3.9 
+[N2   98.0s] java_alloc     pinned    tc=  617.8 eff=1.18 Tmax=43.0 thr_ms=0 W=7.1 
+[N2   98.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=43.0 thr_ms=0 W=3.7 
+[N2   99.7s] java_alloc     pinned    tc=  618.7 eff=1.18 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  100.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  101.4s] java_alloc     pinned    tc=  637.8 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2  102.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  103.2s] java_alloc     pinned    tc=  617.9 eff=1.18 Tmax=43.0 thr_ms=0 W=7.1 
+[N2  103.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=44.0 thr_ms=0 W=3.8 
+[N2  104.9s] java_alloc     pinned    tc=  637.7 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  105.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N2  106.6s] java_alloc     pinned    tc=  617.8 eff=1.18 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  107.3s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N2  108.3s] java_alloc     pinned    tc=  633.9 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2  109.0s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  110.0s] java_alloc     pinned    tc=  637.2 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2  110.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.8 
+[N2  111.8s] java_alloc     pinned    tc=  634.4 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  112.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  113.5s] java_alloc     pinned    tc=  633.2 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2  114.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  115.2s] java_alloc     pinned    tc=  635.6 eff=1.19 Tmax=44.0 thr_ms=0 W=7.1 
+[N2  116.0s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  117.0s] java_alloc     pinned    tc=  636.4 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  117.7s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.9 
+[N2  118.7s] java_alloc     pinned    tc=  633.8 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  119.4s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  120.4s] java_alloc     pinned    tc=  634.2 eff=1.19 Tmax=44.0 thr_ms=0 W=7.1 
+[N2  121.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.9 
+[N2  122.2s] java_alloc     pinned    tc=  637.4 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N2  122.9s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N2  123.9s] java_alloc     pinned    tc=  634.6 eff=1.19 Tmax=47.0 thr_ms=0 W=7.3 
+[N2  124.6s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  125.6s] java_alloc     pinned    tc=  636.0 eff=1.19 Tmax=43.0 thr_ms=0 W=7.2 
+[N2  126.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=44.0 thr_ms=0 W=3.8 
+[N2  127.4s] java_alloc     pinned    tc=  635.4 eff=1.19 Tmax=45.0 thr_ms=0 W=7.2 
+[N2  128.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.8 
+[N2  129.1s] java_alloc     pinned    tc=  619.3 eff=1.18 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  129.8s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  130.8s] java_alloc     pinned    tc=  636.9 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N2  131.6s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  132.6s] java_alloc     pinned    tc=  633.2 eff=1.19 Tmax=43.0 thr_ms=0 W=7.1 
+[N2  133.3s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=44.0 thr_ms=0 W=3.7 
+[N2  134.3s] java_alloc     pinned    tc=  635.9 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+[N2  135.0s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  136.0s] java_alloc     pinned    tc=  636.6 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  136.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  137.8s] java_alloc     pinned    tc=  637.5 eff=1.19 Tmax=44.0 thr_ms=0 W=7.2 
+[N2  138.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  139.5s] java_alloc     pinned    tc=  632.3 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  140.2s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  141.2s] java_alloc     pinned    tc=  617.9 eff=1.18 Tmax=46.0 thr_ms=0 W=7.2 
+[N2  141.9s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N2  142.9s] java_alloc     pinned    tc=  635.9 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2  143.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  144.7s] java_alloc     pinned    tc=  637.0 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N2  145.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  146.4s] java_alloc     pinned    tc=  635.6 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  147.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N2  148.1s] java_alloc     pinned    tc=  635.3 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N2  148.8s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  149.9s] java_alloc     pinned    tc=  633.4 eff=1.19 Tmax=44.0 thr_ms=0 W=7.1 
+[N2  150.6s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  151.6s] java_alloc     pinned    tc=  634.8 eff=1.19 Tmax=47.0 thr_ms=0 W=7.2 
+[N2  152.3s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  153.3s] java_alloc     pinned    tc=  637.4 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  154.1s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  155.1s] java_alloc     pinned    tc=  636.5 eff=1.19 Tmax=44.0 thr_ms=0 W=7.2 
+[N2  155.8s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=44.0 thr_ms=0 W=3.7 
+[N2  156.8s] java_alloc     pinned    tc=  637.0 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  157.5s] cpp_cpuloop    pinned    tc=  948.2 eff=1.69 Tmax=46.0 thr_ms=0 W=3.8 
+[N2  158.5s] java_alloc     pinned    tc=  622.0 eff=1.18 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  159.2s] cpp_cpuloop    pinned    tc=  947.9 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  160.3s] java_alloc     pinned    tc=  637.7 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2  161.0s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  162.0s] java_alloc     pinned    tc=  636.0 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  162.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  163.7s] java_alloc     pinned    tc=  635.3 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  164.5s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=47.0 thr_ms=0 W=3.8 
+[N2  165.5s] java_alloc     pinned    tc=  637.1 eff=1.19 Tmax=47.0 thr_ms=0 W=7.1 
+[N2  166.2s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=47.0 thr_ms=0 W=3.7 
+[N2  167.2s] java_alloc     pinned    tc=  636.4 eff=1.19 Tmax=44.0 thr_ms=0 W=7.1 
+[N2  167.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=44.0 thr_ms=0 W=3.8 
+[N2  168.9s] java_alloc     pinned    tc=  634.5 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  169.7s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  170.7s] java_alloc     pinned    tc=  638.1 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  171.4s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  172.4s] java_alloc     pinned    tc=  636.0 eff=1.19 Tmax=45.0 thr_ms=0 W=7.1 
+[N2  173.1s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=45.0 thr_ms=0 W=3.7 
+[N2  174.1s] java_alloc     pinned    tc=  633.4 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  174.9s] cpp_cpuloop    pinned    tc=  947.8 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  175.9s] java_alloc     pinned    tc=  635.4 eff=1.19 Tmax=46.0 thr_ms=0 W=7.1 
+[N2  176.6s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=46.0 thr_ms=0 W=3.7 
+[N2  177.6s] java_alloc     pinned    tc=  639.1 eff=1.19 Tmax=44.0 thr_ms=0 W=7.1 
+[N2  178.3s] cpp_cpuloop    pinned    tc=  947.7 eff=1.69 Tmax=44.0 thr_ms=0 W=3.7 
+[N2  179.3s] java_alloc     pinned    tc=  635.5 eff=1.19 Tmax=46.0 thr_ms=0 W=7.2 
+== block 4/4: B = cpp_cpuloop,java_alloc for 180s, turbo on
+  cooling: 49.0°C, 0s
+  cooling: 47.0°C, 10s
+  cooling: 47.0°C, 20s
+  cooling: 46.0°C, 30s
+  cooling: 46.0°C, 40s
+  cooling: 45.0°C, 50s
+  cooling: 45.0°C, 60s
+  cooling: 45.0°C, 70s
+  cooling: 45.0°C, 80s
+  cooling: 44.0°C, 90s
+  cooling: 44.0°C, 100s
+  cooling: 44.0°C, 110s
+[B3    0.0s] cpp_cpuloop    pinned    tc=  365.8 eff=4.38 Tmax=43.0 thr_ms=0 W=12.5 
+[B3    0.4s] java_alloc     pinned    tc=  361.9 eff=3.22 Tmax=43.0 thr_ms=0 W=20.3 
+[B3    0.8s] cpp_cpuloop    pinned    tc=  367.6 eff=4.36 Tmax=53.0 thr_ms=0 W=13.4 MultiCoreTurbo:12%
+[B3    1.2s] java_alloc     pinned    tc=  369.4 eff=3.24 Tmax=53.0 thr_ms=0 W=20.1 MultiCoreTurbo:44%
+[B3    1.6s] cpp_cpuloop    pinned    tc=  367.1 eff=4.36 Tmax=53.0 thr_ms=0 W=12.8 
+[B3    2.0s] java_alloc     pinned    tc=  353.1 eff=3.22 Tmax=50.0 thr_ms=0 W=20.3 
+[B3    2.4s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=50.0 thr_ms=0 W=12.7 
+[B3    2.8s] java_alloc     pinned    tc=  352.1 eff=3.21 Tmax=63.0 thr_ms=0 W=20.0 MultiCoreTurbo:12%
+[B3    3.2s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=63.0 thr_ms=0 W=12.8 
+[B3    3.6s] java_alloc     pinned    tc=  350.6 eff=3.20 Tmax=63.0 thr_ms=0 W=20.2 
+[B3    4.0s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=63.0 thr_ms=0 W=13.0 
+[B3    4.4s] java_alloc     pinned    tc=  350.2 eff=3.21 Tmax=57.0 thr_ms=0 W=20.2 MultiCoreTurbo:12%
+[B3    4.8s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=57.0 thr_ms=0 W=12.9 
+[B3    5.2s] java_alloc     pinned    tc=  354.0 eff=3.22 Tmax=57.0 thr_ms=0 W=20.3 
+[B3    5.6s] cpp_cpuloop    pinned    tc=  366.8 eff=4.37 Tmax=57.0 thr_ms=0 W=12.9 MultiCoreTurbo:12%
+[B3    6.0s] java_alloc     pinned    tc=  348.6 eff=3.18 Tmax=67.0 thr_ms=0 W=20.3 
+[B3    6.4s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=67.0 thr_ms=0 W=12.8 
+[B3    6.8s] java_alloc     pinned    tc=  353.5 eff=3.20 Tmax=67.0 thr_ms=0 W=20.3 MultiCoreTurbo:12%
+[B3    7.2s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=67.0 thr_ms=0 W=12.8 
+[B3    7.6s] java_alloc     pinned    tc=  353.2 eff=3.21 Tmax=59.0 thr_ms=0 W=20.4 
+[B3    8.0s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=59.0 thr_ms=0 W=12.8 
+[B3    8.4s] java_alloc     pinned    tc=  349.5 eff=3.19 Tmax=58.0 thr_ms=0 W=20.3 MultiCoreTurbo:12%
+[B3    8.8s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=58.0 thr_ms=0 W=12.9 
+[B3    9.2s] java_alloc     pinned    tc=  356.7 eff=3.22 Tmax=70.0 thr_ms=0 W=20.2 
+[B3    9.6s] cpp_cpuloop    pinned    tc=  366.4 eff=4.37 Tmax=70.0 thr_ms=0 W=13.0 
+[B3   10.0s] java_alloc     pinned    tc=  355.0 eff=3.21 Tmax=70.0 thr_ms=0 W=20.3 
+[B3   10.4s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=67.0 thr_ms=0 W=12.9 MultiCoreTurbo:12%
+[B3   10.8s] java_alloc     pinned    tc=  353.1 eff=3.20 Tmax=67.0 thr_ms=0 W=20.3 
+[B3   11.2s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=67.0 thr_ms=0 W=13.5 
+[B3   11.6s] java_alloc     pinned    tc=  354.8 eff=3.21 Tmax=60.0 thr_ms=0 W=20.4 MultiCoreTurbo:12%
+[B3   12.0s] cpp_cpuloop    pinned    tc=  365.8 eff=4.38 Tmax=60.0 thr_ms=0 W=13.0 MultiCoreTurbo:12%
+[B3   12.4s] java_alloc     pinned    tc=  352.0 eff=3.21 Tmax=53.0 thr_ms=0 W=20.2 
+[B3   12.8s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=53.0 thr_ms=0 W=13.0 
+[B3   13.2s] java_alloc     pinned    tc=  351.3 eff=3.21 Tmax=68.0 thr_ms=0 W=20.4 MultiCoreTurbo:12%
+[B3   13.6s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=68.0 thr_ms=0 W=13.0 
+[B3   14.0s] java_alloc     pinned    tc=  355.2 eff=3.22 Tmax=68.0 thr_ms=0 W=20.2 MultiCoreTurbo:12%
+[B3   14.4s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=68.0 thr_ms=0 W=12.9 
+[B3   14.8s] java_alloc     pinned    tc=  354.5 eff=3.22 Tmax=62.0 thr_ms=0 W=20.4 
+[B3   15.2s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=62.0 thr_ms=0 W=13.0 
+[B3   15.6s] java_alloc     pinned    tc=  352.4 eff=3.21 Tmax=60.0 thr_ms=0 W=20.3 
+[B3   16.0s] cpp_cpuloop    pinned    tc=  366.3 eff=4.37 Tmax=60.0 thr_ms=0 W=13.1 
+[B3   16.4s] java_alloc     pinned    tc=  353.3 eff=3.20 Tmax=71.0 thr_ms=0 W=20.5 
+[B3   16.8s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=71.0 thr_ms=0 W=13.2 MultiCoreTurbo:12%
+[B3   17.2s] java_alloc     pinned    tc=  353.8 eff=3.21 Tmax=71.0 thr_ms=0 W=20.4 
+[B3   17.6s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=71.0 thr_ms=0 W=13.1 
+[B3   18.0s] java_alloc     pinned    tc=  362.0 eff=3.23 Tmax=71.0 thr_ms=0 W=20.5 
+[B3   18.4s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=71.0 thr_ms=0 W=13.2 MultiCoreTurbo:12%
+[B3   18.8s] java_alloc     pinned    tc=  353.4 eff=3.21 Tmax=62.0 thr_ms=0 W=20.2 MultiCoreTurbo:12%
+[B3   19.2s] cpp_cpuloop    pinned    tc=  366.3 eff=4.37 Tmax=62.0 thr_ms=0 W=13.3 
+[B3   19.6s] java_alloc     pinned    tc=  353.5 eff=3.20 Tmax=77.0 thr_ms=0 W=20.3 MultiCoreTurbo:25%
+[B3   20.0s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=77.0 thr_ms=0 W=13.1 MultiCoreTurbo:12%
+[B3   20.4s] java_alloc     pinned    tc=  350.8 eff=3.21 Tmax=77.0 thr_ms=0 W=20.5 
+[B3   20.8s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=71.0 thr_ms=0 W=13.6 
+[B3   21.2s] java_alloc     pinned    tc=  353.2 eff=3.21 Tmax=71.0 thr_ms=0 W=20.4 
+[B3   21.6s] cpp_cpuloop    pinned    tc=  366.9 eff=4.37 Tmax=71.0 thr_ms=0 W=13.3 
+[B3   22.0s] java_alloc     pinned    tc=  352.5 eff=3.20 Tmax=66.0 thr_ms=0 W=20.4 
+[B3   22.4s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=66.0 thr_ms=0 W=13.3 MultiCoreTurbo:12%
+[B3   22.8s] java_alloc     pinned    tc=  350.6 eff=3.20 Tmax=64.0 thr_ms=0 W=20.3 
+[B3   23.2s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=64.0 thr_ms=0 W=13.3 
+[B3   23.6s] java_alloc     pinned    tc=  351.9 eff=3.20 Tmax=72.0 thr_ms=0 W=20.4 
+[B3   23.9s] cpp_cpuloop    pinned    tc=  366.3 eff=4.37 Tmax=72.0 thr_ms=0 W=13.2 MultiCoreTurbo:25%
+[B3   24.4s] java_alloc     pinned    tc=  357.1 eff=3.22 Tmax=72.0 thr_ms=0 W=20.4 Amps:12%,MultiCoreTurbo:12%
+[B3   24.8s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=72.0 thr_ms=0 W=13.2 
+[B3   25.1s] java_alloc     pinned    tc=  353.7 eff=3.20 Tmax=66.0 thr_ms=0 W=20.3 
+[B3   25.6s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=66.0 thr_ms=0 W=13.4 MultiCoreTurbo:12%
+[B3   25.9s] java_alloc     pinned    tc=  351.3 eff=3.21 Tmax=66.0 thr_ms=0 W=20.3 MultiCoreTurbo:12%
+[B3   26.3s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=66.0 thr_ms=0 W=13.2 
+[B3   26.7s] java_alloc     pinned    tc=  354.9 eff=3.20 Tmax=76.0 thr_ms=0 W=20.5 
+[B3   27.1s] cpp_cpuloop    pinned    tc=  365.8 eff=4.38 Tmax=76.0 thr_ms=0 W=13.4 
+[B3   27.5s] java_alloc     pinned    tc=  351.5 eff=3.20 Tmax=76.0 thr_ms=0 W=20.5 
+[B3   27.9s] cpp_cpuloop    pinned    tc=  365.8 eff=4.38 Tmax=74.0 thr_ms=0 W=13.4 
+[B3   28.3s] java_alloc     pinned    tc=  352.6 eff=3.21 Tmax=74.0 thr_ms=0 W=20.4 
+[B3   28.7s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=74.0 thr_ms=0 W=13.5 MultiCoreTurbo:12%
+[B3   29.1s] java_alloc     pinned    tc=  351.5 eff=3.20 Tmax=66.0 thr_ms=0 W=20.7 
+[B3   29.5s] cpp_cpuloop    pinned    tc=  366.8 eff=4.37 Tmax=66.0 thr_ms=0 W=13.4 MultiCoreTurbo:25%
+[B3   29.9s] java_alloc     pinned    tc=  352.4 eff=3.20 Tmax=57.0 thr_ms=0 W=20.4 
+[B3   30.3s] cpp_cpuloop    pinned    tc=  365.8 eff=4.38 Tmax=57.0 thr_ms=0 W=13.5 
+[B3   30.7s] java_alloc     pinned    tc=  353.7 eff=3.20 Tmax=76.0 thr_ms=0 W=20.5 MultiCoreTurbo:25%
+[B3   31.1s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=76.0 thr_ms=0 W=13.9 
+[B3   31.5s] java_alloc     pinned    tc=  350.8 eff=3.20 Tmax=76.0 thr_ms=0 W=20.8 
+[B3   31.9s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=76.0 thr_ms=0 W=13.6 MultiCoreTurbo:12%
+[B3   32.3s] java_alloc     pinned    tc=  351.6 eff=3.20 Tmax=67.0 thr_ms=0 W=20.5 
+[B3   32.7s] cpp_cpuloop    pinned    tc=  367.5 eff=4.36 Tmax=67.0 thr_ms=0 W=13.4 
+[B3   33.1s] java_alloc     pinned    tc=  351.1 eff=3.20 Tmax=67.0 thr_ms=0 W=20.7 
+[B3   33.5s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=67.0 thr_ms=0 W=13.5 MultiCoreTurbo:12%
+[B3   33.9s] java_alloc     pinned    tc=  351.4 eff=3.20 Tmax=76.0 thr_ms=0 W=20.6 
+[B3   34.3s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=76.0 thr_ms=0 W=13.5 
+[B3   34.7s] java_alloc     pinned    tc=  350.7 eff=3.20 Tmax=76.0 thr_ms=0 W=20.7 
+[B3   35.1s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=76.0 thr_ms=0 W=13.6 
+[B3   35.5s] java_alloc     pinned    tc=  349.6 eff=3.21 Tmax=68.0 thr_ms=0 W=20.7 
+[B3   35.9s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=68.0 thr_ms=0 W=13.7 
+[B3   36.2s] java_alloc     pinned    tc=  354.9 eff=3.22 Tmax=67.0 thr_ms=0 W=20.8 
+[B3   36.6s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=67.0 thr_ms=0 W=13.6 
+[B3   37.0s] java_alloc     pinned    tc=  352.1 eff=3.20 Tmax=79.0 thr_ms=0 W=20.7 
+[B3   37.4s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=79.0 thr_ms=0 W=13.6 MultiCoreTurbo:12%
+[B3   37.8s] java_alloc     pinned    tc=  352.8 eff=3.18 Tmax=79.0 thr_ms=0 W=21.0 
+[B3   38.2s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=70.0 thr_ms=0 W=13.5 
+[B3   38.6s] java_alloc     pinned    tc=  353.5 eff=3.19 Tmax=70.0 thr_ms=0 W=20.6 MultiCoreTurbo:25%
+[B3   39.0s] cpp_cpuloop    pinned    tc=  367.0 eff=4.36 Tmax=70.0 thr_ms=0 W=13.6 
+[B3   39.4s] java_alloc     pinned    tc=  351.0 eff=3.21 Tmax=68.0 thr_ms=0 W=20.8 
+[B3   39.8s] cpp_cpuloop    pinned    tc=  366.8 eff=4.37 Tmax=68.0 thr_ms=0 W=13.8 
+[B3   40.2s] java_alloc     pinned    tc=  352.9 eff=3.20 Tmax=79.0 thr_ms=0 W=20.7 MultiCoreTurbo:25%
+[B3   40.6s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=79.0 thr_ms=0 W=13.6 
+[B3   41.0s] java_alloc     pinned    tc=  354.8 eff=3.20 Tmax=79.0 thr_ms=0 W=20.9 
+[B3   41.4s] cpp_cpuloop    pinned    tc=  366.7 eff=4.37 Tmax=75.0 thr_ms=0 W=13.4 MultiCoreTurbo:12%
+[B3   41.8s] java_alloc     pinned    tc=  353.9 eff=3.20 Tmax=75.0 thr_ms=0 W=20.7 
+[B3   42.2s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=75.0 thr_ms=0 W=13.5 MultiCoreTurbo:12%
+[B3   42.6s] java_alloc     pinned    tc=  351.9 eff=3.21 Tmax=70.0 thr_ms=0 W=20.9 
+[B3   43.0s] cpp_cpuloop    pinned    tc=  365.8 eff=4.38 Tmax=70.0 thr_ms=0 W=13.6 
+[B3   43.4s] java_alloc     pinned    tc=  347.7 eff=3.20 Tmax=60.0 thr_ms=0 W=20.9 
+[B3   43.8s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=60.0 thr_ms=0 W=13.7 
+[B3   44.2s] java_alloc     pinned    tc=  352.7 eff=3.21 Tmax=79.0 thr_ms=0 W=20.9 
+[B3   44.6s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=79.0 thr_ms=0 W=13.6 
+[B3   45.0s] java_alloc     pinned    tc=  355.3 eff=3.21 Tmax=79.0 thr_ms=0 W=20.7 
+[B3   45.4s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=79.0 thr_ms=0 W=13.6 
+[B3   45.8s] java_alloc     pinned    tc=  353.7 eff=3.20 Tmax=71.0 thr_ms=0 W=20.9 
+[B3   46.2s] cpp_cpuloop    pinned    tc=  366.6 eff=4.37 Tmax=71.0 thr_ms=0 W=13.6 
+[B3   46.6s] java_alloc     pinned    tc=  351.9 eff=3.21 Tmax=71.0 thr_ms=0 W=20.7 
+[B3   47.0s] cpp_cpuloop    pinned    tc=  367.1 eff=4.36 Tmax=71.0 thr_ms=0 W=13.8 Amps:12%,MultiCoreTurbo:12%
+[B3   47.4s] java_alloc     pinned    tc=  352.3 eff=3.20 Tmax=84.0 thr_ms=0 W=20.7 MultiCoreTurbo:12%
+[B3   47.8s] cpp_cpuloop    pinned    tc=  366.1 eff=4.38 Tmax=84.0 thr_ms=0 W=13.7 
+[B3   48.2s] java_alloc     pinned    tc=  352.6 eff=3.21 Tmax=84.0 thr_ms=0 W=20.8 
+[B3   48.6s] cpp_cpuloop    pinned    tc=  366.9 eff=4.37 Tmax=67.0 thr_ms=0 W=13.6 
+[B3   49.0s] java_alloc     pinned    tc=  352.6 eff=3.20 Tmax=67.0 thr_ms=0 W=20.9 MultiCoreTurbo:12%
+[B3   49.4s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=71.0 thr_ms=0 W=13.7 
+[B3   49.8s] java_alloc     pinned    tc=  352.0 eff=3.21 Tmax=71.0 thr_ms=0 W=20.8 
+[B3   50.2s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=71.0 thr_ms=0 W=13.9 
+[B3   50.6s] java_alloc     pinned    tc=  351.8 eff=3.21 Tmax=83.0 thr_ms=0 W=21.0 
+[B3   51.0s] cpp_cpuloop    pinned    tc=  365.9 eff=4.38 Tmax=83.0 thr_ms=0 W=13.7 
+[B3   51.4s] java_alloc     pinned    tc=  345.8 eff=3.17 Tmax=83.0 thr_ms=0 W=21.0 
+[B3   51.8s] cpp_cpuloop    pinned    tc=  366.5 eff=4.37 Tmax=79.0 thr_ms=0 W=13.8 
+[B3   52.2s] java_alloc     pinned    tc=  355.4 eff=3.20 Tmax=79.0 thr_ms=0 W=20.8 
+[B3   52.6s] cpp_cpuloop    pinned    tc=  367.2 eff=4.36 Tmax=79.0 thr_ms=0 W=13.6 MultiCoreTurbo:12%
+[B3   53.0s] java_alloc     pinned    tc=  354.4 eff=3.20 Tmax=72.0 thr_ms=0 W=20.7 
+[B3   53.4s] cpp_cpuloop    pinned    tc=  366.0 eff=4.38 Tmax=72.0 thr_ms=0 W=13.8 
+[B3   53.8s] java_alloc     pinned    tc=  354.1 eff=3.19 Tmax=71.0 thr_ms=0 W=20.8 
+[B3   54.1s] cpp_cpuloop    pinned    tc=  366.2 eff=4.37 Tmax=71.0 thr_ms=0 W=13.7 MultiCoreTurbo:12%
+[B3   54.5s] java_alloc     pinned    tc=  352.0 eff=3.19 Tmax=81.0 thr_ms=0 W=20.6 PL1:12%
+[B3   55.0s] cpp_cpuloop    pinned    tc=  372.4 eff=4.30 Tmax=81.0 thr_ms=0 W=13.2 PL1:62%
+[B3   55.4s] java_alloc     pinned    tc=  362.8 eff=2.92 Tmax=81.0 thr_ms=0 W=18.1 PL1:75%
+[B3   55.8s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=67.0 thr_ms=0 W=12.0 PL1:78%
+[B3   56.2s] java_alloc     pinned    tc=  364.2 eff=2.88 Tmax=67.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:25%
+[B3   56.6s] cpp_cpuloop    pinned    tc=  385.5 eff=4.16 Tmax=70.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3   57.0s] java_alloc     pinned    tc=  362.4 eff=2.88 Tmax=70.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B3   57.4s] cpp_cpuloop    pinned    tc=  385.4 eff=4.16 Tmax=72.0 thr_ms=0 W=12.0 PL1:78%,MultiCoreTurbo:22%
+[B3   57.8s] java_alloc     pinned    tc=  364.0 eff=2.90 Tmax=72.0 thr_ms=0 W=17.7 PL1:88%
+[B3   58.2s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=72.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3   58.7s] java_alloc     pinned    tc=  367.3 eff=2.91 Tmax=77.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   59.1s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=77.0 thr_ms=0 W=12.0 PL1:78%,MultiCoreTurbo:33%
+[B3   59.5s] java_alloc     pinned    tc=  363.0 eff=2.90 Tmax=77.0 thr_ms=0 W=17.7 PL1:88%
+[B3   59.9s] cpp_cpuloop    pinned    tc=  385.3 eff=4.16 Tmax=68.0 thr_ms=0 W=12.2 PL1:78%
+[B3   60.3s] java_alloc     pinned    tc=  362.3 eff=2.89 Tmax=68.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   60.7s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=71.0 thr_ms=0 W=12.0 PL1:78%,MultiCoreTurbo:11%
+[B3   61.2s] java_alloc     pinned    tc=  367.3 eff=2.86 Tmax=71.0 thr_ms=0 W=17.9 PL1:88%
+[B3   61.6s] cpp_cpuloop    pinned    tc=  386.5 eff=4.14 Tmax=71.0 thr_ms=0 W=12.1 PL1:78%
+[B3   62.0s] java_alloc     pinned    tc=  366.3 eff=2.89 Tmax=71.0 thr_ms=0 W=17.9 PL1:88%
+[B3   62.4s] cpp_cpuloop    pinned    tc=  389.3 eff=4.11 Tmax=71.0 thr_ms=0 W=12.1 PL1:89%
+[B3   62.8s] java_alloc     pinned    tc=  363.3 eff=2.88 Tmax=79.0 thr_ms=0 W=17.7 PL1:88%
+[B3   63.2s] cpp_cpuloop    pinned    tc=  384.4 eff=4.17 Tmax=79.0 thr_ms=0 W=12.1 PL1:78%,MultiCoreTurbo:11%
+[B3   63.7s] java_alloc     pinned    tc=  360.9 eff=2.90 Tmax=79.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   64.1s] cpp_cpuloop    pinned    tc=  386.9 eff=4.14 Tmax=74.0 thr_ms=0 W=12.1 PL1:89%,MultiCoreTurbo:11%
+[B3   64.5s] java_alloc     pinned    tc=  361.4 eff=2.90 Tmax=74.0 thr_ms=0 W=17.9 PL1:88%
+[B3   64.9s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=74.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3   65.3s] java_alloc     pinned    tc=  371.4 eff=2.90 Tmax=68.0 thr_ms=0 W=17.8 PL1:89%
+[B3   65.7s] cpp_cpuloop    pinned    tc=  385.4 eff=4.16 Tmax=71.0 thr_ms=0 W=11.9 PL1:78%
+[B3   66.2s] java_alloc     pinned    tc=  361.8 eff=2.91 Tmax=71.0 thr_ms=0 W=18.0 PL1:75%
+[B3   66.5s] cpp_cpuloop    pinned    tc=  384.0 eff=4.17 Tmax=71.0 thr_ms=0 W=12.1 PL1:78%,MultiCoreTurbo:11%
+[B3   67.0s] java_alloc     pinned    tc=  370.4 eff=2.86 Tmax=79.0 thr_ms=0 W=18.0 Amps:12%,PL1:88%
+[B3   67.4s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=79.0 thr_ms=0 W=12.0 PL1:78%,MultiCoreTurbo:22%
+[B3   67.8s] java_alloc     pinned    tc=  358.2 eff=2.85 Tmax=79.0 thr_ms=0 W=18.2 PL1:75%,MultiCoreTurbo:12%
+[B3   68.2s] cpp_cpuloop    pinned    tc=  388.8 eff=4.12 Tmax=74.0 thr_ms=0 W=12.2 PL1:89%
+[B3   68.6s] java_alloc     pinned    tc=  362.4 eff=2.88 Tmax=74.0 thr_ms=0 W=17.6 PL1:88%
+[B3   69.0s] cpp_cpuloop    pinned    tc=  384.7 eff=4.16 Tmax=74.0 thr_ms=0 W=12.1 Amps:11%,PL1:78%
+[B3   69.5s] java_alloc     pinned    tc=  362.9 eff=2.91 Tmax=70.0 thr_ms=0 W=18.0 PL1:75%
+[B3   69.9s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=72.0 thr_ms=0 W=12.2 PL1:78%
+[B3   70.3s] java_alloc     pinned    tc=  364.1 eff=2.90 Tmax=72.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   70.7s] cpp_cpuloop    pinned    tc=  384.4 eff=4.17 Tmax=72.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B3   71.1s] java_alloc     pinned    tc=  363.1 eff=2.90 Tmax=80.0 thr_ms=0 W=17.8 PL1:88%
+[B3   71.5s] cpp_cpuloop    pinned    tc=  385.0 eff=4.16 Tmax=80.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:22%
+[B3   71.9s] java_alloc     pinned    tc=  363.3 eff=2.89 Tmax=80.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   72.4s] cpp_cpuloop    pinned    tc=  383.6 eff=4.18 Tmax=75.0 thr_ms=0 W=12.3 PL1:88%,MultiCoreTurbo:12%
+[B3   72.8s] java_alloc     pinned    tc=  368.4 eff=2.91 Tmax=75.0 thr_ms=0 W=17.9 PL1:75%,MultiCoreTurbo:25%
+[B3   73.2s] cpp_cpuloop    pinned    tc=  384.7 eff=4.16 Tmax=75.0 thr_ms=0 W=12.1 Amps:11%,PL1:78%,MultiCoreTurbo:11%
+[B3   73.6s] java_alloc     pinned    tc=  360.7 eff=2.92 Tmax=71.0 thr_ms=0 W=17.8 PL1:75%,MultiCoreTurbo:12%
+[B3   74.0s] cpp_cpuloop    pinned    tc=  383.5 eff=4.18 Tmax=72.0 thr_ms=0 W=12.3 PL1:78%
+[B3   74.4s] java_alloc     pinned    tc=  360.9 eff=2.90 Tmax=72.0 thr_ms=0 W=17.9 PL1:88%
+[B3   74.8s] cpp_cpuloop    pinned    tc=  383.9 eff=4.17 Tmax=72.0 thr_ms=0 W=12.1 PL1:78%
+[B3   75.3s] java_alloc     pinned    tc=  365.2 eff=2.89 Tmax=79.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B3   75.7s] cpp_cpuloop    pinned    tc=  383.8 eff=4.17 Tmax=79.0 thr_ms=0 W=12.2 PL1:67%,MultiCoreTurbo:22%
+[B3   76.1s] java_alloc     pinned    tc=  362.2 eff=2.89 Tmax=79.0 thr_ms=0 W=17.9 PL1:75%,MultiCoreTurbo:12%
+[B3   76.5s] cpp_cpuloop    pinned    tc=  384.2 eff=4.17 Tmax=75.0 thr_ms=0 W=12.2 PL1:78%
+[B3   76.9s] java_alloc     pinned    tc=  378.2 eff=2.94 Tmax=75.0 thr_ms=0 W=17.8 PL1:89%
+[B3   77.3s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=75.0 thr_ms=0 W=12.2 PL1:78%
+[B3   77.8s] java_alloc     pinned    tc=  363.3 eff=2.89 Tmax=71.0 thr_ms=0 W=17.9 PL1:88%
+[B3   78.2s] cpp_cpuloop    pinned    tc=  383.5 eff=4.18 Tmax=72.0 thr_ms=0 W=12.2 PL1:88%
+[B3   78.6s] java_alloc     pinned    tc=  360.7 eff=2.89 Tmax=72.0 thr_ms=0 W=18.0 PL1:88%
+[B3   79.0s] cpp_cpuloop    pinned    tc=  384.3 eff=4.17 Tmax=72.0 thr_ms=0 W=12.3 PL1:78%
+[B3   79.4s] java_alloc     pinned    tc=  360.6 eff=2.89 Tmax=84.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   79.8s] cpp_cpuloop    pinned    tc=  383.9 eff=4.17 Tmax=84.0 thr_ms=0 W=12.1 PL1:78%
+[B3   80.2s] java_alloc     pinned    tc=  362.9 eff=2.90 Tmax=84.0 thr_ms=0 W=18.0 PL1:88%
+[B3   80.7s] cpp_cpuloop    pinned    tc=  384.7 eff=4.16 Tmax=76.0 thr_ms=0 W=12.1 PL1:78%,MultiCoreTurbo:22%
+[B3   81.1s] java_alloc     pinned    tc=  361.6 eff=2.89 Tmax=76.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B3   81.5s] cpp_cpuloop    pinned    tc=  384.6 eff=4.17 Tmax=76.0 thr_ms=0 W=12.2 PL1:78%
+[B3   81.9s] java_alloc     pinned    tc=  362.2 eff=2.89 Tmax=71.0 thr_ms=0 W=18.1 PL1:75%,MultiCoreTurbo:12%
+[B3   82.3s] cpp_cpuloop    pinned    tc=  384.4 eff=4.17 Tmax=72.0 thr_ms=0 W=12.1 PL1:78%
+[B3   82.7s] java_alloc     pinned    tc=  361.4 eff=2.90 Tmax=72.0 thr_ms=0 W=17.8 PL1:88%
+[B3   83.1s] cpp_cpuloop    pinned    tc=  384.2 eff=4.17 Tmax=72.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:22%
+[B3   83.5s] java_alloc     pinned    tc=  369.9 eff=2.91 Tmax=84.0 thr_ms=0 W=18.0 PL1:78%,MultiCoreTurbo:22%
+[B3   84.0s] cpp_cpuloop    pinned    tc=  385.3 eff=4.16 Tmax=84.0 thr_ms=0 W=12.1 PL1:78%,MultiCoreTurbo:11%
+[B3   84.4s] java_alloc     pinned    tc=  368.9 eff=2.90 Tmax=84.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:25%
+[B3   84.8s] cpp_cpuloop    pinned    tc=  386.2 eff=4.15 Tmax=76.0 thr_ms=0 W=12.1 PL1:78%,MultiCoreTurbo:11%
+[B3   85.2s] java_alloc     pinned    tc=  366.0 eff=2.87 Tmax=76.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B3   85.6s] cpp_cpuloop    pinned    tc=  384.6 eff=4.16 Tmax=76.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3   86.0s] java_alloc     pinned    tc=  362.1 eff=2.89 Tmax=71.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   86.5s] cpp_cpuloop    pinned    tc=  384.0 eff=4.17 Tmax=72.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3   86.9s] java_alloc     pinned    tc=  354.9 eff=2.87 Tmax=72.0 thr_ms=0 W=18.2 PL1:88%
+[B3   87.3s] cpp_cpuloop    pinned    tc=  384.3 eff=4.17 Tmax=72.0 thr_ms=0 W=12.1 PL1:78%
+[B3   87.7s] java_alloc     pinned    tc=  361.3 eff=2.89 Tmax=84.0 thr_ms=0 W=17.9 PL1:88%
+[B3   88.1s] cpp_cpuloop    pinned    tc=  386.6 eff=4.14 Tmax=84.0 thr_ms=0 W=12.5 PL1:89%
+[B3   88.5s] java_alloc     pinned    tc=  361.2 eff=2.86 Tmax=84.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:25%
+[B3   88.9s] cpp_cpuloop    pinned    tc=  387.9 eff=4.13 Tmax=76.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:22%
+[B3   89.3s] java_alloc     pinned    tc=  362.3 eff=2.89 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B3   89.8s] cpp_cpuloop    pinned    tc=  384.1 eff=4.17 Tmax=76.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:11%
+[B3   90.2s] java_alloc     pinned    tc=  362.9 eff=2.89 Tmax=72.0 thr_ms=0 W=17.9 Amps:12%,PL1:88%
+[B3   90.6s] cpp_cpuloop    pinned    tc=  385.0 eff=4.16 Tmax=72.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3   91.0s] java_alloc     pinned    tc=  363.5 eff=2.90 Tmax=72.0 thr_ms=0 W=17.9 PL1:88%
+[B3   91.4s] cpp_cpuloop    pinned    tc=  386.9 eff=4.14 Tmax=72.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B3   91.8s] java_alloc     pinned    tc=  361.9 eff=2.89 Tmax=84.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   92.3s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=84.0 thr_ms=0 W=12.1 PL1:78%,MultiCoreTurbo:11%
+[B3   92.7s] java_alloc     pinned    tc=  364.4 eff=2.89 Tmax=84.0 thr_ms=0 W=17.9 PL1:88%
+[B3   93.1s] cpp_cpuloop    pinned    tc=  385.1 eff=4.16 Tmax=76.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:22%
+[B3   93.5s] java_alloc     pinned    tc=  401.8 eff=2.70 Tmax=76.0 thr_ms=0 W=21.7 Amps:11%,PL1:89%
+[B3   94.0s] cpp_cpuloop    pinned    tc=  449.3 eff=3.57 Tmax=76.0 thr_ms=0 W=10.3 PL1:100%
+[B3   94.5s] java_alloc     pinned    tc=  376.9 eff=2.74 Tmax=68.0 thr_ms=0 W=17.0 PL1:100%,MultiCoreTurbo:22%
+[B3   94.9s] cpp_cpuloop    pinned    tc=  394.6 eff=4.06 Tmax=71.0 thr_ms=0 W=12.0 PL1:89%,MultiCoreTurbo:33%
+[B3   95.3s] java_alloc     pinned    tc=  371.0 eff=2.86 Tmax=71.0 thr_ms=0 W=17.8 PL1:89%,MultiCoreTurbo:22%
+[B3   95.7s] cpp_cpuloop    pinned    tc=  390.5 eff=4.10 Tmax=74.0 thr_ms=0 W=12.2 PL1:89%,MultiCoreTurbo:11%
+[B3   96.2s] java_alloc     pinned    tc=  367.7 eff=2.88 Tmax=74.0 thr_ms=0 W=17.9 PL1:88%
+[B3   96.6s] cpp_cpuloop    pinned    tc=  388.7 eff=4.12 Tmax=74.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B3   97.0s] java_alloc     pinned    tc=  368.5 eff=2.86 Tmax=83.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3   97.4s] cpp_cpuloop    pinned    tc=  389.3 eff=4.11 Tmax=83.0 thr_ms=0 W=12.5 PL1:100%
+[B3   97.8s] java_alloc     pinned    tc=  371.8 eff=2.84 Tmax=83.0 thr_ms=0 W=17.6 PL1:100%,MultiCoreTurbo:11%
+[B3   98.2s] cpp_cpuloop    pinned    tc=  390.4 eff=4.10 Tmax=77.0 thr_ms=0 W=12.3 PL1:89%
+[B3   98.7s] java_alloc     pinned    tc=  370.4 eff=2.88 Tmax=77.0 thr_ms=0 W=17.6 PL1:89%
+[B3   99.1s] cpp_cpuloop    pinned    tc=  388.1 eff=4.13 Tmax=77.0 thr_ms=0 W=12.3 PL1:89%
+[B3   99.5s] java_alloc     pinned    tc=  365.2 eff=2.85 Tmax=72.0 thr_ms=0 W=18.0 PL1:88%
+[B3   99.9s] cpp_cpuloop    pinned    tc=  389.6 eff=4.11 Tmax=74.0 thr_ms=0 W=12.3 PL1:89%
+[B3  100.3s] java_alloc     pinned    tc=  369.1 eff=2.87 Tmax=74.0 thr_ms=0 W=17.6 PL1:88%
+[B3  100.8s] cpp_cpuloop    pinned    tc=  391.7 eff=4.09 Tmax=74.0 thr_ms=0 W=12.4 PL1:100%
+[B3  101.2s] java_alloc     pinned    tc=  368.3 eff=2.87 Tmax=66.0 thr_ms=0 W=17.8 PL1:89%,MultiCoreTurbo:11%
+[B3  101.6s] cpp_cpuloop    pinned    tc=  392.1 eff=4.09 Tmax=66.0 thr_ms=0 W=12.8 PL1:100%
+[B3  102.0s] java_alloc     pinned    tc=  373.4 eff=2.84 Tmax=81.0 thr_ms=0 W=17.3 PL1:100%
+[B3  102.4s] cpp_cpuloop    pinned    tc=  391.9 eff=4.09 Tmax=81.0 thr_ms=0 W=12.1 PL1:100%
+[B3  102.9s] java_alloc     pinned    tc=  372.5 eff=2.85 Tmax=81.0 thr_ms=0 W=17.8 PL1:89%,MultiCoreTurbo:11%
+[B3  103.3s] cpp_cpuloop    pinned    tc=  392.7 eff=4.08 Tmax=75.0 thr_ms=0 W=12.4 PL1:100%
+[B3  103.7s] java_alloc     pinned    tc=  373.8 eff=2.87 Tmax=75.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:11%
+[B3  104.1s] cpp_cpuloop    pinned    tc=  390.4 eff=4.10 Tmax=75.0 thr_ms=0 W=12.4 PL1:89%
+[B3  104.6s] java_alloc     pinned    tc=  369.9 eff=2.88 Tmax=72.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:22%
+[B3  105.0s] cpp_cpuloop    pinned    tc=  390.1 eff=4.11 Tmax=75.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B3  105.4s] java_alloc     pinned    tc=  401.7 eff=2.74 Tmax=75.0 thr_ms=0 W=19.9 PL1:78%,MultiCoreTurbo:11%
+[B3  105.8s] cpp_cpuloop    pinned    tc=  633.4 eff=2.53 Tmax=75.0 thr_ms=0 W=16.6 PL1:100%
+[B3  106.5s] java_alloc     pinned    tc=  432.9 eff=2.18 Tmax=67.0 thr_ms=0 W=12.9 PL1:100%
+[B3  107.0s] cpp_cpuloop    pinned    tc=  440.5 eff=3.64 Tmax=71.0 thr_ms=0 W=11.7 PL1:100%,MultiCoreTurbo:10%
+[B3  107.5s] java_alloc     pinned    tc=  396.4 eff=2.71 Tmax=71.0 thr_ms=0 W=17.0 PL1:100%,MultiCoreTurbo:22%
+[B3  107.9s] cpp_cpuloop    pinned    tc=  400.1 eff=4.00 Tmax=75.0 thr_ms=0 W=12.1 PL1:100%,MultiCoreTurbo:11%
+[B3  108.4s] java_alloc     pinned    tc=  375.4 eff=2.86 Tmax=75.0 thr_ms=0 W=17.4 PL1:100%
+[B3  108.8s] cpp_cpuloop    pinned    tc=  393.6 eff=4.07 Tmax=75.0 thr_ms=0 W=12.5 PL1:100%,MultiCoreTurbo:11%
+[B3  109.2s] java_alloc     pinned    tc=  380.6 eff=2.88 Tmax=83.0 thr_ms=0 W=17.5 PL1:100%,MultiCoreTurbo:22%
+[B3  109.7s] cpp_cpuloop    pinned    tc=  389.2 eff=4.12 Tmax=83.0 thr_ms=0 W=12.5 PL1:100%,MultiCoreTurbo:11%
+[B3  110.1s] java_alloc     pinned    tc=  367.9 eff=2.89 Tmax=83.0 thr_ms=0 W=17.6 PL1:88%
+[B3  110.5s] cpp_cpuloop    pinned    tc=  387.7 eff=4.13 Tmax=79.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B3  110.9s] java_alloc     pinned    tc=  367.5 eff=2.88 Tmax=79.0 thr_ms=0 W=17.7 PL1:88%
+[B3  111.3s] cpp_cpuloop    pinned    tc=  388.5 eff=4.12 Tmax=79.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B3  111.8s] java_alloc     pinned    tc=  367.4 eff=2.89 Tmax=72.0 thr_ms=0 W=17.6 PL1:88%
+[B3  112.2s] cpp_cpuloop    pinned    tc=  387.3 eff=4.14 Tmax=75.0 thr_ms=0 W=12.5 PL1:89%
+[B3  112.6s] java_alloc     pinned    tc=  368.3 eff=2.90 Tmax=75.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:12%
+[B3  113.0s] cpp_cpuloop    pinned    tc=  388.5 eff=4.12 Tmax=75.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:11%
+[B3  113.4s] java_alloc     pinned    tc=  375.1 eff=2.90 Tmax=87.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B3  113.8s] cpp_cpuloop    pinned    tc=  392.3 eff=4.08 Tmax=87.0 thr_ms=0 W=12.5 PL1:100%,MultiCoreTurbo:22%
+[B3  114.3s] java_alloc     pinned    tc=  369.4 eff=2.88 Tmax=87.0 thr_ms=0 W=17.7 PL1:88%
+[B3  114.7s] cpp_cpuloop    pinned    tc=  388.9 eff=4.12 Tmax=81.0 thr_ms=0 W=12.3 PL1:89%
+[B3  115.1s] java_alloc     pinned    tc=  368.5 eff=2.90 Tmax=81.0 thr_ms=0 W=17.7 PL1:67%,MultiCoreTurbo:56%
+[B3  115.5s] cpp_cpuloop    pinned    tc=  391.3 eff=4.09 Tmax=79.0 thr_ms=0 W=12.5 PL1:100%,MultiCoreTurbo:11%
+[B3  116.0s] java_alloc     pinned    tc=  372.8 eff=2.85 Tmax=79.0 thr_ms=0 W=18.1 PL1:89%
+[B3  116.4s] cpp_cpuloop    pinned    tc=  398.8 eff=4.02 Tmax=79.0 thr_ms=0 W=12.3 PL1:100%,MultiCoreTurbo:33%
+[B3  116.8s] java_alloc     pinned    tc=  373.5 eff=2.86 Tmax=70.0 thr_ms=0 W=17.4 PL1:89%,MultiCoreTurbo:33%
+[B3  117.2s] cpp_cpuloop    pinned    tc=  388.5 eff=4.12 Tmax=72.0 thr_ms=0 W=12.4 PL1:89%
+[B3  117.7s] java_alloc     pinned    tc=  369.3 eff=2.89 Tmax=72.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:22%
+[B3  118.1s] cpp_cpuloop    pinned    tc=  387.3 eff=4.14 Tmax=72.0 thr_ms=0 W=12.4 PL1:89%
+[B3  118.5s] java_alloc     pinned    tc=  370.0 eff=2.92 Tmax=85.0 thr_ms=0 W=17.7 PL1:89%
+[B3  118.9s] cpp_cpuloop    pinned    tc=  386.5 eff=4.14 Tmax=85.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B3  119.3s] java_alloc     pinned    tc=  369.8 eff=2.90 Tmax=85.0 thr_ms=0 W=17.8 PL1:89%,MultiCoreTurbo:11%
+[B3  119.8s] cpp_cpuloop    pinned    tc=  386.7 eff=4.14 Tmax=79.0 thr_ms=0 W=12.3 PL1:89%
+[B3  120.2s] java_alloc     pinned    tc=  369.8 eff=2.90 Tmax=79.0 thr_ms=0 W=17.6 PL1:89%
+[B3  120.6s] cpp_cpuloop    pinned    tc=  387.7 eff=4.13 Tmax=67.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B3  121.0s] java_alloc     pinned    tc=  367.0 eff=2.90 Tmax=67.0 thr_ms=0 W=17.6 PL1:75%,MultiCoreTurbo:12%
+[B3  121.4s] cpp_cpuloop    pinned    tc=  390.2 eff=4.11 Tmax=70.0 thr_ms=0 W=12.7 PL1:100%,MultiCoreTurbo:22%
+[B3  121.8s] java_alloc     pinned    tc=  372.2 eff=2.86 Tmax=70.0 thr_ms=0 W=17.4 PL1:100%,MultiCoreTurbo:11%
+[B3  122.3s] cpp_cpuloop    pinned    tc=  388.4 eff=4.12 Tmax=72.0 thr_ms=0 W=12.4 PL1:89%
+[B3  122.7s] java_alloc     pinned    tc=  369.6 eff=2.91 Tmax=72.0 thr_ms=0 W=17.7 PL1:88%
+[B3  123.1s] cpp_cpuloop    pinned    tc=  387.4 eff=4.13 Tmax=72.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:22%
+[B3  123.5s] java_alloc     pinned    tc=  380.9 eff=2.91 Tmax=80.0 thr_ms=0 W=17.9 PL1:89%,MultiCoreTurbo:11%
+[B3  124.0s] cpp_cpuloop    pinned    tc=  394.3 eff=4.06 Tmax=80.0 thr_ms=0 W=12.3 PL1:100%
+[B3  124.4s] java_alloc     pinned    tc=  370.8 eff=2.90 Tmax=80.0 thr_ms=0 W=17.5 PL1:89%
+[B3  124.8s] cpp_cpuloop    pinned    tc=  390.3 eff=4.11 Tmax=76.0 thr_ms=0 W=12.5 PL1:89%
+[B3  125.2s] java_alloc     pinned    tc=  364.9 eff=2.86 Tmax=76.0 thr_ms=0 W=17.7 PL1:88%
+[B3  125.6s] cpp_cpuloop    pinned    tc=  389.6 eff=4.11 Tmax=76.0 thr_ms=0 W=12.4 PL1:100%
+[B3  126.1s] java_alloc     pinned    tc=  373.8 eff=2.88 Tmax=68.0 thr_ms=0 W=17.5 PL1:89%,MultiCoreTurbo:11%
+[B3  126.5s] cpp_cpuloop    pinned    tc=  386.3 eff=4.15 Tmax=70.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:22%
+[B3  126.9s] java_alloc     pinned    tc=  368.7 eff=2.91 Tmax=70.0 thr_ms=0 W=17.7 PL1:88%
+[B3  127.3s] cpp_cpuloop    pinned    tc=  386.9 eff=4.14 Tmax=70.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B3  127.7s] java_alloc     pinned    tc=  369.0 eff=2.88 Tmax=63.0 thr_ms=0 W=17.9 PL1:88%,MultiCoreTurbo:38%
+[B3  128.2s] cpp_cpuloop    pinned    tc=  387.6 eff=4.13 Tmax=63.0 thr_ms=0 W=12.2 PL1:89%
+[B3  128.6s] java_alloc     pinned    tc=  367.9 eff=2.89 Tmax=79.0 thr_ms=0 W=18.0 PL1:88%
+[B3  129.0s] cpp_cpuloop    pinned    tc=  388.0 eff=4.13 Tmax=79.0 thr_ms=0 W=12.2 PL1:89%
+[B3  129.4s] java_alloc     pinned    tc=  374.1 eff=2.90 Tmax=80.0 thr_ms=0 W=17.5 PL1:89%
+[B3  129.8s] cpp_cpuloop    pinned    tc=  386.8 eff=4.14 Tmax=80.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:11%
+[B3  130.3s] java_alloc     pinned    tc=  371.4 eff=2.90 Tmax=80.0 thr_ms=0 W=17.9 PL1:89%
+[B3  130.7s] cpp_cpuloop    pinned    tc=  386.3 eff=4.15 Tmax=80.0 thr_ms=0 W=12.3 PL1:89%
+[B3  131.1s] java_alloc     pinned    tc=  370.0 eff=2.90 Tmax=68.0 thr_ms=0 W=17.7 PL1:89%
+[B3  131.5s] cpp_cpuloop    pinned    tc=  386.1 eff=4.15 Tmax=70.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:33%
+[B3  131.9s] java_alloc     pinned    tc=  367.8 eff=2.92 Tmax=70.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3  132.4s] cpp_cpuloop    pinned    tc=  388.6 eff=4.12 Tmax=70.0 thr_ms=0 W=12.4 PL1:89%
+[B3  132.8s] java_alloc     pinned    tc=  370.2 eff=2.90 Tmax=80.0 thr_ms=0 W=17.7 PL1:89%
+[B3  133.2s] cpp_cpuloop    pinned    tc=  385.5 eff=4.15 Tmax=80.0 thr_ms=0 W=12.3 PL1:89%
+[B3  133.6s] java_alloc     pinned    tc=  367.8 eff=2.87 Tmax=80.0 thr_ms=0 W=18.0 PL1:88%
+[B3  134.0s] cpp_cpuloop    pinned    tc=  388.8 eff=4.12 Tmax=75.0 thr_ms=0 W=12.2 PL1:89%
+[B3  134.5s] java_alloc     pinned    tc=  374.8 eff=2.92 Tmax=75.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B3  134.9s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=75.0 thr_ms=0 W=12.2 PL1:89%
+[B3  135.3s] java_alloc     pinned    tc=  371.6 eff=2.90 Tmax=68.0 thr_ms=0 W=17.9 PL1:89%,MultiCoreTurbo:11%
+[B3  135.7s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B3  136.1s] java_alloc     pinned    tc=  375.3 eff=2.89 Tmax=70.0 thr_ms=0 W=17.6 PL1:78%,MultiCoreTurbo:11%
+[B3  136.6s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=71.0 thr_ms=0 W=12.5 PL1:89%
+[B3  137.0s] java_alloc     pinned    tc=  368.3 eff=2.90 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%
+[B3  137.4s] cpp_cpuloop    pinned    tc=  386.7 eff=4.14 Tmax=71.0 thr_ms=0 W=12.3 PL1:89%
+[B3  137.8s] java_alloc     pinned    tc=  368.9 eff=2.91 Tmax=77.0 thr_ms=0 W=17.7 PL1:88%
+[B3  138.2s] cpp_cpuloop    pinned    tc=  386.2 eff=4.15 Tmax=77.0 thr_ms=0 W=12.4 PL1:89%
+[B3  138.7s] java_alloc     pinned    tc=  368.9 eff=2.91 Tmax=77.0 thr_ms=0 W=17.6 PL1:88%
+[B3  139.1s] cpp_cpuloop    pinned    tc=  385.3 eff=4.16 Tmax=63.0 thr_ms=0 W=12.4 PL1:78%
+[B3  139.5s] java_alloc     pinned    tc=  369.5 eff=2.91 Tmax=63.0 thr_ms=0 W=17.6 PL1:88%
+[B3  139.9s] cpp_cpuloop    pinned    tc=  386.4 eff=4.15 Tmax=67.0 thr_ms=0 W=12.6 PL1:89%
+[B3  140.3s] java_alloc     pinned    tc=  368.9 eff=2.91 Tmax=67.0 thr_ms=0 W=17.5 PL1:88%,MultiCoreTurbo:12%
+[B3  140.8s] cpp_cpuloop    pinned    tc=  386.0 eff=4.15 Tmax=70.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:22%
+[B3  141.2s] java_alloc     pinned    tc=  367.9 eff=2.92 Tmax=70.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:11%
+[B3  141.6s] cpp_cpuloop    pinned    tc=  385.0 eff=4.16 Tmax=70.0 thr_ms=0 W=12.5 PL1:78%,MultiCoreTurbo:11%
+[B3  142.0s] java_alloc     pinned    tc=  373.2 eff=2.91 Tmax=79.0 thr_ms=0 W=17.6 PL1:89%
+[B3  142.4s] cpp_cpuloop    pinned    tc=  385.9 eff=4.15 Tmax=79.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:22%
+[B3  142.8s] java_alloc     pinned    tc=  368.9 eff=2.92 Tmax=79.0 thr_ms=0 W=17.6 PL1:75%,MultiCoreTurbo:12%
+[B3  143.3s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=71.0 thr_ms=0 W=12.5 PL1:78%,MultiCoreTurbo:11%
+[B3  143.7s] java_alloc     pinned    tc=  370.9 eff=2.91 Tmax=71.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B3  144.1s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=71.0 thr_ms=0 W=12.4 PL1:78%
+[B3  144.5s] java_alloc     pinned    tc=  368.1 eff=2.88 Tmax=67.0 thr_ms=0 W=17.7 PL1:88%
+[B3  144.9s] cpp_cpuloop    pinned    tc=  387.9 eff=4.13 Tmax=68.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B3  145.4s] java_alloc     pinned    tc=  369.0 eff=2.91 Tmax=68.0 thr_ms=0 W=17.6 PL1:89%
+[B3  145.8s] cpp_cpuloop    pinned    tc=  389.8 eff=4.11 Tmax=68.0 thr_ms=0 W=12.5 PL1:89%
+[B3  146.2s] java_alloc     pinned    tc=  369.4 eff=2.91 Tmax=81.0 thr_ms=0 W=17.7 PL1:75%,MultiCoreTurbo:12%
+[B3  146.6s] cpp_cpuloop    pinned    tc=  385.4 eff=4.16 Tmax=81.0 thr_ms=0 W=12.4 PL1:89%
+[B3  147.0s] java_alloc     pinned    tc=  368.2 eff=2.91 Tmax=81.0 thr_ms=0 W=17.6 PL1:88%
+[B3  147.5s] cpp_cpuloop    pinned    tc=  386.8 eff=4.14 Tmax=75.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B3  147.9s] java_alloc     pinned    tc=  368.7 eff=2.91 Tmax=75.0 thr_ms=0 W=17.8 PL1:88%
+[B3  148.3s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=75.0 thr_ms=0 W=12.3 PL1:89%
+[B3  148.7s] java_alloc     pinned    tc=  367.8 eff=2.92 Tmax=67.0 thr_ms=0 W=17.5 PL1:88%,MultiCoreTurbo:12%
+[B3  149.1s] cpp_cpuloop    pinned    tc=  385.3 eff=4.16 Tmax=68.0 thr_ms=0 W=12.4 PL1:67%,MultiCoreTurbo:44%
+[B3  149.6s] java_alloc     pinned    tc=  368.8 eff=2.92 Tmax=68.0 thr_ms=0 W=17.8 PL1:88%,MultiCoreTurbo:12%
+[B3  150.0s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=68.0 thr_ms=0 W=12.3 PL1:78%
+[B3  150.4s] java_alloc     pinned    tc=  369.0 eff=2.93 Tmax=60.0 thr_ms=0 W=17.7 PL1:89%
+[B3  150.8s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=60.0 thr_ms=0 W=12.4 PL1:78%,MultiCoreTurbo:22%
+[B3  151.2s] java_alloc     pinned    tc=  367.4 eff=2.92 Tmax=76.0 thr_ms=0 W=17.9 PL1:88%
+[B3  151.6s] cpp_cpuloop    pinned    tc=  387.0 eff=4.14 Tmax=76.0 thr_ms=0 W=12.6 PL1:100%,MultiCoreTurbo:11%
+[B3  152.1s] java_alloc     pinned    tc=  369.7 eff=2.92 Tmax=76.0 thr_ms=0 W=17.5 PL1:100%
+[B3  152.5s] cpp_cpuloop    pinned    tc=  385.9 eff=4.15 Tmax=72.0 thr_ms=0 W=12.2 PL1:78%
+[B3  152.9s] java_alloc     pinned    tc=  362.7 eff=2.89 Tmax=72.0 thr_ms=0 W=17.9 PL1:88%
+[B3  153.3s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=72.0 thr_ms=0 W=12.3 PL1:89%
+[B3  153.7s] java_alloc     pinned    tc=  369.6 eff=2.92 Tmax=67.0 thr_ms=0 W=17.6 PL1:89%
+[B3  154.2s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=71.0 thr_ms=0 W=12.5 PL1:78%
+[B3  154.6s] java_alloc     pinned    tc=  368.4 eff=2.92 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%,MultiCoreTurbo:12%
+[B3  155.0s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=71.0 thr_ms=0 W=12.3 PL1:78%
+[B3  155.4s] java_alloc     pinned    tc=  374.4 eff=2.93 Tmax=75.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:11%
+[B3  155.8s] cpp_cpuloop    pinned    tc=  386.9 eff=4.14 Tmax=75.0 thr_ms=0 W=12.6 PL1:89%,MultiCoreTurbo:22%
+[B3  156.2s] java_alloc     pinned    tc=  371.1 eff=2.90 Tmax=76.0 thr_ms=0 W=17.8 PL1:89%
+[B3  156.7s] cpp_cpuloop    pinned    tc=  389.4 eff=4.11 Tmax=76.0 thr_ms=0 W=12.1 PL1:89%,MultiCoreTurbo:11%
+[B3  157.1s] java_alloc     pinned    tc=  370.3 eff=2.90 Tmax=76.0 thr_ms=0 W=17.5 PL1:89%
+[B3  157.5s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=76.0 thr_ms=0 W=12.5 PL1:89%
+[B3  157.9s] java_alloc     pinned    tc=  368.0 eff=2.89 Tmax=67.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B3  158.3s] cpp_cpuloop    pinned    tc=  386.3 eff=4.15 Tmax=68.0 thr_ms=0 W=12.3 PL1:89%,MultiCoreTurbo:11%
+[B3  158.8s] java_alloc     pinned    tc=  368.5 eff=2.91 Tmax=68.0 thr_ms=0 W=17.6 PL1:75%,MultiCoreTurbo:38%
+[B3  159.2s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=68.0 thr_ms=0 W=12.6 PL1:78%,MultiCoreTurbo:22%
+[B3  159.6s] java_alloc     pinned    tc=  369.8 eff=2.87 Tmax=77.0 thr_ms=0 W=17.9 PL1:89%
+[B3  160.0s] cpp_cpuloop    pinned    tc=  389.8 eff=4.11 Tmax=77.0 thr_ms=0 W=12.1 PL1:89%,MultiCoreTurbo:11%
+[B3  160.4s] java_alloc     pinned    tc=  370.0 eff=2.91 Tmax=77.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:22%
+[B3  160.8s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=72.0 thr_ms=0 W=12.4 PL1:78%
+[B3  161.3s] java_alloc     pinned    tc=  370.6 eff=2.91 Tmax=72.0 thr_ms=0 W=17.6 PL1:89%
+[B3  161.7s] cpp_cpuloop    pinned    tc=  386.5 eff=4.14 Tmax=72.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B3  162.1s] java_alloc     pinned    tc=  367.3 eff=2.90 Tmax=66.0 thr_ms=0 W=17.7 PL1:88%,MultiCoreTurbo:12%
+[B3  162.5s] cpp_cpuloop    pinned    tc=  385.7 eff=4.15 Tmax=67.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3  162.9s] java_alloc     pinned    tc=  369.1 eff=2.92 Tmax=67.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B3  163.4s] cpp_cpuloop    pinned    tc=  387.7 eff=4.13 Tmax=67.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B3  163.8s] java_alloc     pinned    tc=  370.2 eff=2.91 Tmax=64.0 thr_ms=0 W=17.7 PL1:89%
+[B3  164.2s] cpp_cpuloop    pinned    tc=  385.9 eff=4.15 Tmax=64.0 thr_ms=0 W=12.4 PL1:89%
+[B3  164.6s] java_alloc     pinned    tc=  379.6 eff=2.93 Tmax=77.0 thr_ms=0 W=17.5 PL1:89%,MultiCoreTurbo:11%
+[B3  165.0s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=77.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B3  165.5s] java_alloc     pinned    tc=  369.0 eff=2.91 Tmax=77.0 thr_ms=0 W=17.8 PL1:89%
+[B3  165.9s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=71.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B3  166.3s] java_alloc     pinned    tc=  372.9 eff=2.93 Tmax=71.0 thr_ms=0 W=17.6 PL1:89%
+[B3  166.7s] cpp_cpuloop    pinned    tc=  387.1 eff=4.14 Tmax=71.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:11%
+[B3  167.2s] java_alloc     pinned    tc=  369.6 eff=2.92 Tmax=66.0 thr_ms=0 W=17.8 PL1:78%,MultiCoreTurbo:33%
+[B3  167.6s] cpp_cpuloop    pinned    tc=  385.5 eff=4.15 Tmax=67.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B3  168.0s] java_alloc     pinned    tc=  372.1 eff=2.91 Tmax=67.0 thr_ms=0 W=17.6 PL1:89%,MultiCoreTurbo:11%
+[B3  168.4s] cpp_cpuloop    pinned    tc=  387.9 eff=4.13 Tmax=67.0 thr_ms=0 W=12.4 PL1:89%,MultiCoreTurbo:22%
+[B3  168.8s] java_alloc     pinned    tc=  368.0 eff=2.92 Tmax=81.0 thr_ms=0 W=17.7 PL1:89%
+[B3  169.2s] cpp_cpuloop    pinned    tc=  384.6 eff=4.17 Tmax=81.0 thr_ms=0 W=12.3 PL1:67%,MultiCoreTurbo:33%
+[B3  169.7s] java_alloc     pinned    tc=  371.5 eff=2.89 Tmax=81.0 thr_ms=0 W=17.7 PL1:67%,MultiCoreTurbo:44%
+[B3  170.1s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=74.0 thr_ms=0 W=12.4 PL1:78%
+[B3  170.5s] java_alloc     pinned    tc=  368.9 eff=2.91 Tmax=74.0 thr_ms=0 W=17.6 PL1:88%
+[B3  170.9s] cpp_cpuloop    pinned    tc=  385.4 eff=4.16 Tmax=63.0 thr_ms=0 W=12.4 PL1:78%
+[B3  171.3s] java_alloc     pinned    tc=  374.6 eff=2.93 Tmax=63.0 thr_ms=0 W=17.6 PL1:89%
+[B3  171.8s] cpp_cpuloop    pinned    tc=  386.4 eff=4.15 Tmax=67.0 thr_ms=0 W=12.5 PL1:89%,MultiCoreTurbo:11%
+[B3  172.2s] java_alloc     pinned    tc=  362.9 eff=2.89 Tmax=67.0 thr_ms=0 W=17.8 PL1:88%
+[B3  172.6s] cpp_cpuloop    pinned    tc=  385.8 eff=4.15 Tmax=71.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:22%
+[B3  173.0s] java_alloc     pinned    tc=  368.4 eff=2.92 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%
+[B3  173.4s] cpp_cpuloop    pinned    tc=  385.5 eff=4.16 Tmax=71.0 thr_ms=0 W=12.5 PL1:78%,MultiCoreTurbo:11%
+[B3  173.8s] java_alloc     pinned    tc=  370.3 eff=2.90 Tmax=76.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:11%
+[B3  174.3s] cpp_cpuloop    pinned    tc=  385.6 eff=4.15 Tmax=76.0 thr_ms=0 W=12.2 PL1:78%,MultiCoreTurbo:11%
+[B3  174.7s] java_alloc     pinned    tc=  369.2 eff=2.92 Tmax=76.0 thr_ms=0 W=17.7 PL1:89%,MultiCoreTurbo:22%
+[B3  175.1s] cpp_cpuloop    pinned    tc=  385.2 eff=4.16 Tmax=71.0 thr_ms=0 W=12.4 PL1:89%
+[B3  175.5s] java_alloc     pinned    tc=  367.1 eff=2.93 Tmax=71.0 thr_ms=0 W=17.6 PL1:88%
+[B3  175.9s] cpp_cpuloop    pinned    tc=  384.7 eff=4.16 Tmax=71.0 thr_ms=0 W=12.4 Amps:11%,PL1:78%,MultiCoreTurbo:11%
+[B3  176.3s] java_alloc     pinned    tc=  371.5 eff=2.93 Tmax=66.0 thr_ms=0 W=17.9 PL1:89%,MultiCoreTurbo:11%
+[B3  176.8s] cpp_cpuloop    pinned    tc=  386.5 eff=4.14 Tmax=68.0 thr_ms=0 W=12.4 PL1:89%
+[B3  177.2s] java_alloc     pinned    tc=  365.8 eff=2.91 Tmax=68.0 thr_ms=0 W=17.6 PL1:88%
+[B3  177.6s] cpp_cpuloop    pinned    tc=  384.9 eff=4.16 Tmax=68.0 thr_ms=0 W=12.4 Amps:11%,PL1:78%
+[B3  178.0s] java_alloc     pinned    tc=  370.2 eff=2.93 Tmax=77.0 thr_ms=0 W=17.8 PL1:78%,MultiCoreTurbo:11%
+[B3  178.4s] cpp_cpuloop    pinned    tc=  384.8 eff=4.16 Tmax=77.0 thr_ms=0 W=12.3 PL1:78%,MultiCoreTurbo:11%
+[B3  178.9s] java_alloc     pinned    tc=  370.4 eff=2.92 Tmax=77.0 thr_ms=0 W=17.6 PL1:89%
+[B3  179.3s] cpp_cpuloop    pinned    tc=  384.5 eff=4.17 Tmax=71.0 thr_ms=0 W=12.3 PL1:78%
+[B3  179.7s] java_alloc     pinned    tc=  368.1 eff=2.92 Tmax=71.0 thr_ms=0 W=17.8 PL1:88%

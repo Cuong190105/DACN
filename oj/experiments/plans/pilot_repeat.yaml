@@ -1,0 +1,17 @@
+# Repeat of the pilot through the new core (oj-lab/known/runner.py `judge`, BNNB, 30 reps).
+# Register the submissions first:  scripts/register_pilot.sh
+# Run (sudo: segments switch no_turbo; also enables the MSR limit-reason recorder):
+#   sudo -E python3 -m oj experiment run experiments/plans/pilot_repeat.yaml
+id: pilot-repeat-1
+seed: 1
+note: fan=on
+submissions: ["p*_cpp_*", "p*_java_*", "p*_py_*"]
+segments: [turbo, controlled, controlled, turbo]   # B N N B
+reps: 30
+cool: {to: 55, min: 120, max: 600}
+policies:
+  - cpu_fixed
+  - wall_fixed
+  - {name: median_of_k, k: 3}
+  - {name: adaptive, margin: 0.15}
+  - {name: adaptive, margin: 0.15, discard_dirty: true}

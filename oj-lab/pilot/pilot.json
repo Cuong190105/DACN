@@ -1,0 +1,272 @@
+{
+ "_comment": "Pilot: 3 problems x 3 languages x 2 variants. Java heap fixed with -Xmx (as OJs do) to avoid cgroup heap ergonomics. Verdicts are computed offline from the recorded measurements.",
+ "mem_kb": 1048576,
+ "tests": {
+  "p1": [
+   "t1",
+   "t2"
+  ],
+  "p2": [
+   "t1",
+   "t2"
+  ],
+  "p3": [
+   "t1",
+   "t2"
+  ]
+ },
+ "submissions": [
+  {
+   "id": "p1_cpp_A",
+   "problem": "p1",
+   "lang": "cpp",
+   "variant": "A",
+   "files": [
+    "bin/p1_cpp_A"
+   ],
+   "cmd": [
+    "./p1_cpp_A"
+   ]
+  },
+  {
+   "id": "p1_java_A",
+   "problem": "p1",
+   "lang": "java",
+   "variant": "A",
+   "files": [
+    "bin/P1A.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "P1A"
+   ]
+  },
+  {
+   "id": "p1_py_A",
+   "problem": "p1",
+   "lang": "py",
+   "variant": "A",
+   "files": [
+    "bin/p1_py_A.py"
+   ],
+   "cmd": [
+    "python3",
+    "p1_py_A.py"
+   ]
+  },
+  {
+   "id": "p1_cpp_B",
+   "problem": "p1",
+   "lang": "cpp",
+   "variant": "B",
+   "files": [
+    "bin/p1_cpp_B"
+   ],
+   "cmd": [
+    "./p1_cpp_B"
+   ]
+  },
+  {
+   "id": "p1_java_B",
+   "problem": "p1",
+   "lang": "java",
+   "variant": "B",
+   "files": [
+    "bin/P1B.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "P1B"
+   ]
+  },
+  {
+   "id": "p1_py_B",
+   "problem": "p1",
+   "lang": "py",
+   "variant": "B",
+   "files": [
+    "bin/p1_py_B.py"
+   ],
+   "cmd": [
+    "python3",
+    "p1_py_B.py"
+   ]
+  },
+  {
+   "id": "p2_cpp_A",
+   "problem": "p2",
+   "lang": "cpp",
+   "variant": "A",
+   "files": [
+    "bin/p2_cpp_A"
+   ],
+   "cmd": [
+    "./p2_cpp_A"
+   ]
+  },
+  {
+   "id": "p2_java_A",
+   "problem": "p2",
+   "lang": "java",
+   "variant": "A",
+   "files": [
+    "bin/P2A.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "P2A"
+   ]
+  },
+  {
+   "id": "p2_py_A",
+   "problem": "p2",
+   "lang": "py",
+   "variant": "A",
+   "files": [
+    "bin/p2_py_A.py"
+   ],
+   "cmd": [
+    "python3",
+    "p2_py_A.py"
+   ]
+  },
+  {
+   "id": "p2_cpp_B",
+   "problem": "p2",
+   "lang": "cpp",
+   "variant": "B",
+   "files": [
+    "bin/p2_cpp_B"
+   ],
+   "cmd": [
+    "./p2_cpp_B"
+   ]
+  },
+  {
+   "id": "p2_java_B",
+   "problem": "p2",
+   "lang": "java",
+   "variant": "B",
+   "files": [
+    "bin/P2B.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "P2B"
+   ]
+  },
+  {
+   "id": "p2_py_B",
+   "problem": "p2",
+   "lang": "py",
+   "variant": "B",
+   "files": [
+    "bin/p2_py_B.py"
+   ],
+   "cmd": [
+    "python3",
+    "p2_py_B.py"
+   ]
+  },
+  {
+   "id": "p3_cpp_A",
+   "problem": "p3",
+   "lang": "cpp",
+   "variant": "A",
+   "files": [
+    "bin/p3_cpp_A"
+   ],
+   "cmd": [
+    "./p3_cpp_A"
+   ]
+  },
+  {
+   "id": "p3_java_A",
+   "problem": "p3",
+   "lang": "java",
+   "variant": "A",
+   "files": [
+    "bin/P3A.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "P3A"
+   ]
+  },
+  {
+   "id": "p3_py_A",
+   "problem": "p3",
+   "lang": "py",
+   "variant": "A",
+   "files": [
+    "bin/p3_py_A.py"
+   ],
+   "cmd": [
+    "python3",
+    "p3_py_A.py"
+   ]
+  },
+  {
+   "id": "p3_cpp_B",
+   "problem": "p3",
+   "lang": "cpp",
+   "variant": "B",
+   "files": [
+    "bin/p3_cpp_B"
+   ],
+   "cmd": [
+    "./p3_cpp_B"
+   ]
+  },
+  {
+   "id": "p3_java_B",
+   "problem": "p3",
+   "lang": "java",
+   "variant": "B",
+   "files": [
+    "bin/P3B.class"
+   ],
+   "cmd": [
+    "java",
+    "-Xmx768m",
+    "-Xss64m",
+    "-cp",
+    ".",
+    "P3B"
+   ]
+  },
+  {
+   "id": "p3_py_B",
+   "problem": "p3",
+   "lang": "py",
+   "variant": "B",
+   "files": [
+    "bin/p3_py_B.py"
+   ],
+   "cmd": [
+    "python3",
+    "p3_py_B.py"
+   ]
+  }
+ ]
+}

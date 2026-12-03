@@ -1,0 +1,268 @@
+== segment 1/4: turbo on, 540 runs
+  cooling: 77.0°C, 0s
+  cooling: 54.0°C, 10s
+  cooling: 52.0°C, 20s
+  cooling: 51.0°C, 30s
+  cooling: 50.0°C, 40s
+  cooling: 50.0°C, 50s
+  cooling: 51.0°C, 60s
+  cooling: 50.0°C, 70s
+  cooling: 50.0°C, 80s
+  cooling: 50.0°C, 90s
+  cooling: 50.0°C, 100s
+  cooling: 50.0°C, 110s
+[B0 1/540      0s] p1_java_B    t1 tc=167.0 correct=True fail=None PL1=None
+[B0 11/540      5s] p2_py_A      t2 tc=920.0 correct=True fail=None PL1=None
+[B0 21/540     11s] p1_py_B      t2 tc=1338.0 correct=True fail=None PL1=None
+[B0 31/540     21s] p1_cpp_B     t1 tc=130.0 correct=True fail=None PL1=None
+[B0 41/540     25s] p1_cpp_A     t2 tc=211.0 correct=True fail=None PL1=None
+[B0 51/540     29s] p3_py_B      t1 tc=794.0 correct=True fail=None PL1=None
+[B0 61/540     35s] p2_cpp_B     t2 tc=237.0 correct=True fail=None PL1=1.0
+[B0 71/540     40s] p3_cpp_A     t1 tc=125.0 correct=True fail=None PL1=1.0
+[B0 81/540     47s] p2_py_B      t1 tc=1042.0 correct=True fail=None PL1=1.0
+[B0 91/540     53s] p2_java_B    t2 tc=357.0 correct=True fail=None PL1=1.0
+[B0 101/540     59s] p2_py_B      t1 tc=1050.0 correct=True fail=None PL1=1.0
+[B0 111/540     65s] p1_java_B    t1 tc=182.0 correct=True fail=None PL1=1.0
+[B0 121/540     72s] p3_cpp_A     t1 tc=124.0 correct=True fail=None PL1=1.0
+[B0 131/540     75s] p2_cpp_B     t2 tc=218.0 correct=True fail=None PL1=1.0
+[B0 141/540     80s] p2_cpp_B     t2 tc=226.0 correct=True fail=None PL1=1.0
+[B0 151/540     87s] p2_cpp_B     t2 tc=220.0 correct=True fail=None PL1=1.0
+[B0 161/540     92s] p2_cpp_B     t1 tc=120.0 correct=True fail=None PL1=1.0
+[B0 171/540     99s] p1_py_B      t2 tc=1410.0 correct=True fail=None PL1=1.0
+[B0 181/540    106s] p3_cpp_A     t1 tc=124.0 correct=True fail=None PL1=1.0
+[B0 191/540    111s] p2_java_B    t1 tc=285.0 correct=True fail=None PL1=1.0
+[B0 201/540    117s] p3_py_A      t1 tc=265.0 correct=True fail=None PL1=1.0
+[B0 211/540    124s] p2_java_A    t1 tc=360.0 correct=True fail=None PL1=1.0
+[B0 221/540    130s] p2_cpp_B     t1 tc=123.0 correct=True fail=None PL1=1.0
+[B0 231/540    133s] p1_java_A    t2 tc=258.0 correct=True fail=None PL1=1.0
+[B0 241/540    142s] p1_cpp_A     t1 tc=55.0 correct=True fail=None PL1=1.0
+[B0 251/540    146s] p3_cpp_A     t2 tc=231.0 correct=True fail=None PL1=1.0
+[B0 261/540    151s] p1_java_B    t2 tc=943.0 correct=True fail=None PL1=0.947
+[B0 271/540    156s] p1_py_A      t1 tc=215.0 correct=True fail=None PL1=1.0
+[B0 281/540    163s] p2_cpp_A     t2 tc=193.0 correct=True fail=None PL1=1.0
+[B0 291/540    168s] p3_java_A    t2 tc=470.0 correct=True fail=None PL1=0.9
+[B0 301/540    173s] p2_py_A      t2 tc=1037.0 correct=True fail=None PL1=1.0
+[B0 311/540    179s] p2_py_A      t1 tc=485.0 correct=True fail=None PL1=1.0
+[B0 321/540    185s] p1_java_A    t1 tc=105.0 correct=True fail=None PL1=1.0
+[B0 331/540    190s] p2_py_B      t2 tc=2102.0 correct=True fail=None PL1=1.0
+[B0 341/540    196s] p2_cpp_A     t2 tc=185.0 correct=True fail=None PL1=1.0
+[B0 351/540    199s] p3_cpp_A     t1 tc=120.0 correct=True fail=None PL1=1.0
+[B0 361/540    206s] p1_java_A    t1 tc=86.0 correct=True fail=None PL1=1.0
+[B0 371/540    210s] p3_py_B      t1 tc=876.0 correct=True fail=None PL1=1.0
+[B0 381/540    215s] p3_cpp_B     t2 tc=451.0 correct=True fail=None PL1=1.0
+[B0 391/540    221s] p2_java_B    t1 tc=279.0 correct=True fail=None PL1=1.0
+[B0 401/540    224s] p3_java_B    t1 tc=339.0 correct=True fail=None PL1=1.0
+[B0 411/540    229s] p1_py_A      t2 tc=692.0 correct=True fail=None PL1=1.0
+[B0 421/540    233s] p2_cpp_A     t2 tc=191.0 correct=True fail=None PL1=1.0
+[B0 431/540    240s] p1_py_B      t1 tc=334.0 correct=True fail=None PL1=1.0
+[B0 441/540    245s] p2_java_B    t1 tc=270.0 correct=True fail=None PL1=1.0
+[B0 451/540    248s] p1_cpp_A     t2 tc=217.0 correct=True fail=None PL1=1.0
+[B0 461/540    254s] p3_java_A    t1 tc=349.0 correct=True fail=None PL1=1.0
+[B0 471/540    260s] p2_py_A      t2 tc=1020.9999999999999 correct=True fail=None PL1=1.0
+[B0 481/540    264s] p3_py_B      t1 tc=858.0 correct=True fail=None PL1=1.0
+[B0 491/540    270s] p2_py_B      t2 tc=2084.0 correct=True fail=None PL1=1.0
+[B0 501/540    277s] p1_cpp_B     t1 tc=152.0 correct=True fail=None PL1=1.0
+[B0 511/540    282s] p2_cpp_B     t1 tc=117.0 correct=True fail=None PL1=1.0
+[B0 521/540    287s] p1_cpp_A     t1 tc=55.0 correct=True fail=None PL1=1.0
+[B0 531/540    292s] p1_cpp_A     t1 tc=57.0 correct=True fail=None PL1=1.0
+== segment 2/4: turbo OFF, 540 runs
+  cooling: 61.0°C, 0s
+  cooling: 54.0°C, 10s
+  cooling: 52.0°C, 20s
+  cooling: 52.0°C, 30s
+  cooling: 49.0°C, 40s
+  cooling: 49.0°C, 50s
+  cooling: 49.0°C, 60s
+  cooling: 48.0°C, 70s
+  cooling: 48.0°C, 80s
+  cooling: 47.0°C, 90s
+  cooling: 49.0°C, 100s
+  cooling: 47.0°C, 110s
+[N1 1/540      0s] p3_py_A      t2 tc=1033.0 correct=True fail=None PL1=None
+[N1 11/540      7s] p1_cpp_A     t1 tc=117.0 correct=True fail=None PL1=None
+[N1 21/540     17s] p1_java_B    t2 tc=1315.0 correct=True fail=None PL1=None
+[N1 31/540     23s] p2_java_B    t1 tc=597.0 correct=True fail=None PL1=None
+[N1 41/540     33s] p1_py_A      t1 tc=469.0 correct=True fail=None PL1=None
+[N1 51/540     42s] p1_cpp_B     t2 tc=1247.0 correct=True fail=None PL1=None
+[N1 61/540     49s] p2_cpp_B     t2 tc=483.0 correct=True fail=None PL1=None
+[N1 71/540     55s] p2_cpp_B     t1 tc=251.0 correct=True fail=None PL1=None
+[N1 81/540     63s] p3_cpp_B     t2 tc=796.0 correct=True fail=None PL1=None
+[N1 91/540     72s] p1_cpp_A     t2 tc=339.0 correct=True fail=None PL1=None
+[N1 101/540     81s] p2_py_A      t2 tc=1870.0 correct=True fail=None PL1=None
+[N1 111/540     90s] p3_cpp_A     t1 tc=266.0 correct=True fail=None PL1=None
+[N1 121/540    100s] p2_py_A      t1 tc=889.0 correct=True fail=None PL1=None
+[N1 131/540    112s] p1_java_B    t2 tc=1309.0 correct=True fail=None PL1=None
+[N1 141/540    123s] p2_py_B      t1 tc=2123.0 correct=True fail=None PL1=None
+[N1 151/540    136s] p1_cpp_A     t2 tc=338.0 correct=True fail=None PL1=None
+[N1 161/540    143s] p2_java_B    t2 tc=852.0 correct=True fail=None PL1=None
+[N1 171/540    157s] p3_java_B    t1 tc=697.0 correct=True fail=None PL1=None
+[N1 181/540    165s] p1_py_B      t2 tc=2304.0 correct=True fail=None PL1=None
+[N1 191/540    179s] p2_java_B    t2 tc=773.0 correct=True fail=None PL1=None
+[N1 201/540    192s] p3_cpp_B     t1 tc=344.0 correct=True fail=None PL1=None
+[N1 211/540    202s] p3_cpp_A     t1 tc=265.0 correct=True fail=None PL1=None
+[N1 221/540    212s] p2_cpp_B     t1 tc=251.0 correct=True fail=None PL1=None
+[N1 231/540    217s] p3_java_B    t2 tc=1332.0 correct=True fail=None PL1=None
+[N1 241/540    227s] p1_java_B    t2 tc=1319.0 correct=True fail=None PL1=None
+[N1 251/540    238s] p2_cpp_B     t2 tc=483.0 correct=True fail=None PL1=None
+[N1 261/540    252s] p2_py_B      t1 tc=2124.0 correct=True fail=None PL1=None
+[N1 271/540    267s] p1_java_B    t2 tc=1316.0 correct=True fail=None PL1=None
+[N1 281/540    274s] p3_cpp_A     t1 tc=265.0 correct=True fail=None PL1=None
+[N1 291/540    282s] p3_py_A      t2 tc=1024.0 correct=True fail=None PL1=None
+[N1 301/540    298s] p1_java_A    t1 tc=187.0 correct=True fail=None PL1=None
+[N1 311/540    309s] p1_cpp_B     t1 tc=322.0 correct=True fail=None PL1=None
+[N1 321/540    320s] p1_py_A      t1 tc=470.0 correct=True fail=None PL1=None
+[N1 331/540    332s] p2_cpp_A     t2 tc=412.0 correct=True fail=None PL1=None
+[N1 341/540    344s] p3_py_B      t1 tc=1788.0 correct=True fail=None PL1=None
+[N1 351/540    353s] p1_py_A      t1 tc=473.0 correct=True fail=None PL1=None
+[N1 361/540    362s] p1_cpp_A     t2 tc=340.0 correct=True fail=None PL1=None
+[N1 371/540    373s] p1_py_B      t2 tc=2317.0 correct=True fail=None PL1=None
+[N1 381/540    384s] p3_cpp_B     t2 tc=799.0 correct=True fail=None PL1=None
+[N1 391/540    390s] p3_java_B    t2 tc=1335.0 correct=True fail=None PL1=None
+[N1 401/540    401s] p2_cpp_A     t1 tc=215.0 correct=True fail=None PL1=None
+[N1 411/540    413s] p3_java_B    t1 tc=693.0 correct=True fail=None PL1=None
+[N1 421/540    419s] p1_py_A      t2 tc=1358.0 correct=True fail=None PL1=None
+[N1 431/540    430s] p3_java_B    t1 tc=697.0 correct=True fail=None PL1=None
+[N1 441/540    443s] p3_py_B      t2 tc=3588.0 correct=True fail=None PL1=None
+[N1 451/540    459s] p3_py_B      t2 tc=3606.0 correct=True fail=None PL1=None
+[N1 461/540    472s] p2_java_A    t1 tc=756.0 correct=True fail=None PL1=None
+[N1 471/540    478s] p3_cpp_B     t1 tc=343.0 correct=True fail=None PL1=None
+[N1 481/540    490s] p1_cpp_B     t2 tc=1246.0 correct=True fail=None PL1=None
+[N1 491/540    502s] p3_java_B    t1 tc=699.0 correct=True fail=None PL1=None
+[N1 501/540    517s] p2_py_B      t1 tc=2097.0 correct=True fail=None PL1=None
+[N1 511/540    529s] p1_py_A      t2 tc=1357.0 correct=True fail=None PL1=None
+[N1 521/540    538s] p2_py_A      t2 tc=1851.0 correct=True fail=None PL1=None
+[N1 531/540    553s] p1_java_A    t2 tc=397.0 correct=True fail=None PL1=None
+== segment 3/4: turbo OFF, 540 runs
+  cooling: 51.0°C, 0s
+  cooling: 49.0°C, 10s
+  cooling: 48.0°C, 20s
+  cooling: 48.0°C, 30s
+  cooling: 46.0°C, 40s
+  cooling: 47.0°C, 50s
+  cooling: 46.0°C, 60s
+  cooling: 46.0°C, 70s
+  cooling: 46.0°C, 80s
+  cooling: 46.0°C, 90s
+  cooling: 46.0°C, 100s
+  cooling: 46.0°C, 110s
+[N2 1/540      0s] p1_cpp_B     t1 tc=332.0 correct=True fail=None PL1=None
+[N2 11/540      9s] p2_py_B      t1 tc=2076.0 correct=True fail=None PL1=None
+[N2 21/540     20s] p1_py_A      t2 tc=1404.0 correct=True fail=None PL1=None
+[N2 31/540     27s] p2_py_B      t2 tc=4210.0 correct=True fail=None PL1=None
+[N2 41/540     39s] p2_java_B    t1 tc=643.0 correct=True fail=None PL1=None
+[N2 51/540     49s] p3_py_B      t2 tc=3652.0 correct=True fail=None PL1=None
+[N2 61/540     63s] p3_java_B    t1 tc=694.0 correct=True fail=None PL1=None
+[N2 71/540     74s] p2_cpp_B     t2 tc=482.0 correct=True fail=None PL1=None
+[N2 81/540     83s] p3_java_A    t1 tc=819.0 correct=True fail=None PL1=None
+[N2 91/540     93s] p2_cpp_B     t1 tc=251.0 correct=True fail=None PL1=None
+[N2 101/540     99s] p1_cpp_A     t1 tc=117.0 correct=True fail=None PL1=None
+[N2 111/540    108s] p3_java_A    t2 tc=1052.0 correct=True fail=None PL1=None
+[N2 121/540    115s] p3_java_B    t1 tc=697.0 correct=True fail=None PL1=None
+[N2 131/540    124s] p2_cpp_B     t1 tc=251.0 correct=True fail=None PL1=None
+[N2 141/540    133s] p3_cpp_B     t1 tc=344.0 correct=True fail=None PL1=None
+[N2 151/540    149s] p1_py_B      t1 tc=706.0 correct=True fail=None PL1=None
+[N2 161/540    159s] p2_cpp_A     t1 tc=213.0 correct=True fail=None PL1=None
+[N2 171/540    172s] p2_py_A      t2 tc=1847.0 correct=True fail=None PL1=None
+[N2 181/540    184s] p3_cpp_B     t2 tc=795.0 correct=True fail=None PL1=None
+[N2 191/540    193s] p1_java_B    t2 tc=1308.0 correct=True fail=None PL1=None
+[N2 201/540    205s] p1_py_A      t2 tc=1356.0 correct=True fail=None PL1=None
+[N2 211/540    215s] p2_cpp_B     t1 tc=251.0 correct=True fail=None PL1=None
+[N2 221/540    224s] p2_java_B    t2 tc=869.0 correct=True fail=None PL1=None
+[N2 231/540    234s] p3_py_A      t2 tc=1022.9999999999999 correct=True fail=None PL1=None
+[N2 241/540    247s] p2_py_A      t1 tc=887.0 correct=True fail=None PL1=None
+[N2 251/540    258s] p2_cpp_A     t2 tc=412.0 correct=True fail=None PL1=None
+[N2 261/540    270s] p2_py_B      t2 tc=4272.0 correct=True fail=None PL1=None
+[N2 271/540    280s] p2_cpp_B     t2 tc=484.0 correct=True fail=None PL1=None
+[N2 281/540    290s] p1_py_B      t1 tc=693.0 correct=True fail=None PL1=None
+[N2 291/540    299s] p2_java_B    t1 tc=588.0 correct=True fail=None PL1=None
+[N2 301/540    311s] p3_py_B      t2 tc=3697.0 correct=True fail=None PL1=None
+[N2 311/540    327s] p3_py_A      t2 tc=1026.0 correct=True fail=None PL1=None
+[N2 321/540    334s] p3_java_A    t1 tc=786.0 correct=True fail=None PL1=None
+[N2 331/540    353s] p3_java_B    t2 tc=1330.0 correct=True fail=None PL1=None
+[N2 341/540    369s] p1_java_A    t1 tc=186.0 correct=True fail=None PL1=None
+[N2 351/540    377s] p1_py_A      t1 tc=470.0 correct=True fail=None PL1=None
+[N2 361/540    385s] p3_cpp_B     t1 tc=344.0 correct=True fail=None PL1=None
+[N2 371/540    395s] p1_cpp_A     t1 tc=116.0 correct=True fail=None PL1=None
+[N2 381/540    402s] p1_cpp_B     t2 tc=1246.0 correct=True fail=None PL1=None
+[N2 391/540    410s] p3_py_A      t2 tc=1020.9999999999999 correct=True fail=None PL1=None
+[N2 401/540    419s] p2_cpp_A     t2 tc=412.0 correct=True fail=None PL1=None
+[N2 411/540    427s] p1_py_A      t1 tc=470.0 correct=True fail=None PL1=None
+[N2 421/540    441s] p3_java_A    t2 tc=1010.0 correct=True fail=None PL1=None
+[N2 431/540    449s] p2_cpp_B     t2 tc=482.0 correct=True fail=None PL1=None
+[N2 441/540    457s] p2_java_B    t1 tc=586.0 correct=True fail=None PL1=None
+[N2 451/540    463s] p1_cpp_B     t1 tc=322.0 correct=True fail=None PL1=None
+[N2 461/540    472s] p1_cpp_B     t2 tc=1247.0 correct=True fail=None PL1=None
+[N2 471/540    482s] p1_py_B      t2 tc=2307.0 correct=True fail=None PL1=None
+[N2 481/540    494s] p1_py_A      t2 tc=1357.0 correct=True fail=None PL1=None
+[N2 491/540    508s] p1_cpp_B     t2 tc=1247.0 correct=True fail=None PL1=None
+[N2 501/540    515s] p3_cpp_B     t1 tc=342.0 correct=True fail=None PL1=None
+[N2 511/540    527s] p1_py_B      t2 tc=2308.0 correct=True fail=None PL1=None
+[N2 521/540    539s] p2_java_A    t1 tc=777.0 correct=True fail=None PL1=None
+[N2 531/540    547s] p3_cpp_A     t1 tc=266.0 correct=True fail=None PL1=None
+== segment 4/4: turbo on, 540 runs
+  cooling: 50.0°C, 0s
+  cooling: 49.0°C, 10s
+  cooling: 48.0°C, 20s
+  cooling: 47.0°C, 30s
+  cooling: 47.0°C, 40s
+  cooling: 46.0°C, 50s
+  cooling: 47.0°C, 60s
+  cooling: 46.0°C, 70s
+  cooling: 47.0°C, 80s
+  cooling: 46.0°C, 90s
+  cooling: 45.0°C, 100s
+  cooling: 46.0°C, 110s
+[B3 1/540      0s] p2_java_B    t1 tc=239.0 correct=True fail=None PL1=None
+[B3 11/540      3s] p2_py_B      t1 tc=884.0 correct=True fail=None PL1=None
+[B3 21/540      9s] p1_py_B      t1 tc=276.0 correct=True fail=None PL1=None
+[B3 31/540     15s] p3_py_B      t2 tc=1496.0 correct=True fail=None PL1=None
+[B3 41/540     21s] p2_cpp_A     t2 tc=166.0 correct=True fail=None PL1=None
+[B3 51/540     25s] p2_cpp_B     t1 tc=102.0 correct=True fail=None PL1=None
+[B3 61/540     29s] p2_py_B      t2 tc=1896.0 correct=True fail=None PL1=None
+[B3 71/540     35s] p1_java_A    t1 tc=85.0 correct=True fail=None PL1=1.0
+[B3 81/540     39s] p2_py_B      t2 tc=2118.0 correct=True fail=None PL1=1.0
+[B3 91/540     45s] p3_cpp_A     t2 tc=239.0 correct=True fail=None PL1=1.0
+[B3 101/540     50s] p3_java_B    t1 tc=330.0 correct=True fail=None PL1=1.0
+[B3 111/540     53s] p1_java_A    t1 tc=90.0 correct=True fail=None PL1=1.0
+[B3 121/540     59s] p3_java_B    t1 tc=350.0 correct=True fail=None PL1=1.0
+[B3 131/540     63s] p2_cpp_A     t1 tc=98.0 correct=True fail=None PL1=1.0
+[B3 141/540     69s] p3_java_A    t1 tc=387.0 correct=True fail=None PL1=1.0
+[B3 151/540     73s] p2_java_A    t1 tc=361.0 correct=True fail=None PL1=1.0
+[B3 161/540     79s] p1_java_B    t1 tc=191.0 correct=True fail=None PL1=1.0
+[B3 171/540     84s] p3_cpp_B     t1 tc=172.0 correct=True fail=None PL1=1.0
+[B3 181/540     91s] p1_java_A    t1 tc=91.0 correct=True fail=None PL1=1.0
+[B3 191/540     99s] p3_cpp_B     t1 tc=181.0 correct=True fail=None PL1=1.0
+[B3 201/540    103s] p1_cpp_A     t1 tc=56.0 correct=True fail=None PL1=1.0
+[B3 211/540    109s] p1_cpp_A     t1 tc=54.0 correct=True fail=None PL1=1.0
+[B3 221/540    115s] p3_cpp_A     t2 tc=240.0 correct=True fail=None PL1=1.0
+[B3 231/540    119s] p3_py_A      t2 tc=571.0 correct=True fail=None PL1=1.0
+[B3 241/540    125s] p2_cpp_A     t2 tc=188.0 correct=True fail=None PL1=1.0
+[B3 251/540    130s] p2_cpp_B     t2 tc=225.0 correct=True fail=None PL1=1.0
+[B3 261/540    135s] p2_java_A    t1 tc=354.0 correct=True fail=None PL1=1.0
+[B3 271/540    138s] p2_py_B      t2 tc=2211.0 correct=True fail=None PL1=1.0
+[B3 281/540    144s] p2_cpp_A     t2 tc=192.0 correct=True fail=None PL1=1.0
+[B3 291/540    149s] p3_java_B    t2 tc=687.0 correct=True fail=None PL1=1.0
+[B3 301/540    155s] p1_py_A      t1 tc=229.0 correct=True fail=None PL1=1.0
+[B3 311/540    162s] p1_cpp_B     t2 tc=910.0 correct=True fail=None PL1=0.895
+[B3 321/540    169s] p1_cpp_A     t1 tc=56.0 correct=True fail=None PL1=1.0
+[B3 331/540    175s] p2_py_A      t1 tc=486.0 correct=True fail=None PL1=1.0
+[B3 341/540    183s] p1_py_B      t2 tc=1411.0 correct=True fail=None PL1=1.0
+[B3 351/540    190s] p1_java_B    t1 tc=189.0 correct=True fail=None PL1=1.0
+[B3 361/540    197s] p3_py_A      t1 tc=260.0 correct=True fail=None PL1=1.0
+[B3 371/540    205s] p2_java_B    t1 tc=280.0 correct=True fail=None PL1=1.0
+[B3 381/540    209s] p2_cpp_A     t2 tc=184.0 correct=True fail=None PL1=1.0
+[B3 391/540    213s] p1_py_B      t1 tc=341.0 correct=True fail=None PL1=1.0
+[B3 401/540    218s] p2_py_A      t1 tc=479.0 correct=True fail=None PL1=1.0
+[B3 411/540    223s] p2_py_A      t2 tc=1040.0 correct=True fail=None PL1=1.0
+[B3 421/540    228s] p2_java_B    t2 tc=359.0 correct=True fail=None PL1=1.0
+[B3 431/540    235s] p3_py_B      t1 tc=878.0 correct=True fail=None PL1=1.0
+[B3 441/540    241s] p1_java_B    t1 tc=187.0 correct=True fail=None PL1=1.0
+[B3 451/540    244s] p2_java_A    t2 tc=566.0 correct=True fail=None PL1=1.0
+[B3 461/540    248s] p2_java_B    t1 tc=274.0 correct=True fail=None PL1=1.0
+[B3 471/540    254s] p1_java_A    t2 tc=254.0 correct=True fail=None PL1=1.0
+[B3 481/540    259s] p2_java_B    t1 tc=277.0 correct=True fail=None PL1=1.0
+[B3 491/540    263s] p3_java_B    t2 tc=686.0 correct=True fail=None PL1=1.0
+[B3 501/540    269s] p3_java_A    t1 tc=319.0 correct=True fail=None PL1=1.0
+[B3 511/540    278s] p1_cpp_B     t1 tc=154.0 correct=True fail=None PL1=1.0
+[B3 521/540    283s] p3_java_B    t1 tc=347.0 correct=True fail=None PL1=1.0
+[B3 531/540    289s] p3_py_B      t1 tc=874.0 correct=True fail=None PL1=1.0
