@@ -1,85 +1,128 @@
 # Ngữ cảnh dự án: Online Judge và chấm điểm công bằng
 
-(Tóm tắt để tiếp tục trong Claude Code. Cập nhật: 02/12/2026.)
+(Bản hợp nhất 04/12/2026: phần tổng hợp do Claude (claude.ai) cập nhật sau các thảo luận 03–04/12; mục 15 là nhật ký đo đạc và triển khai do Claude Code ghi trên máy người dùng (commit `e308279`, 03/12), giữ nguyên văn. Đi kèm `oj_architecture.md`.)
+
+(Hợp nhất với nhánh `oj-contest` 04/12/2026, Claude Code: thêm 15.5–15.8 là nhật ký trên nhánh này sau `e308279` (kết quả đợt đánh giá, hai đợt xác nhận T_norm, gia cố hệ thống `oj/` cho contest), giữ nguyên văn, chỉ đổi số mục. Các ghi chú *[nhánh oj-contest]* ở mục 5, 9, 10, 11 đánh dấu chỗ phần tổng hợp đã bị kết quả mới vượt qua.)
 
 ## 1. Mục tiêu và ràng buộc
 - Môn "dự án công nghệ", cá nhân, 6–8 tuần, sinh viên năm cuối. Cần nguyên mẫu/MVP, có chiều sâu nghiên cứu và điểm mới, không clone hệ thống có sẵn.
 - Giáo viên đã chấp nhận đề tài: **xây dựng hệ thống OJ và nghiên cứu cách chấm điểm công bằng**.
 - Ngôn ngữ làm việc: tiếng Việt. Người dùng dùng Fedora Linux.
-- Ngoài phạm vi: tính hợp lệ của bộ test và chống gian lận (rò rỉ test ẩn). Chỉ nhắc như vấn đề liên quan.
+- Ngoài phạm vi: tính hợp lệ của bộ test và chống gian lận (rò rỉ test ẩn). **Không dùng AI để ra verdict hay xếp hạng** (không tất định, dễ bị prompt injection, khó khiếu nại, thiên lệch giữa ngôn ngữ); AI chỉ có thể là công cụ phụ (phản hồi cho người học, hỗ trợ người ra đề).
 
-## 2. Định nghĩa đang dùng cho "công bằng" (người dùng chưa phản đối)
-1. **Nhất quán/bất biến của verdict** trước nhiễu hạ tầng: tỉ lệ đảo verdict ρ so với mức nhiễu nền ρ₀.
-2. **Đối xử bình đẳng giữa các nhóm** (ngôn ngữ, loại tải/worker): tỉ lệ phán sai (ví dụ TLE oan) xấp xỉ nhau giữa C++, Java, Python.
-- Ý tưởng cũ của người dùng (warm process pool/COW, fork template) trở thành **một yếu tố nhiễu** trong bảng độ nhạy, không phải trọng tâm.
-- Hướng đề tài đề xuất: *"Verdict công bằng đa ngôn ngữ: đo, hiệu chỉnh và chấm lại có đảm bảo"*. Gồm (a) chỉ số công bằng theo ngôn ngữ, (b) hiệu chỉnh giới hạn thời gian/bộ nhớ theo ngôn ngữ từ dữ liệu, (c) chấm lại thích ứng khi gần ngưỡng với đảm bảo thống kê. Baseline để so sánh: wall time, CPU time, thời gian ảo (cycles/instructions), hệ số nhân cố định.
-- Thời gian ảo qua bộ đếm phần cứng đã có tiền lệ (Dietrich & Kostka, IOI journal 2025; Mareš về công bằng thời gian), nên chỉ là baseline, không phải đóng góp chính. Tính mới của các hướng còn lại **chưa được tra cứu kỹ**.
+## 2. Bối cảnh và luật chấm đã chốt (04/12)
+- **Bối cảnh mục tiêu: OJ cho contest online, có thể triển khai trên cloud / hạ tầng phân tán, node không đồng nhất, nhiều ngôn ngữ (C++, Java, Python; Go tùy chọn).** Ví dụ thực tế của người dùng: nộp LeetCode lần đầu TLE, lần sau AC sát giới hạn.
+- **Luật xếp hạng: giữ luật ICPC.** Mỗi bài AC/không AC (phải qua mọi test); xếp theo số bài giải, rồi tổng thời gian phạt (phút đến lúc AC + 20 phút cho mỗi lần nộp bị từ chối trước đó); đồng hạng nếu trùng hết. **Không dùng thời gian thực thi để chấm điểm hay xếp hạng.** Thời gian chỉ quan trọng tại ngưỡng giới hạn; một TLE oan ở ICPC tốn 20 phút phạt.
 
-## 3. Môi trường đo của người dùng
-- Fedora 44, kernel 7.3.6, bare metal, Intel i5-1240P (lai: P-core CPU 0–7 gồm các cặp SMT (0,1),(2,3),(4,5),(6,7), tối đa 4.4 GHz; E-core CPU 8–15, tối đa 3.3 GHz).
-- cgroup v2, SELinux bật, power profile "performance", SMT bật, turbo bật (no_turbo=0), governor powersave (bình thường với intel_pstate), THP madvise, KSM tắt, ASLR=2.
-- Python 3.14.x, g++ 16.2, Java (đã cài), Go chưa cài. isolate (ioi/isolate v2) đã build và chạy được. perf hoạt động với `--cputype core` (PMU `cpu_core`), turbostat từ `kernel-tools`.
-- Quy ước đo: ghim vào **CPU 2** (taskset -c 2), để CPU 3 (SMT sibling) rảnh. Luôn dùng `perf stat --cputype core --no-scale -x, -e cycles:u,instructions:u,task-clock`. Ghi cả cột "% running".
-- Máy của người dùng là nguồn số liệu thật. Môi trường cloud của Claude chỉ để kiểm tra cú pháp/logic (không có perf, isolate; CPU 2 không ghim được).
+## 3. Định nghĩa "công bằng" (hai tầng)
+1. **Tầng đo lường (nhất quán):** cùng một bài nộp phải nhận cùng verdict dù chạy lúc nào, sau bài nào, trên **node nào**. Chỉ số: ρ = 2p(1−p) với p = xác suất một lần chạy vượt TL (định nghĩa đã dùng trong pilot, mục 15.2); độ rộng dải bất ổn W90; tỉ lệ đảo verdict giữa các node.
+2. **Tầng quy chuẩn (đối xử bình đẳng):** giả sử đo hoàn hảo, trong **mỗi ngôn ngữ** lời giải đúng độ phức tạp phải qua và lời giải sai độ phức tạp phải trượt; tỉ lệ phán sai (TLE oan / lọt) xấp xỉ nhau giữa các ngôn ngữ. Giới hạn đặt theo cặp (bài, ngôn ngữ) từ lời giải tham chiếu, không quy đổi đơn vị giữa các ngôn ngữ. **Pilot H4 cho thấy hệ số theo ngôn ngữ không đủ: phải tính cả loại tải** (tính toán / chờ RAM / kernel), và loại tải phụ thuộc cả kích thước test.
+- Hai tầng cộng dồn (ví dụ Python vừa nhiễu hơn vừa sát giới hạn hơn).
+- Warm process pool / COW (ý tưởng cũ) chỉ là **một yếu tố nhiễu** trong bảng độ nhạy.
 
-## 4. Chương trình known-answer (thư mục `~/oj-lab/known` của người dùng)
-- `sleep1` (C++/Python), `cpuloop` (C++: 400M vòng LCG uint64; kết quả 10265409717194793985), `cpuloop.py` (10M vòng), `mem100` (C++/Python, chạm 100 MB), `cpuloop4` (C++ 1.6 tỷ vòng), `ipc_heavy` (C++, 8 chuỗi nhân độc lập), Java `CpuLoop`, `AllocHeavy`, Python `alloc.py`.
-- Instruction count chuẩn của `cpuloop` C++ khi ghim: ≈1.6026–1.6028 tỷ (phần dư ~200k lệnh là của `taskset`). Của `cpuloop4`: ≈6.4026 tỷ.
+## 4. Hiện trạng các hệ thống lớn (đã tra cứu 04/12)
+- **IOI:** CMS + isolate (namespace + cgroup). Máy chấm tắt Turbo Boost, Hyper-Threading, CPU scaling; IOI 2022 dành cả socket cho bài chạy (AWS c5.metal); IOI 2025 chấm trên i9-13900H (CPU lai, không thấy nói cách xử lý E-core). Chủ yếu C++.
+- **ICPC:** DOMjudge (judgehost tách riêng, runguard + cgroup, cpuset ghim mỗi judgedaemon vào một lõi). Nhiều ngôn ngữ (C, C++, Java, Kotlin, Python). Hệ thống chính thức ở World Finals từng năm chưa xác minh.
+- **POI (virtual time):** Dietrich & Kostka, *Olympiads in Informatics* 19 (2025) 27–33. Đếm retired instructions bằng perf, chỉ user mode, sau execve (sio2jail, trước đó oitimetool); quy đổi bằng chương trình tham chiếu chạy 1 s; vẫn cần giới hạn thời gian thật. POI dùng từ 2011/12 cho cả ba vòng, sio2jail từ 2018. Tương quan > 0.998 với thời gian thật (bài C++ năm 2008). Không áp dụng cho AMPPZ (kiểu ICPC) và Potyczki Algorytmiczne. Bài báo không bàn Python/Java, đa luồng; thừa nhận coi mọi truy cập bộ nhớ như nhau là "khác xa thực tế". POI nay nhận C++ hoặc Python (chưa rõ cách chấm Python).
+- **Vì sao IOI/ICPC không dùng virtual time (suy luận, chưa kiểm chứng):** nhiều ngôn ngữ; cấu hình phần cứng kiểu IOI đã đủ tốt; cần bộ đếm phần cứng (khó trên VM/cloud/container, CPU lai chia PMU); isolate không có sẵn tính năng đếm lệnh; thí sinh quen đo thời gian; cache/kernel bị bỏ qua làm đổi lời giải nào qua; quán tính tổ chức.
 
-## 5. Phát hiện đo được (mỗi mục là một dòng của bảng độ nhạy)
-Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết quả sơ bộ.
+## 5. Đóng góp đề xuất (chọn 2–3; gợi ý hiện tại: (B) + (D), thêm (C) nếu kịp)
+Câu đóng góp: *Các hệ thống hiện nay giảm nhiễu bằng cố định phần cứng (IOI) hoặc đếm lệnh máy (POI), nhưng chỉ được kiểm chứng cho C++ trên phần cứng kiểm soát. Đề tài đánh giá chúng trên nhiều ngôn ngữ, trên hạ tầng không đồng nhất và trước chương trình đối kháng; đề xuất thước đo tất định/chuẩn hoá theo ngôn ngữ và loại tải, hiệu chỉnh theo node và quy trình chấm lại có đảm bảo; so sánh trên cùng dữ liệu bằng replay.*
+- **(A) Đánh giá virtual time đa ngôn ngữ + chương trình đối kháng:** bộ "tấn công" (phá cache, đẩy việc vào kernel, dồn việc vào builtin Python, SIMD) cho từng ngôn ngữ; đo khoảng cách số đếm với thời gian thật.
+- **(B) Thước đo tất định / chuẩn hoá theo ngôn ngữ và loại tải:**
+  - Ứng viên đã có từ pilot: **T_norm** (thời gian chuẩn hoá theo xung nhịp, dùng `stalls_l3`; mục 15.3) — sửa điểm yếu của cycles với chương trình chờ RAM. Giả thuyết H4', H6 đã đăng ký trước. *[nhánh oj-contest]* Đã kiểm định qua đợt đánh giá và hai đợt xác nhận (T_norm2, T_norm3; 15.5–15.7): cải thiện rõ so với cycles với tải chờ RAM, nhưng không đạt tiêu chí bất biến B/N < 5% ở ≥ 90% cặp và không thay được chấm ở xung nhịp cố định; người dùng quyết định dừng ở T_norm3.
+  - Theo ngôn ngữ: C++ lệnh máy; Python số bytecode (`sys.monitoring`) ± tính phí builtin (lưu ý: pilot cho thấy bài Python chạy chủ yếu trong mã C có CV instructions chỉ ~0.17%, bài có vòng lặp thuần Python ~1%); Java lệnh máy với JVM tất định (C1, SerialGC, heap cố định `-Xms/-Xmx`) — pilot: instructions của Java còn tệ hơn cycles; Go lệnh máy với `GOMAXPROCS=1`, `GOGC` cố định.
+  - Thước đo lai: lệnh + load/store (tất định) + công việc kernel. Đánh giá trên hai trục: độ tất định (CV, W90) và độ trung thực (tương quan thời gian thật, chống bộ (A)) → biểu đồ Pareto.
+- **(C) Hiệu chỉnh và chấm lại có đảm bảo:** giới hạn theo (bài, ngôn ngữ, loại tải) tối đa hóa khoảng cách nhóm nên qua / nên trượt có tính nhiễu; chấm lại thích ứng (kiểm định tuần tự) khi sát ngưỡng, **trên node khác**; **chấm lại khi MSR báo PL1** (mô phỏng pilot: TLE oan ở r = 1.05 từ 83% xuống 5.6%, 1.81 lần chạy; *[nhánh oj-contest]* lặp lại ở đánh giá H8 75.4% → 8.4%, xác nhận C5 66.9% → 2.9%, D4 68.3% → 3.7%; đã hiện thực policy `pl1_rerun`, 15.8); so với "tắt turbo + 1 lần" (pilot: tỉ lệ sai thấp hơn 3 lần so với turbo + median 5, chi phí 41%).
+- **(D) Nhất quán trên hạ tầng không đồng nhất:** hiệu chỉnh từng node bằng bộ known-answer (hệ số tốc độ **theo loại tải**, vì mức chậm khi đổi xung nhịp khác nhau theo loại tải: C++ tính toán 2.59×, java_alloc 1.75–1.79×), canary chạy xen kẽ, cách ly node ồn, phát hiện node lệch bằng thống kê; so sánh: không hiệu chỉnh / hiệu chỉnh theo node / thước đo độc lập phần cứng + chấm lại thích ứng.
+- Các nhận định "chưa ai làm" **chưa qua tra cứu tài liệu đầy đủ**; cần tra trước khi đưa vào đề cương (đặc biệt: T_norm/chuẩn hoá theo stall, đánh giá đối kháng thước đo đếm lệnh, chấm lại tuần tự, hiệu chỉnh node trong OJ).
+
+## 6. Vấn đề của cloud / phân tán (cần đo hoặc mô phỏng)
+Hàng xóm ồn (chung L3, băng thông bộ nhớ, vCPU là một luồng SMT); CPU steal time; không kiểm soát turbo, máy burstable bị bóp; node khác thế hệ CPU; CFS quota trong Kubernetes gây gai wall time (nặng với JVM); isolate cần privileged trong container; nhiều VM không cho perf; tải dồn đầu/cuối contest; node lạnh khi autoscale.
+- **Liên hệ với dữ liệu đã có:** nhiễu chéo PL1 (bài chạy trước tiêu thụ công suất làm bài sau chậm 5–15%, khác nhau theo ngôn ngữ; mục 15.1) là phiên bản trên một máy của "hàng xóm ồn"; tỉ lệ thời gian giữa các ngôn ngữ đổi theo cấu hình xung nhịp (Java/C++ 1.02 → 0.69) là phiên bản của "node khác cấu hình".
+- **Mô phỏng trên máy người dùng:** P-core so với E-core = hai loại node; turbo bật/tắt = node khác xung nhịp; tải nền trên CPU 3 (SMT sibling) hoặc chương trình phá cache song song = hàng xóm ồn; `cpu.max` trong cgroup = throttling kiểu container; tải công suất cao chạy trước = nhiễu chéo PL1. Steal time khó mô phỏng (nêu trong báo cáo hoặc thử VM miễn phí).
+
+## 7. Môi trường đo của người dùng
+- Fedora 44, kernel 7.3.6, bare metal, Intel i5-1240P (lai: P-core CPU 0–7, cặp SMT (0,1),(2,3),(4,5),(6,7), tối đa 4.4 GHz; E-core CPU 8–15, tối đa 3.3 GHz). **PL1 = 15 W (τ = 28 s), PL2 = 43 W.**
+- cgroup v2, SELinux bật, power profile "performance", SMT bật, turbo bật mặc định, governor powersave (intel_pstate), THP madvise, KSM tắt, ASLR=2. Secure Boot lockdown `integrity`: đọc được MSR, không ghi được.
+- Python 3.14.x, g++ 16.2, Java, Go chưa cài. **isolate 2.7**, config `/usr/local/etc/isolate`: `box0.cpus=0, box1.cpus=2, box2.cpus=4, box3.cpus=6`; box 9 không ghim. perf dùng `--cputype core` (PMU `cpu_core`), chạy **bên trong** box (cần `--dir=/sys`); turbostat từ `kernel-tools`.
+- **Thư mục thật: `/mnt/sharedpartition/Project/DACN/`** (repo GitHub `Cuong190105/DACN`): `oj-lab/known`, `oj-lab/pilot`, `oj-lab/eval`, `oj/`.
+- Quy ước: ghim CPU 2 (box 1), để CPU 3 rảnh. **Luôn bật quạt ngoài khi đo** (ghi bằng `--note fan=on`). Đóng ứng dụng nền, đợi nguội trước mỗi đợt.
+- Máy người dùng là nguồn số liệu thật; môi trường cloud của Claude chỉ kiểm tra cú pháp/logic.
+
+## 8. Chương trình và bộ bài
+- Known-answer (`oj-lab/known`): `sleep1`, `cpuloop` (C++ 400M vòng LCG; kết quả 10265409717194793985; ≈1.6026 tỷ lệnh), `cpuloop.py`, `mem100`, `cpuloop4` (≈6.4026 tỷ lệnh), `ipc_heavy`, Java `CpuLoop`, `AllocHeavy`, Python `alloc.py`.
+- Pilot (`oj-lab/pilot`): p1 sàng nguyên tố, p2 đọc + sắp xếp, p3 đếm tần suất; 18 bài nộp (3 bài × 3 ngôn ngữ × biến thể A/B). Chi tiết mục 15.2.
+- Đánh giá (`oj-lab/eval`): e1 LCS (trong cache), e2 BFS (chờ RAM), e3 tổng tiền tố từng dòng (nhập xuất); 18 bài nộp, 32 cặp. Chi tiết mục 15.3.
+
+## 9. Bảng phát hiện tổng hợp (một máy, sơ bộ; chi tiết và số liệu gốc ở mục 15)
 
 | Yếu tố | Phát hiện | Trạng thái |
 |---|---|---|
-| Ghim CPU | Không ghim: counter P-core bị đếm thiếu khi tiến trình sang E-core ("% running" thấp). Với C++/Python thời gian ít đổi; với **Java alloc không ghim chậm 1.58 lần** (445 so với 282 ms, 20/20 lần "% running" thấp) | có dữ liệu; nguyên nhân (luồng JVM sang E-core) là giả thuyết |
-| Scale của perf | Giá trị `instructions` bị phóng đại khi không dùng `--no-scale` và counter chạy một phần thời gian (sai số tới ±5%) | đã xử lý bằng `--no-scale` |
-| Xung nhịp/công suất | C++ cpuloop ghim, máy rảnh: thời gian CV 1.3%, cycles CV 0.02%. Python tụt xuống ≈3.7 GHz, 90–93°C, ~17 W, trong khi C++ giữ 4.3 GHz, ~67–70°C, ~13 W (IPC Python ≈5.4, C++ ≈1) | giả thuyết công suất ủng hộ bởi turbostat; thứ tự chạy cố định nên chưa loại trừ hoàn toàn |
-| Cố định xung nhịp (no_turbo=1) | Cả 3 chương trình chạy ở 1.69 GHz. CV thời gian: C++ 0.06–0.43%, Python 2.4% (giảm ~3 lần). Chương trình chậm hơn ~2.6 lần | có dữ liệu (n=8, xen kẽ) |
-| Thời gian chạy tự nó | C++ chạy 4 lần dài hơn vẫn ở 4.30 GHz | giả thuyết "chạy lâu thì giảm xung" đã bị bác (với C++) |
-| ASLR | Tắt ASLR không làm mất các bậc 150M lệnh của Python | đã bị bác |
-| JIT Java | AllocHeavy: instruction CV 2.5% (mặc định, SerialGC cũng vậy); `-XX:TieredStopAtLevel=1` 0.11%; `-Xint` 0.00% nhưng chậm ~3 lần. CpuLoop (tính toán thuần): CV cycles 0.10% | nguồn là JIT C2 (giả thuyết hợp lý, chưa xem PrintCompilation) |
-| CPython | instruction CV ≈1.4–1.9%, nhảy theo bậc ~150M lệnh (~15 lệnh/vòng), nguyên nhân chưa rõ; còn lại khi cố định xung nhịp | chưa giải thích |
-| Cycles so với instructions | Cycles ổn định với tính toán thuần, nhưng không ổn định với chương trình nhiều truy cập bộ nhớ (độ trễ bộ nhớ cố định theo ns, cycles giảm khi hạ xung) | giả thuyết |
-| Trạng thái nhiệt do tải trước | Khi trộn các chương trình (200 lần, xáo trộn), C++ cpuloop dao động 371–468 ms (CV 6.2%, so với 1.3% khi chạy riêng). Sau Python: median 416 ms; sau Java/C++: 379–386 ms (nhóm 3–6 lần, tương quan 0.25) | gợi ý, cần thí nghiệm có kiểm soát |
-| Tải nền (trình duyệt/nhạc) | Một đợt chạy lúc có thêm tab/nhạc có đuôi chậm +21% | giả thuyết hợp lý, chưa đo trực tiếp |
-| Chương trình rất ngắn (~27 ms) | Số đếm phần cứng không tin cậy ("% running" thấp, CV instruction 3.4–83%) | giới hạn của phương pháp |
+| Ghim CPU | Không ghim: counter P-core đếm thiếu khi sang E-core; **Java alloc không ghim chậm 1.58 lần**; trong isolate, cpuset của box ghi đè taskset | có dữ liệu |
+| Scale của perf | Không `--no-scale` thì instructions phóng đại tới ±5% | đã xử lý |
+| perf ngoài isolate | Chỉ đếm isolate (setuid tách bộ đếm); phải chạy perf trong box | đã xử lý |
+| Overhead isolate/perf | Không gây chậm đáng kể (A/B xen kẽ) | có dữ liệu |
+| Tải nền (trình duyệt, IDE) | Thời gian tăng 10–22%, **khác nhau theo ngôn ngữ** (Python ít hơn) | có dữ liệu, hai đợt không xen kẽ |
+| Python chậm khi bật turbo | **Throttle nhiệt cục bộ của core 81–84% thời gian** (Tmax 92°C) dù công suất ~15 W như C++ — sửa giả thuyết "công suất toàn chip" cũ | có dữ liệu (MSR/thermal_throttle) |
+| **Nhiễu chéo PL1** | Sau ~40–83 s tải trung bình ≥ 15 W, PL1 giữ công suất, bài sau chậm: C++ +5.4–8.9% (tới +13% trong pilot), Python +14.5%, Java alloc +2.8% (khối) / +15% (pilot). Ghim CPU không loại bỏ được | **kiểm chứng trực tiếp bằng MSR 0x64F** |
+| Tắt turbo | Loại bỏ hoàn toàn PL1 (C++ CV 4.08% → 0.01–0.12%); chậm hơn **khác nhau theo loại tải** (C++ 2.59×, Java alloc 1.75–1.79×, Python 2.40×) → tỉ lệ giữa ngôn ngữ đổi theo cấu hình | có dữ liệu |
+| Làm mát (quạt) | Không đổi trạng thái ổn định PL1; làm PL1 bật muộn hơn | có dữ liệu, n nhỏ |
+| JVM heap theo cgroup | `--cg-mem` làm JVM tự chọn heap nhỏ → java_alloc chậm hơn; phải cố định `-Xms/-Xmx` | có dữ liệu, n=3 |
+| JIT Java | instr CV 2.4–2.5% (mặc định); C1-only 0.11%; `-Xint` 0%; pilot: W90 instructions của Java tệ hơn cycles | có dữ liệu |
+| CPython (perf) | instr CV 1.4–1.9% với vòng lặp thuần Python; ~0.17% khi chạy chủ yếu trong mã C | có dữ liệu |
+| CPython (bytecode) | `sys.monitoring` đếm 11,065,271 bytecode cả 3 lần (vòng lặp 1M); chậm ~5 lần; `a.sort()` gần như không được tính | thử trong môi trường Claude, cần lặp lại trên máy người dùng |
+| Virtual time chung tỉ lệ | Tỉ lệ quy đổi từ C++ (~4.3 tỷ lệnh/s) tính Python cpuloop ~5.1 s thay vì 1.1 s | suy ra từ dữ liệu |
+| Cycles | Gần như miễn nhiễm PL1 với chương trình tính toán (C++ W90 cycles 2.3% so với CPU 16.9%), không ổn định với chương trình chờ RAM | có dữ liệu |
+| Loại tải | Độ nhạy xung nhịp e giải thích shift khi đổi turbo (r = 0.96) và mức chậm do PL1 (r = 0.72); e phụ thuộc kích thước test | có dữ liệu (pilot) |
+| Pilot H1–H4 | H1 ủng hộ mạnh; H2 bác một phần; H3 đúng với C++/Java, sai với Python; H4 độ lớn đúng, hướng sai (phụ thuộc loại tải, không phải ngôn ngữ) | xem 15.2 |
+| Chương trình rất ngắn (< 50 ms) | Số đếm phần cứng không tin cậy | giới hạn phương pháp |
 
-**Phân loại nhiễu rút ra:** (1) nhiễu trạng thái phần cứng (xung nhịp, nhiệt, công suất, tải nền, lập lịch P/E-core): giảm được bằng ghim CPU và cố định tần số; (2) nhiễu bất định của runtime (JIT, CPython): hiện ở số lệnh, không biến mất khi cố định tần số, và thời gian ảo không triệt tiêu được.
+Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cục bộ, **công suất PL1 và nhiễu chéo giữa các bài**, tải nền, P/E-core, node khác nhau); (2) bất định của runtime (JIT, CPython) — không mất khi cố định tần số.
 
-## 6. Công cụ đã viết (người dùng có hai file này)
-- `runner.py` + `known.json`: chạy các chương trình ở chế độ ghim/không ghim, xáo trộn thứ tự (seed), ghi JSONL (wall, cycles, instructions, task-clock, "% running", xung nhịp hiệu dụng = cycles / task-clock, hash đầu ra, trạng thái phần cứng trước khi chạy), lệnh `summarize` in CV theo (chương trình, điều kiện).
-  - `--backend direct`: perf + taskset. **Đã chạy được trên máy người dùng** (200 lần).
-  - `--backend isolate`: **chưa hoạt động**. perf bên ngoài không đếm được tiến trình trong sandbox (task-clock ≈ 0–1 ms) và Java thất bại trong sandbox (wall ≈ 25 ms). Bản mới nhất có `--perf-mode inside` (chạy perf bên trong isolate), thêm `stderr_head` và cột `fail`; **chưa được thử** vì tác giả không có isolate trong môi trường của mình.
-- Bảng `summarize` cuối cùng người dùng gửi là của `direct` (dán hai lần), nên chưa có bảng cho isolate.
+*[nhánh oj-contest]* Bảng trên dừng ở pilot. Bổ sung từ 15.5–15.7: đợt đánh giá ủng hộ H1, H7, H8 (bật turbo làm verdict kém ổn định; tắt turbo + 1 lần tốt hơn bật turbo + median 5; chấm lại theo cờ PL1); H2' (tương quan), H3' (Java), H4', H5 (ổn định/tốc độ), H9 không đạt. MSR 0x613 luôn bằng 0 trên i5-1240P. T_norm3 chỉnh quá tay với tải chờ RAM nhiều lệnh ghi (có thể đếm hai lần chờ bộ đệm ghi và chờ L3). Giãn cách loại bỏ PL1 nhưng để lộ throttle nhiệt.
 
-## 7. Việc cần làm tiếp (theo thứ tự)
-1. Chạy chẩn đoán isolate: `python3 runner.py run --backend isolate --config known.json --workdir . --reps 3 --conds pinned --out r_iso.jsonl`, rồi `summarize` và xem một bản ghi cpp và một bản ghi java_alloc. Nếu perf trong sandbox không đếm được, dùng meta của isolate (`time`, `time-wall`, `cg-mem`) cho verdict và giữ perf ở backend `direct` để giải thích.
-2. Thí nghiệm có kiểm soát về trạng thái nhiệt: khối Python rồi khối C++ và ngược lại, có nghỉ làm nguội.
-3. Kiểm tra giả thuyết JVM sang E-core (affinity, `taskset` vào P-core đủ rộng thay vì một CPU).
-4. Mở rộng bảng độ nhạy: tải nền, SMT sibling bận/rảnh, turbo bật/tắt, power profile, page cache lạnh/ấm, thứ tự test, warm-start/COW.
-5. Pilot khoảng 20 bài nộp (có nhóm sát ngưỡng 90–110% giới hạn), khoảng 200 lần mỗi bài trên máy rảnh để ước lượng ρ₀ và CV; so sánh các thước đo (wall, CPU time, cycles, instructions) và cấu hình (ghim/không ghim, turbo bật/tắt).
-6. Thêm Go (`sudo dnf install golang`) làm ca trung gian (AOT nhưng có GC); hướng dự kiến: GOMAXPROCS theo affinity, GC chạy luồng nền, bộ nhớ.
-7. Viết định nghĩa công bằng (1–2 trang), giả thuyết nhiễu đăng ký trước, và thiết kế chấm lại thích ứng.
+## 10. Công cụ và hệ thống đã có
+- `oj-lab/known/runner.py` (nhiều lần sửa, bản sao lưu `.bak`–`.bak6`): backend direct và isolate đều chạy được; lấy mẫu nhiệt/xung nhịp trong lúc chạy, MSR 0x64F (sudo), `stalls_l3`/`stalls_l2`; lệnh `run`, `summarize`, `blocks`/`blocksum` (khối có kiểm soát, đổi turbo, tự khôi phục), `judge`/`pilotsum` (đoạn B/N/P).
+- `oj-lab/pilot/analyze_pilot.py`, `simulate_rejudge.py`.
+- **`oj/` — hệ thống OJ (P1–P3 xong, 03/12):** core, lang, sandbox (isolate, direct), measure (perf, meta isolate, hwstate), store (SQLite, `runs` append-only bằng trigger), verdict (wall_fixed, cpu_fixed, cpu_lang_mult, virtual_time, best_of_k, median_of_k, adaptive với `discard_dirty`), worker (hàng đợi bảng jobs), experiments (plan YAML, run theo đoạn đổi turbo, replay, import JSONL), analysis (ρ, tỉ lệ phán sai, CI bootstrap, chênh lệch ngôn ngữ), 18 test đơn vị. `data/oj.sqlite` đã nạp pilot (`pilot-20261203`). Chưa thử: `experiment run` có đoạn đổi turbo (cần sudo).
+- *[nhánh oj-contest, 04/12]* `oj/` đã mở rộng thành OJ cho contest (15.8): compile trong isolate, OLE, lease/heartbeat cho job, profile `contest`; lớp kỳ thi ICPC (`oj/contest/`: user, đăng ký, quy tắc nộp, freeze, chấm lại, finalize); web/API FastAPI (`oj/web/`); sức khỏe máy chấm (canary, hiệu chỉnh và hệ số TL theo worker, cách ly, policy `pl1_rerun`); PostgreSQL tùy chọn, Docker Compose, unit systemd cho worker, thử tải. 75 test. Commit `43195a1` → `dd9106a`.
+- Bộ đếm bytecode Python mẫu (~20 dòng, `sys.monitoring`, PY_START + INSTRUCTION, `runpy.run_path`) — viết trong môi trường Claude, chưa đưa vào repo.
 
-## 8. Quy tắc phương pháp đã rút ra (nên giữ)
-- Xáo trộn và xen kẽ các điều kiện; không chạy tuần tự từng khối (trạng thái nhiệt/công suất trôi theo thời gian).
-- Ghi cho từng lần chạy: nhiệt độ, xung nhịp, turbo, "% running". Lọc hoặc gắn cờ lần có "% running" dưới 99%.
-- Không dùng thước đo nào cho mọi ngôn ngữ mà chưa kiểm chứng: cycles cho tính toán thuần, instructions cho chương trình nhiều bộ nhớ, thời gian chạy bị thiên lệch theo loại chương trình khi bật turbo.
-- Tách dữ liệu pilot khỏi dữ liệu đánh giá; dùng khoảng tin cậy bootstrap và so sánh cặp.
-- Báo cáo phải nêu rõ: một máy, mẫu nhỏ, giả thuyết nào chưa kiểm chứng.
+## 11. Việc cần làm tiếp (theo thứ tự)
+1. *[xong, 15.5]* **Chạy đợt đánh giá** (bộ `eval`, BNPPNB, 20 lần mỗi cặp mỗi cấu hình) và kiểm định các giả thuyết đã đăng ký trước H1, H2', H3', H4', H5–H9 (mục 15.3). Không sửa giả thuyết sau khi có dữ liệu.
+2. Thử `oj experiment run` có đoạn đổi turbo bằng sudo.
+3. *[một phần: tra cứu 15.6–15.7; báo cáo nháp trên Claude Docs]* **Chốt 2–3 đóng góp** (mục 5) và tra cứu tài liệu cho chúng (đặc biệt T_norm, chấm lại theo cờ PL1, hiệu chỉnh node).
+4. *[một phần, 15.8: canary, hiệu chỉnh theo worker host:box, hệ số TL, cách ly; chưa có hệ số theo loại tải đầy đủ và mô phỏng node]* Nếu chọn (D): mở rộng `profiles.yaml` thành hồ sơ node (mục 9 của kiến trúc), module `nodes/` (hiệu chỉnh theo loại tải, canary), thí nghiệm mô phỏng node.
+5. Nếu chọn (B): thêm policy `tnorm`; collector `bytecode_py`; so sánh bytecode với perf instructions cho Python (CV, khả năng tách nhóm); bản Java C1/SerialGC.
+6. `lang_calibrated` theo loại tải (pilot H4); oracle chế độ `abs` quy đổi giữa cấu hình (§7 kiến trúc).
+7. Nếu chọn (A): bộ chương trình đối kháng.
+8. Viết định nghĩa công bằng (1–2 trang); chuẩn bị contest giả lập kiểu ICPC cho demo. *[hạ tầng contest + web đã có, 15.8]*
 
-## 9. Việc phụ chưa xong
-- Người dùng từng hỏi "làm sao kẻ tấn công lấy được test ẩn?" (chủ đề rò rỉ test). Chưa trả lời chi tiết vì đã chuyển hướng. Có thể trả lời bằng ví dụ từng bước nếu người dùng vẫn muốn.
+## 12. Quy tắc phương pháp
+- Xáo trộn, xen kẽ điều kiện; khi cần đổi trạng thái toàn máy (turbo) thì dùng khối có thứ tự cân bằng (ABBA, BNNB, BNPPNB) và đợi nguội trước mỗi khối.
+- Ghi cho từng lần chạy: node/profile, nhiệt độ và xung nhịp **trong lúc chạy**, throttle, lý do giới hạn MSR, turbo, "% running", điều kiện làm mát (`--note`); gắn cờ "% running" < 99%.
+- Không so sánh số tuyệt đối giữa các đợt khác điều kiện làm mát hoặc tải nền.
+- Không dùng một thước đo cho mọi ngôn ngữ khi chưa kiểm chứng; tính đến loại tải.
+- Đăng ký giả thuyết trước; tách dữ liệu pilot và đánh giá; bootstrap CI, so sánh cặp. Kết quả phụ thuộc định nghĩa oracle, phải nêu rõ.
+- Báo cáo nêu rõ: một máy (node khác nhau là mô phỏng), mẫu nhỏ, giả thuyết chưa kiểm chứng.
+
+## 13. Việc phụ chưa xong
+- Câu hỏi cũ "làm sao kẻ tấn công lấy được test ẩn?" chưa trả lời chi tiết.
 - Chưa kiểm tra SELinux (`ausearch -m avc`) khi chạy isolate.
-- Chưa tra cứu tiền lệ cho: chỉ số công bằng giữa ngôn ngữ, hiệu chỉnh giới hạn theo ngôn ngữ từ dữ liệu, chấm lại thích ứng có đảm bảo thống kê.
+- `r_iso30_quiet_thermal.jsonl`: bỏ 16 dòng đầu khi phân tích.
+- Có thể thêm thí nghiệm nhỏ: độ phức tạp do AI ước lượng so với độ phức tạp đo bằng nhiều kích thước input (chỉ sau khi xong lõi).
 
-## 10. Hướng dẫn cho Claude Code
-- Trả lời bằng tiếng Việt, ngắn gọn, nêu rõ cái gì đã đo, cái gì là giả thuyết.
-- Số liệu thật lấy từ máy người dùng. Nếu cần chạy lệnh có perf/isolate thì phải chạy trên máy đó (cần Claude Code chạy cục bộ trên máy Fedora của người dùng, nơi có quyền `sudo` và perf).
-- Dùng thư mục `~/oj-lab/known` làm thư mục làm việc. Không tắt SELinux.
-- Nhớ khôi phục `no_turbo=0` sau các thí nghiệm tắt turbo.
+## 14. Hướng dẫn cho Claude Code
+- Tiếng Việt, ngắn gọn, nêu rõ cái gì đã đo, cái gì là giả thuyết.
+- Lệnh perf/isolate/turbostat/MSR phải chạy trên máy Fedora của người dùng; nhánh cần sudo phải được kiểm tra kỹ trước khi giao chạy.
+- Thư mục làm việc `/mnt/sharedpartition/Project/DACN/`. Không tắt SELinux. Khôi phục `no_turbo=0` sau thí nghiệm tắt turbo (runner tự khôi phục). Sao lưu file trước khi sửa lớn.
 
-## 11. Cập nhật 02/12/2026: chẩn đoán backend isolate (Claude Code, chạy trên máy người dùng)
+## 15. Nhật ký đo đạc và triển khai (Claude Code, giữ nguyên văn)
+
+(Chỉ đổi số mục. Tham chiếu "§7 kiến trúc" trong nhật ký nay là §10 của `oj_architecture.md` bản hợp nhất. Các mục 1–10 của bản 02/12 đã được thay bằng phần tổng hợp ở trên. 15.5–15.8 tương ứng phần cuối mục 13 và các mục 14–16 của nhật ký trên nhánh `oj-contest`.)
+
+### 15.1 Cập nhật 02/12/2026: chẩn đoán backend isolate (Claude Code, chạy trên máy người dùng)
 - Thư mục làm việc thật: `/mnt/sharedpartition/Project/DACN/oj-lab/known` (không phải `~/oj-lab`). isolate 2.7, config `/usr/local/etc/isolate`: `box0.cpus=0, box1.cpus=2, box2.cpus=4, box3.cpus=6`.
 - Ba lỗi của bản cũ (`r_iso_old_box0.jsonl`, 200 lần chạy, không dùng được):
   1. **perf bên ngoài chỉ đếm isolate** (~0.2M lệnh): isolate là setuid root; kernel tách bộ đếm perf của người gọi khi exec setuid (giải thích từ hành vi kernel, chưa kiểm bằng mã nguồn). Sửa: chạy perf **bên trong** box, cần `--dir=/sys` để perf thấy PMU `cpu_core`. Đã kiểm: 100% running, cpuloop ≈1.6026 tỷ lệnh.
@@ -131,7 +174,7 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
   - **Tỉ lệ thời gian giữa các ngôn ngữ đổi theo cấu hình:** Java/C++ = 1.02 (turbo, trước PL1), 0.96 (PL1 bật), 0.69 (tắt turbo). Python/C++ = 2.75, 2.89, 2.54. Như vậy hệ số giới hạn thời gian theo ngôn ngữ có thể lệch tới khoảng 33% (Java) và 12% (Python) chỉ do cấu hình xung nhịp và trạng thái công suất.
   - **Tắt turbo:** C++ ổn định tuyệt đối (CV 0.12%, không phụ thuộc thời gian). Python CV 1.81%, gần bằng CV số lệnh (1.43%), nên phần còn lại là nhiễu của chính CPython, không phải phần cứng. **Java alloc khi tắt turbo có CV thời gian cao hơn (3.24%, so với 1.06–1.62% khi bật turbo) dù CV số lệnh thấp hơn (1.40%)**: chưa giải thích; có thể do luồng JIT/GC chiếm tỉ trọng thời gian lớn hơn ở xung nhịp thấp.
 
-## 12. Pilot chấm bài (bắt đầu 03/12/2026)
+### 15.2 Pilot chấm bài (bắt đầu 03/12/2026)
 - Thư mục `oj-lab/pilot/`: `subs/` (18 bài nộp = 3 bài × C++/Java/Python × 2 biến thể A/B), `build.sh` (g++ -O2 -std=c++20, javac → `bin/`), `gen.py` (sinh test có seed cố định, đáp án từ C++ A), `tests/` (mỗi bài t1 và t2), `pilot.json`. Ba bài: **p1** sàng nguyên tố (N = 1e7/3e7; tính toán và quét bộ nhớ; B = sàng với mọi i), **p2** đọc N số rồi sắp xếp (1e6/2e6; nhập liệu và sắp xếp; B = cách đọc chậm hơn: cin, readLine, input()), **p3** đếm tần suất (1e6/2e6; A = sắp xếp rồi quét, B = bảng băm: unordered_map, HashMap có boxing, dict). Java chạy với `-Xmx768m -Xss64m` (cố định heap như các OJ, tránh ảnh hưởng của cgroup), cg-mem 1 GB. Cả 36 cặp (bài nộp, test) đều đúng trong isolate. Thời gian khi bật turbo: 37 ms (p1 C++ t1) đến khoảng 1.9 s (p2 Python B t2). Lưu ý: các lần chạy dưới khoảng 50 ms có số đếm phần cứng kém tin cậy.
 - `runner.py` (bản trước: `runner.py.bak5`): `run_isolate` hỗ trợ `stdin` và `expected` (so sánh theo token, ghi `correct`). Lệnh `judge`: chạy mỗi cặp (bài nộp, test) `--reps` lần trong mỗi đoạn, xáo trộn, ghim CPU, theo `--order` gồm B (turbo bật) và N (turbo tắt), đợi nguội trước mỗi đoạn; `--check` chạy mỗi cặp một lần để kiểm tra. **Chỉ ghi số đo và tính đúng/sai; giới hạn thời gian và verdict tính sau** (để so sánh nhiều chính sách trên cùng dữ liệu). `pilotsum` in CV theo từng (bài nộp, test, đoạn).
 - **Giả thuyết đăng ký trước (03/12, trước khi có dữ liệu pilot):**
@@ -149,7 +192,7 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
   - **H4 — độ lớn được ủng hộ, hướng bị bác bỏ.** Vị trí so với TL (TL tỉ lệ theo thời gian C++ A của cùng bài và test) thay đổi khi đổi turbo: shift trong khoảng 0.81–1.25; lệch hơn 5% ở 18/30 trường hợp (C++ B 3/6, Java 5/12, Python 10/12). Nhưng **Java không có lợi một cách có hệ thống** (median shift 1.001). Shift phụ thuộc vào **loại tải so với bài tham chiếu** (chương trình nhiều truy cập bộ nhớ, như p2/p3 Python và p3_cpp_B dùng bảng băm, chậm đi ít hơn khi tắt turbo nên được lợi), không phải vào ngôn ngữ. **Hệ quả: hệ số TL theo ngôn ngữ không đủ; cần tính đến loại tải.** Đây là một điều chỉnh quan trọng cho hướng (b) của đề tài.
   - Đây là dữ liệu pilot (một máy, n = 30 mỗi ô, cùng dữ liệu dùng để xem xét cả 4 giả thuyết). Kết luận chính thức cần một đợt đánh giá riêng với giả thuyết đã sửa.
 
-## 13. Sau pilot: loại tải, thước đo mới, mô phỏng chấm lại, thiết kế đánh giá (03/12/2026)
+### 15.3 Sau pilot: loại tải, thước đo mới, mô phỏng chấm lại, thiết kế đánh giá (03/12/2026)
 - **Loại tải đo bằng độ nhạy xung nhịp** e = ln(t_N/t_B) / ln(f_B/f_N) (1 = thời gian tỉ lệ 1/f; 0 = không phụ thuộc xung nhịp). Trên pilot: e giải thích **shift khi đổi turbo** (tương quan giữa e − e_ref và ln shift: r = 0.96, n = 30) và **mức chậm do PL1** (r = 0.72, n = 27). **e phụ thuộc cả vào kích thước test**: p1 C++ A 0.96 (t1, 10 MB) so với 0.54 (t2, 30 MB, lớn hơn L3 12 MB).
 - **Đại lượng đo trong một lần chạy:** `cpu_core/cycle_activity.stalls_l3_miss/u` (chu kỳ chờ L3 miss) dùng được trong isolate. Tỉ lệ s = stalls/cycles: p1 C++ A t1 0.7%, p3 C++ B t2 58%. `runner.py` giờ ghi `stalls_l3` và `stalls_l2` (bản trước: `runner.py.bak6`); "% running" vẫn 100%. Lưu ý: trong isolate `task-clock` là `:u` (chỉ user), nên thời gian kernel = `iso_time_ms` − `task_clock_ms`.
 - **Thước đo đề xuất (ứng viên đóng góp chính, chưa tra cứu tiền lệ): thời gian chuẩn hoá theo xung nhịp** T_norm = (C_u − S)/f_ref + s·T_user + (T_cpu − T_user), với C_u = cycles:u, S = stalls_l3, s = S/C_u, T_user = task-clock:u, T_cpu = thời gian CPU của isolate, **f_ref = 1.69 GHz** (xung nhịp khi tắt turbo). Ý tưởng: phần tính toán tính theo chu kỳ (không đổi theo xung nhịp) quy về f_ref; phần chờ RAM và phần kernel giữ theo thời gian thực. Khắc phục điểm yếu của cách đo bằng cycles (Dietrich & Kostka) với chương trình bị giới hạn bởi bộ nhớ. Hạn chế đã biết: phần kernel không được chuẩn hoá; độ trễ L3 có thể phụ thuộc xung nhịp uncore.
@@ -178,13 +221,15 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
   - **H8:** ở B, chấm lại khi PL1 bật giảm tỉ lệ TLE oan (so với median không PL1) ở r = 1.05 từ trên 50% xuống dưới 10%, với trung bình dưới 2 lần chạy.
   - **H9:** ở N, chấm lại thích ứng (δ = 2 × CV gộp theo ngôn ngữ, ước lượng từ **pilot**) có tỉ lệ sai ≤ median 3 với trung bình ≤ 1.5 lần chạy.
 
-## 13. Triển khai hệ thống theo `oj_architecture.md` (03/12/2026, Claude Code)
+### 15.4 Triển khai hệ thống theo `oj_architecture.md` (03/12/2026, Claude Code)
 - Thư mục `oj/` (package Python, chạy `python3 -m oj ...`; xem `oj/README.md`). Đã làm P1–P3 cùng phiên bản đầu của `adaptive`: `core` (models, problems), `lang` (languages.yaml), `sandbox` (isolate, direct), `measure` (perf, meta isolate, hwstate: phần lấy từ runner.py), `store` (SQLite, `runs` append-only bằng trigger), `verdict` (engine và các policy wall_fixed/cpu_fixed/cpu_lang_mult/virtual_time/best_of_k/median_of_k/adaptive), `worker` (hàng đợi trong bảng jobs), `experiments` (plan YAML, run theo đoạn có đổi turbo và đợi nguội, replay, import JSONL của runner.py), `analysis` (ρ, tỉ lệ phán sai, CI bootstrap, chênh lệch giữa ngôn ngữ), 18 test đơn vị (unittest).
 - `problems/p1..p3`: TL 1000/2000/2000 ms, ML 512 MB; test là symlink tới `oj-lab/pilot/tests`. Với TL này, p2_py_B/t2 (~2.0–2.1 s) và p3_py_B/t2 (~1.96–2.05 s) là các ca sát ngưỡng thật.
 - `data/oj.sqlite` đã nạp sẵn `pilot/r_pilot.jsonl` thành experiment `pilot-20261203` (B → profile `turbo`, N → `controlled`).
 - Đã kiểm tra trên máy (không sudo): `oj judge` cho AC/TLE/RE/CE/WA đúng; perf trong box 100% running; `experiment run --check` 36/36 cặp đúng; một đợt thí nghiệm nhỏ rồi replay chạy trọn luồng. **Chưa thử:** `experiment run` có đoạn đổi turbo (cần sudo).
 - Sửa so với runner.py: perf trong box cần `-p` lớn hơn số tiến trình của chương trình (perf tự fork); isolate backend tự cộng thêm 2.
 - Replay sơ bộ trên pilot (profile turbo, tl_mode=rel, ref = median turbo): ở r = 0.95/1.05, cpu_fixed có tỉ lệ phán sai 0.09–0.20, median_of_k:3 0.07–0.13, adaptive:margin=0.15 0.00–0.02 với khoảng 5 lần chạy cho mỗi ca sát ngưỡng. `discard_dirty` cho kết quả tệ ở profile turbo, vì oracle (median turbo) nằm ở trạng thái PL1 trong khi các lần "sạch" là các lần không có PL1: **kết quả phụ thuộc vào định nghĩa oracle** (§7 kiến trúc). Chỉ là kiểm tra cơ chế; cùng dữ liệu pilot, chưa phải kết quả.
+
+### 15.5 Kết quả đợt đánh giá (03/12/2026)
 - **Kết quả đợt đánh giá** (`eval/r_eval.jsonl` 03/12 11:09–12:02, quạt bật, BNPPNB, 20 lần mỗi cặp mỗi cấu hình). **Đoạn B5 bị nhiễm** (người dùng dùng máy: chậm hơn B0 17%, CV 10.3% so với 6.4%, 29/32 cặp) nên **được thay bằng `r_eval_B5redo.jsonl`** (12:12–12:15, seed 2; so với B0: tỉ lệ median 0.986, CV 6.6%). Sai lệch so với kế hoạch: đoạn thay thế chạy sau, không giữ đúng thứ tự BNPPNB. Đoạn B5 cũ được giữ làm quan sát thăm dò: tải người dùng trên **các core khác** làm chương trình ghim trên CPU 2 chậm thêm khoảng 17%, có lẽ do dùng chung PL1. Phân tích: `eval/analyze_eval.py`. Loại khỏi H3'/H6 (median dưới 50 ms): e1 C++ A/B t1, e3 C++ A t1.
 
   | GT | Kết quả chính | Kết luận |
@@ -204,7 +249,7 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
   - **Phát hiện thăm dò:** (1) e1_py_A (vòng lặp Python thuần) có số lệnh dao động 27–34 tỷ (W90 22% ở N): chấm bằng instructions không dùng được cho Python có vòng lặp nóng viết bằng Python. (2) **Giãn cách loại bỏ PL1 nhưng để lộ throttle nhiệt** (dù có quạt): ở P throttle nhiệt chiếm 22% thời gian chạy với e1/e2 (Python 60%), xung nhịp user 4.0 GHz (B 3.4, N 1.6). Đó là lý do P kém ổn định hơn N.
   - **Kết luận vững nhất của đợt đánh giá:** H1, H7, H8 (bật turbo làm verdict kém ổn định; tắt turbo và chấm 1 lần tốt hơn bật turbo và chấm 5 lần; chấm lại khi MSR báo PL1 giảm TLE oan từ 75% xuống 8%). T_norm cho thấy tiềm năng (W90 trong B giảm 5–8 lần so với thời gian CPU) nhưng định nghĩa hiện tại có lỗi; cần định nghĩa lại với `ref-cycles:u` và **kiểm chứng trên dữ liệu mới** (không chỉnh trên dữ liệu đánh giá này rồi tự xác nhận).
 
-## 14. Đợt xác nhận T_norm v2 (chuẩn bị 03/12/2026 tối)
+### 15.6 Đợt xác nhận T_norm v2 (chuẩn bị 03/12/2026 tối)
 - `runner.py` (bản trước: `runner.py.bak7`): thêm `ref-cycles:u` (đếm ở tần số TSC **2.112 GHz**, kernel báo "Detected 2112.000 MHz TSC"; đo lại ref/task-clock = 2.101 GHz trên cpuloop4, lệch 0.5% do ngắt), sub có thể có `testdir`; ghi `platform_profile` và `epp` vào `hw_before`; **`judge` từ chối chạy nếu platform profile không phải performance** (thêm `--any-profile` để bỏ qua). Lý do: sau khi máy khởi động lại lúc 14:36, profile là `power-saver`/`quiet` (EPP `power`), làm các bài chạy chậm khoảng 3 lần. Mọi dữ liệu trước đây đều ở performance (theo ghi chú; trước đây chưa ghi profile vào dữ liệu).
 - `oj-lab/confirm.json`: gộp 18 bài pilot và 18 bài đánh giá = 36 bài nộp, 68 cặp; chạy với `--workdir oj-lab`. Một vòng chạy thử: 68/68 đúng; e3_cpp_B t2: task-clock 2246 ms nhưng user thật (ref-cycles) chỉ 478 ms.
 - **Định nghĩa T_norm v2** (đăng ký trước): T_u = R_u / 2.112 GHz (R_u = ref-cycles:u), f_u = C_u / T_u, s = S / C_u (S = stalls_l3), T_o = max(0, T_cpu − T_u) (kernel và chi phí khởi động), **T_norm2 = (C_u − S)/f_ref + S/f_u + T_o·f_u/f_ref**, f_ref = 1.69 GHz. Phần kernel được quy đổi theo xung nhịp user (giả định kernel chạy cùng xung nhịp).
@@ -237,7 +282,7 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
   - **Kết luận tổng hợp về T_norm:** mô hình DVFS stall time cải thiện rõ so với cycles (đường cơ sở kiểu Dietrich & Kostka) với chương trình bị giới hạn bởi độ trễ bộ nhớ, và giảm độ phân tán trong B khoảng 2.3 lần so với thời gian CPU; nhưng **không thay thế được việc cố định xung nhịp** để có verdict đúng, và hỏng với tải bị giới hạn bởi băng thông. Hướng mở rộng: thêm thành phần băng thông (kiểu CRIT+BW), nhưng phải kiểm chứng trên dữ liệu mới.
   - **Khuyến nghị thực tế rút ra từ cả ba đợt (pilot, đánh giá, xác nhận):** (1) chấm với **xung nhịp cố định** (tắt turbo): verdict ổn định nhất với chi phí thấp hơn chấm nhiều lần (H7); (2) nếu phải bật turbo: **đọc MSR PL1 và chấm lại khi lần đầu TLE và PL1 bật** (H8 và C5: TLE oan từ 67–83% xuống 3–8%); (3) **không dùng hệ số TL chỉ theo ngôn ngữ**: lệch do cấu hình phụ thuộc loại tải (pilot H4 và độ nhạy xung nhịp); (4) instructions chỉ dùng được cho C++ (và Python khi hot loop nằm trong mã C).
 
-## 15. Tra cứu kỹ hơn và chuẩn bị T_norm3 (03/12/2026 tối)
+### 15.7 Tra cứu kỹ hơn và chuẩn bị T_norm3 (03/12/2026 tối)
 - **Tra cứu (tìm qua web, mới đọc tóm tắt):**
   - **Mareš, "Fairness of Time Constraints", Olympiads in Informatics 5 (2011) 92–102**: công trình trực tiếp về công bằng của giới hạn thời gian; theo một bài năm 2021 trích dẫn lại, nhiễu thời gian ngẫu nhiên thường chỉ vài chục ms. Báo cáo **phải** trích dẫn và so sánh. Thêm: Blackham & Mareš, "A New Contest Sandbox" (isolate), OI 6 (2012) 100–109; bài tổng quan về hệ thống chấm, OI 15 (2021) 37–52.
   - **Không tìm thấy** công trình về nhiễu giữa các job liên tiếp qua PL1 (chỉ có nghiên cứu nhiễu giữa job trong HPC: mạng, I/O; và một ghi chép cá nhân trên GitHub). **Không tìm thấy** công trình dùng MSR 0x64F để quyết định chấm lại. Cộng đồng Intel lưu ý: **0x64F không ghi nhận mọi kiểu giới hạn xung nhịp** (ví dụ CEP trên 265K); nên đối chiếu với **MSR_PKG_PERF_STATUS (0x613)**, bộ đếm tích luỹ thời gian bị RAPL giới hạn; ý nghĩa bit khác nhau giữa các đời CPU (cần đối chiếu Intel SDM Vol. 4).
@@ -264,7 +309,7 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
   - Ghi chú: `analyze_confirm.py` không chạy được trên dữ liệu đợt 2 vì thiếu `stalls_l2` (đã bỏ khỏi EVENTS); không ảnh hưởng D1–D4.
 - **Quyết định của người dùng (03/12 tối):** dừng ở T_norm3, không chạy đợt xác nhận 3. Hiện tượng đếm hai lần (chờ ghi chồng chờ L3) chỉ ghi vào phần hướng tiếp theo của báo cáo.
 
-## 16. Gia cố hệ thống `oj/` cho contest (04/12/2026, Claude Code; chưa commit)
+### 15.8 Gia cố hệ thống `oj/` cho contest (04/12/2026, Claude Code, nhánh `oj-contest`)
 - **Bảo mật:** compile trong isolate (box = box chạy + 100; giới hạn bộ nhớ/tiến trình/thời gian/fsize); bỏ `--full-env` (chỉ PATH, HOME, LANG); mount `/etc/alternatives` (ld, java là symlink vào đó); `--fsize` + verdict **OLE** (C++: SIGXFSZ; Python bỏ qua SIGXFSZ nên nhận theo kích thước stdout); `/sys` chỉ khi bật perf; daemon `oj hwd` (root, chỉ đọc MSR 0x64F và RAPL qua Unix socket) để worker không cần root.
 - **Contest/độ tin cậy:** profile `contest` (dừng ở test sai đầu tiên, sandbox 1.1 × TL + 0.2 s, tắt perf và sampler); job có lease/heartbeat/attempts (worker chết → worker khác chấm lại; quá 3 lần → error; worker mất lease không ghi đè kết quả); flock mỗi box; `oj worker --box --cpu --compile-box --id --lease`; SQLite WAL; migrate tự động bảng jobs (DB thật đã migrate, 2160 runs nguyên vẹn). Sửa lỗi cũ: `oj judge` từng claim job cũ nhất thay vì job vừa tạo.
 - **Phát hiện khi thử:** worker bị kill -9 để lại `isolate --run` mồ côi giữ box tới hết giới hạn wall (PDEATHSIG bị xoá khi exec binary setuid) → `--init` đợi tối đa 120 s.
@@ -274,7 +319,7 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
 - **#4 web/API** (04/12, nhánh `oj-contest`; #3 đã commit `37af8d8`): FastAPI trong `oj/.venv` (người dùng đồng ý cài từ PyPI: fastapi, uvicorn, python-multipart, httpx). `oj/web/`: API JSON `/api`, trang Jinja2 (thi, đề, nộp bài, bài nộp, bảng xếp hạng SSE, quản trị với hàng đợi/độ trễ/worker), phiên server-side (hash token), cookie HttpOnly+SameSite=Lax + kiểm tra Origin, CSP, giới hạn request 512 KB, chặn đăng nhập sai, cache bảng xếp hạng theo phiên bản. Đề bài `problems/p*/statement.md` (ví dụ đã kiểm bằng lời giải mẫu). `oj web`. 65 test; thử thật bằng curl với server + worker.
 - **#5 sức khoẻ máy chấm** (04/12, nhánh `oj-contest`; #4 đã commit `607b552`): `oj/worker/health.py` + canary `compute`/`memory`; `oj calibrate [--reference]`, `oj health`; worker kiểm tra canary (khởi động, 25 job, 300 s), lệch hai lần → tự cách ly, đánh dấu job `suspect`, tự hoạt động lại; hệ số TL theo worker (trung bình nhân tỉ lệ canary, kẹp [0.67, 1.5], cảnh báo khi không đều); `oj contest borderline` và `rejudge --borderline/--suspect --policy`; chính sách `pl1_rerun` (chờ 30 s, `Decision.detail.wait_s`, engine chỉ ngủ khi chấm thật); profile `contest_turbo`; hw_state ghi thêm platform_profile/epp/ac_online. 75 test.
   - **Đo thật:** mốc box 1 (CPU 2) compute 174 ms, memory 490 ms, rMAD 0,85–0,91%; box 9 (không ghim) ×1,006/×1,012 (scheduler đặt lên P-core khi rảnh). Tải bận trên CPU 4–13: canary ×1,63/×1,32 → cách ly (khớp B5 của đợt đánh giá: tải trên core khác làm chậm). **Phát hiện ngoài dự kiến:** máy bị rút sạc, profile tự đổi performance → balanced, canary ×1,98 → cách ly. Lưu ý cho các đợt đo sau: cắm sạc và kiểm tra profile (runner.py đã chặn khi profile khác performance).
-- **#6 triển khai + thử tải** (04/12 chiều, nhánh `oj-contest`; #5 đã commit `257a68a`; #6 **chưa commit**):
+- **#6 triển khai + thử tải** (04/12 chiều, nhánh `oj-contest`; #5 đã commit `257a68a`; #6 commit `dd9106a`):
   - **PostgreSQL:** `oj/store/pg.py` bọc psycopg theo giao diện sqlite3 và dịch cú pháp riêng của SQLite (`?`→`%s`, `IS ?`, `INSERT OR IGNORE/REPLACE`→`ON CONFLICT`, `RETURNING id` cho `lastrowid`, bool→int). Schema PG sinh từ `schema.sql`. `claim_job` dùng `FOR UPDATE SKIP LOCKED`. Web dùng pool. `OJ_DB` nhận URL. Các truy vấn chỉ SQLite chấp nhận (`reference()`, `oj health`) đã viết lại theo SQL chuẩn. psycopg 3.3.9 + psycopg-pool trong `.venv`, extra `[pg]`.
   - **Nhiều máy:** bảng `sources` (sha1, content). Worker ở máy khác lấy mã nguồn từ DB về `data/sources/` của nó; test đọc từ `problems/` cục bộ. Build có trong DB nhưng thư mục thiếu thì biên dịch lại.
   - **deploy/:** `compose.yaml` (postgres:17-alpine + web; Caddy dùng `--profile https`), `Dockerfile.web` (python:3.13-slim, user 1001, read-only, cap_drop ALL), `oj-worker@.service` (instance = box, `/etc/oj/worker.env` + `worker-N.env`), `env.example` (`deploy/.env` có trong .gitignore). Đã chạy thật bằng podman compose: web trong container + worker trên host → AC, bảng điểm đúng. Đã tắt stack, container test và podman.socket; volume `oj_pgdata`, `oj_webdata` còn giữ.
@@ -296,3 +341,13 @@ Tất cả trên một máy, mẫu nhỏ (n=8–30 mỗi ô), nên là kết qu�
     - Đăng nhập dồn 300 người: SQLite 2,7 s, PG 1,7 s.
     - Chấm 30 bài p1 trên PG: 1 worker 1,13 bài/s, 3 worker 2,77 bài/s. s/job tăng 0,86 → 1,01 s; nguyên nhân là giả thuyết (tài nguyên chung, turbo), chưa đo.
   - **Giả thuyết chưa kiểm:** SQLite sập ở 600 req/s có thể do checkpoint WAL không chạy xong khi lúc nào cũng có reader, làm WAL phình ra.
+- **Thay đổi theo `oj_architecture.md` bản hợp nhất** (04/12 tối, nhánh `oj-contest`, chưa commit):
+  - **Node trong mỗi lần chạy:** cột `runs.node_id` (`host:boxN`, có migration cho cả SQLite và PG) và `extra.tl_ms`/`tl_source`/`tl_lang_mult`.
+  - **TL theo (bài, ngôn ngữ):** bảng `lang_limits`, `oj/core/limits.py` (`choose_limit`, `resolve`), `oj limits compute|show|set|clear` (`oj/worker/reflimits.py`).
+    - **Phát hiện khi đọc code:** chính sách `cpu_fixed` của kỳ thi dùng cùng TL cho mọi ngôn ngữ (`tl_mult` chỉ nới sandbox). Nay profile `contest`/`contest_turbo` có `tl_lang_fallback`.
+    - Lời giải tham chiếu p1: `problems/p1/refs/{cpp,java,py}/pass/` (symlink tới bản A của pilot).
+    - **Chạy thử `--dry-run`** (turbo bật, profile balanced, n = 3, một lời giải mỗi ngôn ngữ → chỉ minh hoạ): C++ 218 ms → TL 440; Java 253 ms → 510; Python 690 ms → 1380. Tỉ lệ Java/C++ ≈ 1.2 và Python/C++ ≈ 3.2, khác quy ước ×2/×3.
+  - **`oj contest whatif <cid> <policy> [--retl]`:** replay bảng xếp hạng từ các lần chạy đã ghi. Chạy thử: đặt TL C++ = 440 ms thì p1_cpp_B (968 ms) đổi AC → TLE.
+  - **Môi trường box:** `PYTHONHASHSEED=0`; Java `-Xms768m -Xmx768m -XX:+UseSerialGC -XX:-UsePerfData`. Ảnh hưởng tới thời gian chưa đo; số liệu Java trước và sau thay đổi không so sánh trực tiếp được.
+  - **Test:** 87 (SQLite 87 OK; PG 85 OK + 2 bỏ qua). Đã kiểm tra migration `node_id` trên PG.
+  - **Chưa làm** (mục 4 và 6 của đánh giá): chấm lại trên node khác; hệ số node theo loại tải.
