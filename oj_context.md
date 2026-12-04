@@ -26,7 +26,8 @@
 - **POI (virtual time):** Dietrich & Kostka, *Olympiads in Informatics* 19 (2025) 27–33. Đếm retired instructions bằng perf, chỉ user mode, sau execve (sio2jail, trước đó oitimetool); quy đổi bằng chương trình tham chiếu chạy 1 s; vẫn cần giới hạn thời gian thật. POI dùng từ 2011/12 cho cả ba vòng, sio2jail từ 2018. Tương quan > 0.998 với thời gian thật (bài C++ năm 2008). Không áp dụng cho AMPPZ (kiểu ICPC) và Potyczki Algorytmiczne. Bài báo không bàn Python/Java, đa luồng; thừa nhận coi mọi truy cập bộ nhớ như nhau là "khác xa thực tế". POI nay nhận C++ hoặc Python (chưa rõ cách chấm Python).
 - **Vì sao IOI/ICPC không dùng virtual time (suy luận, chưa kiểm chứng):** nhiều ngôn ngữ; cấu hình phần cứng kiểu IOI đã đủ tốt; cần bộ đếm phần cứng (khó trên VM/cloud/container, CPU lai chia PMU); isolate không có sẵn tính năng đếm lệnh; thí sinh quen đo thời gian; cache/kernel bị bỏ qua làm đổi lời giải nào qua; quán tính tổ chức.
 
-## 5. Đóng góp đề xuất (chọn 2–3; gợi ý hiện tại: (B) + (D), thêm (C) nếu kịp)
+## 5. Đóng góp đề xuất — **đã chốt (C) + (D) (04/12)**
+Khung đánh giá: định nghĩa công bằng hai tầng (mục 3, tài liệu ở 15.9). (B) được báo cáo như kết quả âm có kiểm định: T_norm tốt hơn cycles nhưng không thay được việc chấm ở xung nhịp cố định. (A) ngoài phạm vi.
 Câu đóng góp: *Các hệ thống hiện nay giảm nhiễu bằng cố định phần cứng (IOI) hoặc đếm lệnh máy (POI), nhưng chỉ được kiểm chứng cho C++ trên phần cứng kiểm soát. Đề tài đánh giá chúng trên nhiều ngôn ngữ, trên hạ tầng không đồng nhất và trước chương trình đối kháng; đề xuất thước đo tất định/chuẩn hoá theo ngôn ngữ và loại tải, hiệu chỉnh theo node và quy trình chấm lại có đảm bảo; so sánh trên cùng dữ liệu bằng replay.*
 - **(A) Đánh giá virtual time đa ngôn ngữ + chương trình đối kháng:** bộ "tấn công" (phá cache, đẩy việc vào kernel, dồn việc vào builtin Python, SIMD) cho từng ngôn ngữ; đo khoảng cách số đếm với thời gian thật.
 - **(B) Thước đo tất định / chuẩn hoá theo ngôn ngữ và loại tải:**
@@ -91,13 +92,13 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
 
 ## 11. Việc cần làm tiếp (theo thứ tự)
 1. *[xong, 15.5]* **Chạy đợt đánh giá** (bộ `eval`, BNPPNB, 20 lần mỗi cặp mỗi cấu hình) và kiểm định các giả thuyết đã đăng ký trước H1, H2', H3', H4', H5–H9 (mục 15.3). Không sửa giả thuyết sau khi có dữ liệu.
-2. Thử `oj experiment run` có đoạn đổi turbo bằng sudo.
-3. *[một phần: tra cứu 15.6–15.7; báo cáo nháp trên Claude Docs]* **Chốt 2–3 đóng góp** (mục 5) và tra cứu tài liệu cho chúng (đặc biệt T_norm, chấm lại theo cờ PL1, hiệu chỉnh node).
+2. *[xong, 15.9]* Thử `oj experiment run` có đoạn đổi turbo bằng sudo.
+3. *[xong: chốt (C) + (D), 04/12]* **Chốt 2–3 đóng góp** (mục 5) và tra cứu tài liệu cho chúng (đặc biệt T_norm, chấm lại theo cờ PL1, hiệu chỉnh node).
 4. *[một phần, 15.8: canary, hiệu chỉnh theo worker host:box, hệ số TL, cách ly; chưa có hệ số theo loại tải đầy đủ và mô phỏng node]* Nếu chọn (D): mở rộng `profiles.yaml` thành hồ sơ node (mục 9 của kiến trúc), module `nodes/` (hiệu chỉnh theo loại tải, canary), thí nghiệm mô phỏng node.
 5. Nếu chọn (B): thêm policy `tnorm`; collector `bytecode_py`; so sánh bytecode với perf instructions cho Python (CV, khả năng tách nhóm); bản Java C1/SerialGC.
 6. `lang_calibrated` theo loại tải (pilot H4); oracle chế độ `abs` quy đổi giữa cấu hình (§7 kiến trúc).
 7. Nếu chọn (A): bộ chương trình đối kháng.
-8. Viết định nghĩa công bằng (1–2 trang); chuẩn bị contest giả lập kiểu ICPC cho demo. *[hạ tầng contest + web đã có, 15.8]*
+8. *[xong bản nháp, 15.9]* Viết định nghĩa công bằng (1–2 trang); chuẩn bị contest giả lập kiểu ICPC cho demo.
 
 ## 12. Quy tắc phương pháp
 - Xáo trộn, xen kẽ điều kiện; khi cần đổi trạng thái toàn máy (turbo) thì dùng khối có thứ tự cân bằng (ABBA, BNNB, BNPPNB) và đợi nguội trước mỗi khối.
@@ -108,8 +109,8 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
 - Báo cáo nêu rõ: một máy (node khác nhau là mô phỏng), mẫu nhỏ, giả thuyết chưa kiểm chứng.
 
 ## 13. Việc phụ chưa xong
-- Câu hỏi cũ "làm sao kẻ tấn công lấy được test ẩn?" chưa trả lời chi tiết.
-- Chưa kiểm tra SELinux (`ausearch -m avc`) khi chạy isolate.
+- *[đã trả lời, mục 5 của tài liệu định nghĩa công bằng, 15.9]* Câu hỏi "làm sao kẻ tấn công lấy được test ẩn?".
+- *[xong 04/12: Enforcing, `ausearch -m avc,user_avc -ts recent` → `<no matches>`]* Kiểm tra SELinux khi chạy isolate.
 - `r_iso30_quiet_thermal.jsonl`: bỏ 16 dòng đầu khi phân tích.
 - Có thể thêm thí nghiệm nhỏ: độ phức tạp do AI ước lượng so với độ phức tạp đo bằng nhiều kích thước input (chỉ sau khi xong lõi).
 
@@ -341,7 +342,7 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - Đăng nhập dồn 300 người: SQLite 2,7 s, PG 1,7 s.
     - Chấm 30 bài p1 trên PG: 1 worker 1,13 bài/s, 3 worker 2,77 bài/s. s/job tăng 0,86 → 1,01 s; nguyên nhân là giả thuyết (tài nguyên chung, turbo), chưa đo.
   - **Giả thuyết chưa kiểm:** SQLite sập ở 600 req/s có thể do checkpoint WAL không chạy xong khi lúc nào cũng có reader, làm WAL phình ra.
-- **Thay đổi theo `oj_architecture.md` bản hợp nhất** (04/12 tối, nhánh `oj-contest`, chưa commit):
+- **Thay đổi theo `oj_architecture.md` bản hợp nhất** (04/12 tối, nhánh `oj-contest`, commit 4639585):
   - **Node trong mỗi lần chạy:** cột `runs.node_id` (`host:boxN`, có migration cho cả SQLite và PG) và `extra.tl_ms`/`tl_source`/`tl_lang_mult`.
   - **TL theo (bài, ngôn ngữ):** bảng `lang_limits`, `oj/core/limits.py` (`choose_limit`, `resolve`), `oj limits compute|show|set|clear` (`oj/worker/reflimits.py`).
     - **Phát hiện khi đọc code:** chính sách `cpu_fixed` của kỳ thi dùng cùng TL cho mọi ngôn ngữ (`tl_mult` chỉ nới sandbox). Nay profile `contest`/`contest_turbo` có `tl_lang_fallback`.
@@ -351,3 +352,48 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - **Môi trường box:** `PYTHONHASHSEED=0`; Java `-Xms768m -Xmx768m -XX:+UseSerialGC -XX:-UsePerfData`. Ảnh hưởng tới thời gian chưa đo; số liệu Java trước và sau thay đổi không so sánh trực tiếp được.
   - **Test:** 87 (SQLite 87 OK; PG 85 OK + 2 bỏ qua). Đã kiểm tra migration `node_id` trên PG.
   - **Chưa làm** (mục 4 và 6 của đánh giá): chấm lại trên node khác; hệ số node theo loại tải.
+
+### 15.9 Định nghĩa công bằng, contest demo, rà nhánh sudo (04/12/2026, Claude Code)
+- **Tài liệu "Định nghĩa công bằng của verdict trong OJ contest"** (Claude Docs): https://claude.ai/artifact/5mmoRNuaHWhqY4skiEJBEa
+  - Tầng 1 (đo): ρ = 2p(1−p), W90, verdict lật giữa các node.
+  - Tầng 2 (chuẩn mực): TL theo (bài, ngôn ngữ) từ lời giải tham chiếu, có tính loại tải.
+  - Bảng ánh xạ từ thước đo sang dữ liệu và lệnh `oj`.
+  - Ngoài phạm vi, kèm bảng các kênh rò test ẩn: kênh verdict (khoảng log2(số loại verdict) bit mỗi bài nộp), file trong sandbox, `#include` lúc biên dịch, mạng và biến môi trường, ngoài hệ thống. Đã kiểm tra trong code: box được dọn và khởi tạo lại trước mỗi lần chạy; API chỉ trả verdict tổng.
+- **`oj/scripts/demo_contest.py`** (`setup` rồi `oj worker --once --no-canary` rồi `show`):
+  - Kịch bản: ba đội, chín bài nộp pilot ở các phút cố định, freeze 1 giờ.
+  - `show` gồm: bảng điểm công khai và bảng admin, `limits show`, sau đó ba what-if:
+    - `wall_fixed`;
+    - "TL C++ cho mọi ngôn ngữ" (`cpu_fixed --retl`, đặt rồi xoá `lang_limits` tạm);
+    - `median_of_k:k=3` (mọi bài đều undecided).
+  - **Chạy thử** (DB scratch, 04/12, profile balanced; một lần nên chỉ minh hoạ):
+    - 8/9 AC; p1_cpp_B của Bình bị TLE (khoảng 968 ms so với TL 1000 ms, sát biên).
+    - Bảng điểm: Chi 3/125, An 3/127, Bình 2/113.
+    - Kịch bản TL C++: p2_py_B của Chi đổi AC → TLE, An lên hạng 1.
+- **Rà nhánh sudo của `oj experiment run`:**
+  - Có sẵn:
+    - Kiểm tra quyền ghi `no_turbo` trước khi chạy.
+    - Đặt turbo trước khi đợi nguội ở mỗi đoạn.
+    - Khôi phục giá trị ban đầu trong `finally` (cả khi có lỗi hoặc Ctrl-C).
+    - Chown DB về `SUDO_UID`.
+  - **Đã sửa:** SIGTERM (`kill`, `systemctl stop`) trước đây làm thoát mà không chạy `finally`. Nay SIGTERM được đổi thành KeyboardInterrupt. Chưa kiểm tra thực tế với root.
+  - Comment trong plan đổi từ `sudo -E python3` sang `.venv/bin/python`, vì python3 của hệ thống có thể thiếu thư viện.
+  - Test: 88 OK (SQLite).
+- **Kết quả chạy bằng sudo** (người dùng chạy, 04/12):
+  - **SELinux:** Enforcing. `--check` chạy đúng 4/4 cặp; `ausearch -m avc,user_avc -ts recent` → `<no matches>`.
+  - **Plan thử ngắn:** turbo được đổi theo từng đoạn rồi khôi phục về 0; thử Ctrl-C (`sudo-smoke-2`, 3 lần chạy) cũng khôi phục về 0.
+  - **`pilot-repeat-1`** (DB `oj/data/oj.sqlite`, 19:05–22:00, quạt bật, cắm sạc). Lần chạy đầu bị dừng ở đoạn `controlled`, sau đó chạy lại cùng id, nên DB có 5754 dòng:
+    - `order_idx` 0–1433: lần bị dừng, profile **balanced**. **Loại khỏi phân tích.**
+    - `order_idx` ≥ 1434: lần đầy đủ, BNNB, 4320 lần chạy, profile **performance**, 0 lỗi, 0 sai.
+    - Bảng `runs` chỉ cho thêm dòng (append-only), nên khi phân tích phải lọc theo `order_idx`. Bản phân tích dùng bản sao DB đã xoá phần bị dừng (scratchpad).
+    - **Đã sửa:** `run_plan` nay từ chối chạy nếu experiment id đã có lần chạy.
+  - **H1 tái lập bằng lõi `oj/`**:
+    - Phương pháp: dùng định nghĩa của `analyze_pilot.py`, mốc là median của chính từng cấu hình. Script kiểm chứng ra lại đúng số của pilot (ρ và hiệu W90 theo cặp +14.3 [12.9, 15.9]).
+    - W90 turbo lớn hơn controlled ở **36/36 cặp**, hiệu trung bình **+10.0 điểm** (95% CI [8.5, 11.5]); pilot là +14.3.
+    - W90 trung bình: turbo 14.9%, controlled 4.9% (pilot: 18.0% / 3.7%).
+    - ρ turbo / controlled: @0.95 0.140 / 0.012; @1.05 0.252 / 0.051; @1.10 0.048 / 0.010.
+    - PL1 bật ở 93% lần chạy turbo (pilot 89%). Median CPU turbo / controlled = 0.49 (như pilot).
+  - **Giả thuyết, chưa kiểm** cho việc hiệu nhỏ hơn pilot:
+    - Tỉ lệ PL1 cao hơn làm phân phối turbo ít hai mức hơn.
+    - Profile performance (pilot không ghi profile).
+    - Cờ JVM mới (SerialGC, Xms = Xmx).
+  - **Lưu ý khi dùng `oj analyze --ref-profile controlled`:** đoạn turbo luôn nhanh hơn mốc, nên `mis` = 1 ở r < 1 chỉ phản ánh chênh lệch tốc độ giữa hai cấu hình, không phải nhiễu. `--tl rel` chưa có chế độ "median của chính cấu hình đó".

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import platform
+import signal
 import subprocess
 import time
 
@@ -28,6 +29,9 @@ def machine_info() -> dict:
 
 
 def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> None:
+    n_old = 0 if check_only else store.next_order_idx(plan.id)
+    if n_old:   # a rerun would append a second, interleaved copy (pilot-repeat-1: aborted try + full run)
+        raise RuntimeError(f"experiment {plan.id!r} already has {n_old} runs: change `id:` in the plan")
     langs = load_languages()
     subs = [store.submission(s) for s in select([s.id for s in store.submissions()], plan.submissions)]
     items = []
@@ -54,6 +58,9 @@ def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> N
         log("note: MSR 0x64F not readable (run with sudo to record limit reasons)")
     store.add_experiment(plan.id, plan.raw, plan.seed, machine_info(), plan.note)
     turbo0 = rd(NO_TURBO, int)
+    def _term(signum, frame):            # kill/systemctl stop: raise, so the finally below restores no_turbo
+        raise KeyboardInterrupt(f"signal {signum}")
+    prev_term = signal.signal(signal.SIGTERM, _term)
     order_idx = store.next_order_idx(plan.id)
     bad = 0
     try:
@@ -83,3 +90,4 @@ def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> N
         if turbo0 is not None and rd(NO_TURBO, int) != turbo0:
             set_no_turbo(turbo0)
             log(f"restored no_turbo={turbo0}")
+        signal.signal(signal.SIGTERM, prev_term)

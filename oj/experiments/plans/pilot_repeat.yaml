@@ -1,7 +1,7 @@
 # Repeat of the pilot through the new core (oj-lab/known/runner.py `judge`, BNNB, 30 reps).
 # Register the submissions first:  scripts/register_pilot.sh
 # Run (sudo: segments switch no_turbo; also enables the MSR limit-reason recorder):
-#   sudo -E python3 -m oj experiment run experiments/plans/pilot_repeat.yaml
+#   sudo -E .venv/bin/python -m oj experiment run experiments/plans/pilot_repeat.yaml
 id: pilot-repeat-1
 seed: 1
 note: fan=on

@@ -63,6 +63,14 @@ python3 -m oj contest whatif demo median_of_k:k=3 [--retl]  # bảng xếp hạn
 - Mã nguồn lưu theo hash (`data/sources/`); mỗi lần nộp có id riêng kể cả khi hai người nộp mã giống nhau.
 - **What-if:** `contest whatif` chấm lại mọi bài nộp bằng chính sách khác **từ các lần chạy đã ghi** (không chạy lại), in bảng xếp hạng mới, các bài đổi kết quả và thay đổi thứ hạng. Bài cần thêm lần chạy hoặc test chưa từng chạy (do dừng ở test sai đầu tiên) hiện là PENDING. Mặc định dùng TL đã ghi lúc chấm; `--retl` dùng TL hiện hành (sau `oj limits`).
 
+**Contest demo dựng sẵn** (ba đội, chín bài nộp pilot, chấm thật bằng isolate, rồi chạy lại dưới các luật khác). Đặt DB trên ext4/btrfs, không đặt trên ntfs3:
+
+```bash
+OJ_DB=~/oj-demo.sqlite .venv/bin/python scripts/demo_contest.py setup
+OJ_DB=~/oj-demo.sqlite .venv/bin/python -m oj worker --once --no-canary
+OJ_DB=~/oj-demo.sqlite .venv/bin/python scripts/demo_contest.py show   # bảng điểm, limits, các kịch bản what-if
+```
+
 ## Giới hạn thời gian theo (bài, ngôn ngữ)
 ```bash
 python3 -m oj limits compute p1 [--reps 5] [--mult 2] [--margin 0.1] [--dry-run]   # từ problems/p1/refs/<lang>/{pass,tle}/*
