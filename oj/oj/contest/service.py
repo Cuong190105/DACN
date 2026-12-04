@@ -210,6 +210,7 @@ def submit(store: Store, cid: str, user_id: int, label: str, lang_id: str, sourc
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         path.write_bytes(data)
+    store.put_source(sha, source)
     sid = f"{cid}-{uuid.uuid4().hex[:12]}"           # unique per submission, even for identical code
     store.add_submission(Submission(sid, probs[label], lang_id, str(path), sha, note=f"contest {cid} user {user_id}"))
     with store.db:

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import Response, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -57,7 +57,7 @@ class RejudgeIn(BaseModel):
 
 
 def create_app(db_path: str | Path | None = None, cookie_secure: bool | None = None) -> FastAPI:
-    db_path = Path(db_path or DB_PATH)
+    db_path = db_path or DB_PATH
     Store(db_path).close()                      # create / migrate the schema once
     secure = os.environ.get("OJ_COOKIE_SECURE", "0") == "1" if cookie_secure is None else cookie_secure
     app = FastAPI(title="oj", version="0.2", description="Online judge (ICPC contests) — API")
@@ -67,17 +67,44 @@ def create_app(db_path: str | Path | None = None, cookie_secure: bool | None = N
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 
     # ---- middleware ----------------------------------------------------------------------------------
+    # Admission control: at most `inflight` requests per process do work at once; the others wait on the event
+    # loop (not in a thread) and get 503 after `queue_s`. Kept below the thread pool (40) and the PostgreSQL
+    # pool (OJ_PG_POOL, 40), so that a thread never waits for a connection while holding up the threads the
+    # connection holders need - without it 300 simultaneous logins stalled until the pool timed out.
+    inflight = asyncio.Semaphore(int(os.environ.get("OJ_WEB_INFLIGHT", "32")))
+    queue_s = float(os.environ.get("OJ_WEB_QUEUE_S", "15"))
+
     @app.middleware("http")
     async def guard(request: Request, call_next):
         n = request.headers.get("content-length")
         if n and n.isdigit() and int(n) > MAX_BODY:
             return PlainTextResponse("request too large", status_code=413)
-        resp = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            return await call_next(request)
+        try:
+            await asyncio.wait_for(inflight.acquire(), queue_s)
+        except TimeoutError:
+            return JSONResponse({"error": "overloaded", "message": "server busy, retry"}, status_code=503,
+                                headers={"Retry-After": "2"})
+        try:
+            resp = await call_next(request)         # (a streamed body, e.g. SSE, continues after the release)
+        finally:
+            inflight.release()
         for k, v in SECURITY_HEADERS.items():
             resp.headers.setdefault(k, v)
         if request.url.path.startswith("/api/"):
             resp.headers.setdefault("Cache-Control", "no-store")
         return resp
+
+    try:
+        from psycopg_pool import PoolTimeout
+
+        @app.exception_handler(PoolTimeout)
+        async def overloaded(request: Request, e: Exception):
+            return JSONResponse({"error": "overloaded", "message": "server busy, retry"}, status_code=503,
+                                headers={"Retry-After": "2"})
+    except ImportError:
+        pass
 
     @app.exception_handler(cs.ContestError)
     async def contest_error(request: Request, e: cs.ContestError):
@@ -89,8 +116,11 @@ def create_app(db_path: str | Path | None = None, cookie_secure: bool | None = N
                                           status_code=code, headers=headers)
 
     # ---- dependencies --------------------------------------------------------------------------------
-    def get_store():
-        s = Store(app.state.db_path, init=False)
+    async def get_store():
+        """Connect in a worker thread (a pooled connection may have to wait), release on the event loop.
+        A sync generator would release in a worker thread too: with every thread blocked waiting for a
+        connection, no thread is left to give one back, and the server stalls (load test, 300 logins at once)."""
+        s = await run_in_threadpool(Store, app.state.db_path, False)
         try:
             yield s
         finally:
@@ -159,7 +189,10 @@ def create_app(db_path: str | Path | None = None, cookie_secure: bool | None = N
         src = store.submission(sid)
         s["contest"] = r["contest_id"]
         s["compile_log"] = cs.compile_log(store, sid, u["id"]) if s["result"] == "CE" else None
-        s["source"] = Path(src.source_path).read_text(errors="replace") if src else ""
+        text = store.source_text(src.source_sha1) if src else None
+        if text is None and src and Path(src.source_path).exists():
+            text = Path(src.source_path).read_text(errors="replace")
+        s["source"] = text or ""
         return s
 
     def login_or_throttle(store: Store, request: Request, username: str, password: str) -> tuple[dict, str]:
@@ -238,7 +271,8 @@ def create_app(db_path: str | Path | None = None, cookie_secure: bool | None = N
     def api_scoreboard(cid: str, full: bool = False, store: Store = Depends(get_store),
                        u: dict | None = Depends(current_user)):
         """Public (frozen) view; `full=true` shows hidden results to admins."""
-        return app.state.cache.get(store, cid, admin_view=full and bool(u and u["role"] == "admin"))
+        return Response(app.state.cache.get_bytes(store, cid, admin_view=full and bool(u and u["role"] == "admin")),
+                        media_type="application/json")
 
     @app.get("/api/contests/{cid}/scoreboard/stream", tags=["scoreboard"])
     async def api_stream(cid: str, request: Request):
@@ -398,6 +432,12 @@ def create_app(db_path: str | Path | None = None, cookie_secure: bool | None = N
                                                                   "message": e.detail}, status_code=e.status_code)
 
     return app
+
+
+def app_from_env() -> FastAPI:
+    """For `uvicorn --factory` with several processes: settings come from the environment (OJ_DB, OJ_HOME,
+    OJ_COOKIE_SECURE)."""
+    return create_app(os.environ.get("OJ_DB") or DB_PATH)
 
 
 def queue_stats(store: Store, cache: ScoreboardCache | None = None) -> dict:

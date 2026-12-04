@@ -91,6 +91,8 @@ CREATE TABLE IF NOT EXISTS contest_submissions (
 CREATE INDEX IF NOT EXISTS cs_by_contest ON contest_submissions(contest_id, submitted_at);
 CREATE INDEX IF NOT EXISTS cs_by_user ON contest_submissions(contest_id, user_id, submitted_at);
 CREATE INDEX IF NOT EXISTS jobs_by_sub ON jobs(submission_id);
+-- Contest sources, so that a judge on another machine can fetch them (the files under data/sources are a cache).
+CREATE TABLE IF NOT EXISTS sources (sha1 TEXT PRIMARY KEY, content TEXT NOT NULL, created_at REAL);
 -- Web sessions: only a SHA-256 of the token is stored (a leaked database does not leak live sessions).
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id),

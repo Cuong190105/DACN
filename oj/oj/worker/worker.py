@@ -9,6 +9,7 @@ import threading
 import time
 import uuid
 from dataclasses import replace
+from pathlib import Path
 
 from ..config import DATA, profile as load_profile
 from ..core.models import JudgeContext, Limits, Problem, RunRecord, RunSpec, Submission, TestCase
@@ -45,11 +46,20 @@ def compile_box_for(prof: dict) -> int | None:
 
 def ensure_build(store: Store, sub: Submission, langs, compile_box: int | None = None) -> dict:
     b = store.build(sub.id)
-    if b:
+    if b and Path(b["build_dir"]).exists():
         return b
+    src = Path(sub.source_path)
+    if not src.exists():        # submitted through another machine (path is theirs): the DB has the text
+        text = store.source_text(sub.source_sha1)
+        if text is None:
+            raise FileNotFoundError(f"source of {sub.id} is neither at {sub.source_path} nor in the database")
+        src = DATA / "sources" / src.name
+        src.parent.mkdir(parents=True, exist_ok=True)
+        if not src.exists():
+            src.write_text(text)
     lang = langs[sub.language_id]
     bdir = str(DATA / "builds" / sub.id)
-    res = compile_source(lang, sub.source_path, bdir, compile_box)
+    res = compile_source(lang, str(src), bdir, compile_box)
     store.save_build(sub.id, res.ok, bdir, res.compile_s, res.log, res.files, list(res.cmd))
     return store.build(sub.id)
 
@@ -155,7 +165,7 @@ class Heartbeat:
 
     def _loop(self):
         db_path, jid, wid, lease_s = self.args
-        st = Store(db_path)
+        st = Store(db_path, init=False)
         try:
             while not self.stop.wait(lease_s / 3):
                 if not st.heartbeat(jid, wid, lease_s):

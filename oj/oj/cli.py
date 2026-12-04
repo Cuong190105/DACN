@@ -37,7 +37,8 @@ def cmd_init(a, store):
         store.upsert_problem(p)
     for lang in load_languages().values():
         store.upsert_language(lang)
-    print(f"DB {store.path}: {len(probs)} problems ({', '.join(probs)}), languages {', '.join(load_languages())}")
+    from .store.pg import redact
+    print(f"DB {redact(str(store.path))}: {len(probs)} problems ({', '.join(probs)}), languages {', '.join(load_languages())}")
 
 
 def cmd_problems(a, store):
@@ -219,8 +220,12 @@ def cmd_web(a):
         import uvicorn
     except ImportError:
         sys.exit("the web app needs fastapi + uvicorn: use the venv (.venv/bin/python -m oj web), see README")
-    from .web.app import create_app
-    uvicorn.run(create_app(a.db), host=a.host, port=a.port, proxy_headers=True, forwarded_allow_ips=a.trusted_proxy)
+    if a.db:
+        os.environ["OJ_DB"] = str(a.db)             # worker processes build the app from the environment
+    # N processes: the GIL limits one process to ~one core of Python (templates, JSON, scrypt at login).
+    # Per-process state: scoreboard cache and login throttle (with N processes, up to N x 5 tries per window).
+    uvicorn.run("oj.web.app:app_from_env", factory=True, workers=a.workers, host=a.host, port=a.port,
+                proxy_headers=True, forwarded_allow_ips=a.trusted_proxy, log_level=a.log_level)
 
 
 def cmd_hwd(a):
@@ -256,8 +261,10 @@ def cmd_health(a, store):
     import datetime as dt
     fmt = lambda t: dt.datetime.fromtimestamp(t).strftime("%m-%d %H:%M:%S") if t else "-"
     print("calibrations (latest per worker and canary):")
-    for r in store.db.execute("SELECT worker_key, canary, median_s, rmad, n, is_reference, MAX(created_at) t "
-                              "FROM worker_calibration GROUP BY worker_key, canary ORDER BY worker_key, canary"):
+    for r in store.db.execute("SELECT worker_key, canary, median_s, rmad, n, is_reference, created_at t "
+                              "FROM worker_calibration w WHERE created_at = (SELECT MAX(created_at) FROM "
+                              "worker_calibration x WHERE x.worker_key = w.worker_key AND x.canary = w.canary) "
+                              "ORDER BY worker_key, canary"):
         print(f"  {r['worker_key']:24s} {r['canary']:8s} {r['median_s'] * 1000:7.1f} ms  rMAD {r['rmad']:.2%}  n={r['n']}"
               f"{'  reference' if r['is_reference'] else ''}  {fmt(r['t'])}")
     print("latest canary checks:")
@@ -348,7 +355,7 @@ def cmd_analyze(a, store):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="oj", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--db", help="SQLite file (default data/oj.sqlite, or $OJ_DB)")
+    ap.add_argument("--db", help="SQLite file or postgresql:// URL (default data/oj.sqlite, or $OJ_DB)")
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("init").set_defaults(f=cmd_init)
     sp.add_parser("problems").set_defaults(f=cmd_problems)
@@ -385,6 +392,8 @@ def main(argv=None):
     p = sp.add_parser("web", help="web UI and JSON API (docs at /docs)")
     p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8000)
     p.add_argument("--trusted-proxy", default="127.0.0.1", help="reverse proxy allowed to set X-Forwarded-For")
+    p.add_argument("--workers", type=int, default=1, help="web processes (use PostgreSQL with more than 1-2)")
+    p.add_argument("--log-level", default="info")
     p.set_defaults(f=cmd_web, nodb=True)
     p = sp.add_parser("hwd", help="root daemon for read-only MSR/RAPL queries (the worker then needs no root)")
     p.add_argument("--socket", default=os.environ.get("OJ_HWD_SOCK", "/run/oj-hwd.sock")); p.add_argument("--group", help="group allowed to connect (e.g. oj)")

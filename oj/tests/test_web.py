@@ -17,7 +17,8 @@ except ImportError:
 
 from oj.contest import service as cs  # noqa: E402
 from oj.core.problems import load_problems  # noqa: E402
-from oj.store.db import Store  # noqa: E402
+from oj.store.db import Store
+from dbtest import db_for  # noqa: E402
 
 CPP = "#include <cstdio>\nint main(){puts(\"0 0\");}\n"
 
@@ -27,7 +28,7 @@ class Web(unittest.TestCase):
     def setUp(self):
         from oj.web.app import create_app
         self.dir = tempfile.TemporaryDirectory()
-        db = os.path.join(self.dir.name, "w.sqlite")
+        db = db_for(self, self.dir.name)
         s = Store(db)
         for p in load_problems().values():
             s.upsert_problem(p)

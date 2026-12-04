@@ -1,0 +1,72 @@
+# oj on one server: PostgreSQL + web (+ Caddy for HTTPS with `--profile https`).
+# Judge workers run on the host or on other machines with systemd (deploy/oj-worker@.service) and connect to
+# the database at OJ_PG_BIND:5432 - expose that only on a private network / VPN, never to the internet.
+#
+#   cp deploy/env.example deploy/.env   # set OJ_PG_PASSWORD
+#   docker compose -f deploy/compose.yaml up -d              (or: podman compose ...)
+#   docker compose -f deploy/compose.yaml exec web python -m oj init && ... exec web python -m oj user add admin --admin
+#
+# Backups: `docker compose exec db pg_dump -U oj oj | gzip > oj-$(date +%F).sql.gz` (cron, before/after a contest).
+name: oj
+
+services:
+  db:
+    image: docker.io/library/postgres:17-alpine
+    environment:
+      POSTGRES_USER: oj
+      POSTGRES_DB: oj
+      POSTGRES_PASSWORD: ${OJ_PG_PASSWORD:?set OJ_PG_PASSWORD in deploy/.env}
+    # 4 web processes x 10 pooled connections + 2 per judge worker (job + heartbeat) fits well under 200
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=256MB",
+              "-c", "synchronous_commit=on", "-c", "log_min_duration_statement=500"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${OJ_PG_BIND:-127.0.0.1}:5432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "oj"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    environment:
+      OJ_DB: postgresql://oj:${OJ_PG_PASSWORD}@db:5432/oj
+      OJ_COOKIE_SECURE: ${OJ_COOKIE_SECURE:-0}          # 1 behind HTTPS
+    command: ["python", "-m", "oj", "web", "--host", "0.0.0.0", "--port", "8000",
+              "--workers", "${OJ_WEB_WORKERS:-2}", "--trusted-proxy", "${OJ_TRUSTED_PROXY:-127.0.0.1}"]
+    volumes:
+      - ../problems:/opt/oj/problems:ro,z
+      - webdata:/opt/oj/data
+    ports:
+      - "127.0.0.1:8000:8000"                           # reached through Caddy (or an SSH tunnel), not directly
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  caddy:
+    profiles: [https]
+    image: docker.io/library/caddy:2-alpine
+    environment:
+      OJ_DOMAIN: ${OJ_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,z
+      - caddydata:/data
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on: [web]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  webdata:
+  caddydata:

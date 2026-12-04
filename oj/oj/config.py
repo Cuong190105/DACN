@@ -10,7 +10,8 @@ ROOT = Path(os.environ.get("OJ_HOME", Path(__file__).resolve().parent.parent))
 CONFIG = ROOT / "config"
 PROBLEMS = ROOT / "problems"
 DATA = ROOT / "data"
-DB_PATH = Path(os.environ.get("OJ_DB", DATA / "oj.sqlite"))
+_db = os.environ.get("OJ_DB", str(DATA / "oj.sqlite"))
+DB_PATH = _db if _db.startswith(("postgresql://", "postgres://")) else Path(_db)   # a URL = PostgreSQL
 
 
 def load_yaml(path: Path | str) -> dict:

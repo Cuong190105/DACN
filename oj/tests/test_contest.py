@@ -10,7 +10,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from oj.contest import scoreboard as sb, service as cs  # noqa: E402
 from oj.contest.auth import hash_password, verify_password  # noqa: E402
 from oj.core.models import Problem, TestCase  # noqa: E402
-from oj.store.db import Store  # noqa: E402
+from oj.store.db import Store
+from dbtest import db_for  # noqa: E402
 
 E = sb.Entry
 
@@ -77,7 +78,7 @@ class Rules(unittest.TestCase):
 
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
-        self.s = Store(os.path.join(self.dir.name, "c.sqlite"))
+        self.s = Store(db_for(self, self.dir.name))
         self._data, cs.DATA = cs.DATA, Path(self.dir.name)          # sources go to the temp dir
         for pid in ("pa", "pb"):
             self.s.upsert_problem(Problem(pid, pid, 1000, 262144, tests=(TestCase(f"{pid}/t1", pid, "t1", "", ""),)))

@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from oj.contest import service as cs  # noqa: E402
 from oj.core.models import Problem, TestCase  # noqa: E402
-from oj.store.db import Store  # noqa: E402
+from oj.store.db import Store
+from dbtest import db_for  # noqa: E402
 from oj.verdict.engine import judge_test  # noqa: E402
 from oj.verdict.policies import make_policy  # noqa: E402
 from oj.worker import health as hl  # noqa: E402
@@ -38,7 +39,7 @@ class Scale(unittest.TestCase):
 class FakeHealth(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
-        self.s = Store(os.path.join(self.dir.name, "h.sqlite"))
+        self.s = Store(db_for(self, self.dir.name))
         self.seq = []
 
     def tearDown(self):
@@ -110,7 +111,7 @@ class Rejudging(unittest.TestCase):
 
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
-        self.s = Store(os.path.join(self.dir.name, "r.sqlite"))
+        self.s = Store(db_for(self, self.dir.name))
         self._data, cs.DATA = cs.DATA, Path(self.dir.name)
         self.s.upsert_problem(Problem("pa", "pa", 1000, 262144, tests=(TestCase("pa/t1", "pa", "t1", "", ""),)))
         self.u = cs.create_user(self.s, "an", "password1")

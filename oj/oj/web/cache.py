@@ -6,6 +6,7 @@ some result can change. The version itself is memoised for `ttl_s`, so N viewers
 small query per second, and the standings are computed once per (version, view)."""
 from __future__ import annotations
 
+import json
 import threading
 import time
 
@@ -21,6 +22,7 @@ class ScoreboardCache:
         self.ttl, self.max = ttl_s, max_entries
         self.versions: dict[str, tuple[float, tuple]] = {}
         self.boards: dict[tuple, dict] = {}
+        self.raw: dict[tuple, bytes] = {}          # the JSON text, serialised once per version
         self.lock = threading.Lock()
         self.computed = 0           # for tests and the /api/stats endpoint
 
@@ -50,6 +52,21 @@ class ScoreboardCache:
                 self.boards.pop(next(iter(self.boards)))
             self.boards[key] = board
         return board
+
+
+    def get_bytes(self, store: Store, cid: str, admin_view: bool, now: float | None = None) -> bytes:
+        """The scoreboard as JSON bytes. Re-encoding 300 rows for every poll cost ~15 ms of CPU per request
+        (load test), more than everything else the request does."""
+        key = (cid, admin_view, self.version(store, cid, now))
+        with self.lock:
+            hit = self.raw.get(key)
+        if hit is None:
+            hit = json.dumps(self.get(store, cid, admin_view, now), separators=(",", ":"), ensure_ascii=False).encode()
+            with self.lock:
+                if len(self.raw) >= self.max:
+                    self.raw.pop(next(iter(self.raw)))
+                self.raw[key] = hit
+        return hit
 
 
 def board_json(r: dict) -> dict:

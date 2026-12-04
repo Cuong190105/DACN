@@ -1,0 +1,9 @@
+# Automatic HTTPS (Let's Encrypt) for OJ_DOMAIN. Set OJ_COOKIE_SECURE=1 and OJ_TRUSTED_PROXY='*' in .env when
+# Caddy is in front (the web port itself is bound to 127.0.0.1 only).
+{$OJ_DOMAIN} {
+	encode gzip
+	reverse_proxy web:8000 {
+		# SSE (scoreboard stream) must not be buffered
+		flush_interval -1
+	}
+}

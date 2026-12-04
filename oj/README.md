@@ -73,6 +73,32 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[web,test]'
 - **Bảo vệ khác:** CSP không cho script/style nội tuyến (template tự escape), `nosniff`, chống nhúng khung; request > 512 KB bị từ chối; đăng nhập sai quá 5 lần/5 phút theo tên hoặc IP bị chặn tạm (bộ nhớ trong một tiến trình); đề bài chỉ hiện khi kỳ thi bắt đầu; người dùng chỉ thấy bài nộp của mình.
 - **Hiệu năng:** bảng xếp hạng được cache theo phiên bản (số bài nộp, job mới nhất, thời điểm xong): N người xem chỉ tốn một truy vấn nhỏ mỗi giây và một lần tính lại mỗi khi có kết quả mới; SSE thay cho việc trình duyệt hỏi liên tục.
 
+## Triển khai: PostgreSQL, Docker Compose, worker systemd
+- **CSDL:** `OJ_DB` (hoặc `--db`) là đường dẫn SQLite hoặc URL `postgresql://...`. Cùng một mã SQL: `oj/store/pg.py` bọc psycopg theo giao diện sqlite3 và dịch phần riêng của SQLite (`?`, `IS ?`, `INSERT OR IGNORE/REPLACE`, `lastrowid`); schema PostgreSQL sinh từ `schema.sql` (identity, DOUBLE PRECISION, trigger plpgsql giữ `runs` chỉ-thêm). Worker lấy job bằng `FOR UPDATE SKIP LOCKED`; web dùng pool kết nối (`OJ_PG_POOL`, mặc định 40/tiến trình). Cài: `.venv/bin/pip install -e '.[pg]'`.
+- **Nhiều máy:** mã nguồn bài nộp lưu trong bảng `sources`, worker ở máy khác tự lấy về `data/sources/`; test lấy từ thư mục `problems/` của chính worker (mỗi máy chấm cần một bản `problems/` giống nhau).
+- **SQLite chỉ dùng cho một máy và đặt trên filesystem Linux** (ext4/btrfs): trên ntfs3 (`/mnt/sharedpartition`) chế độ WAL báo `disk I/O error` khi nhiều tiến trình ghi (đo được khi thử tải).
+- **Compose** (`deploy/`): Postgres + web (`--profile https` thêm Caddy, HTTPS tự động). Container web chạy user thường, read-only, bỏ mọi capability. Worker **không** chạy trong container (isolate cần cgroup v2 và binary setuid trên host): `deploy/oj-worker@.service`, mỗi box một instance.
+```bash
+cp deploy/env.example deploy/.env            # đặt OJ_PG_PASSWORD
+docker compose -f deploy/compose.yaml up -d  # hoặc podman compose (cần podman.socket)
+OJ_DB=postgresql://oj:<pw>@127.0.0.1:5432/oj .venv/bin/python -m oj init
+OJ_DB=... .venv/bin/python -m oj worker --box 1 --cpu 2      # hoặc systemctl enable --now oj-worker@1
+```
+- **Web nhiều tiến trình:** `oj web --workers N` (cache bảng xếp hạng và chặn đăng nhập sai là theo tiến trình). Mỗi tiến trình chỉ xử lý tối đa `OJ_WEB_INFLIGHT` (32) request cùng lúc; phần còn lại chờ trên event loop, quá `OJ_WEB_QUEUE_S` (15 s) thì trả 503 + `Retry-After`.
+- **Sao lưu:** `docker compose exec db pg_dump -U oj oj | gzip > oj-$(date +%F).sql.gz` trước và sau kỳ thi.
+
+### Thử tải (`scripts/loadtest.py`)
+`setup` tạo N thí sinh và kỳ thi `load`. `run` mô phỏng kỳ thi: cả N đăng nhập cùng lúc, sau đó mỗi người cứ `--poll` giây xem bảng xếp hạng và bài nộp của mình một lần, và nộp bài theo phân phối mũ (`--submit-every`). Kết quả là p50/p95/p99 và lỗi theo từng thao tác. Kết quả đo ngày 04/12 (laptop i5-1240P cắm sạc, profile balanced, VS Code mở; web 2 tiến trình trên host; Postgres trong podman; 300 thí sinh; client 4 tiến trình; dữ liệu ở `oj-lab/load/`):
+
+| tải | SQLite (btrfs) | PostgreSQL |
+|---|---|---|
+| đăng nhập dồn 300 người | 2,7 s, 0 lỗi | 1,7 s, 0 lỗi |
+| poll 5 s (~110 req/s) | bảng xếp hạng p50/p95 6,5/12,7 ms; nộp bài 41/64 ms | 7,8/16,6 ms; 51/67 ms |
+| poll 2 s (~290 req/s) | bảng xếp hạng p95/p99 13/68 ms | 35/301 ms (0 lỗi ở cả hai) |
+| poll 1 s (đặt ~600 req/s) | **sập**: 51 req/s, p50 8 s, web tốn 371 s CPU | 345 req/s, p50 0,29 s (giới hạn bởi CPU của 2 tiến trình web) |
+
+Chấm (Postgres, 30 bài p1 C++ đúng, đã gồm biên dịch): 1 worker 1,13 bài/s (0,86 s/job); 3 worker (box 1–3, CPU 2/4/6) 2,77 bài/s (1,01 s/job); không job nào bị chấm hai lần.
+
 ## Sức khoẻ máy chấm: canary, hiệu chỉnh, chấm lại
 Lý do (kết quả đo, `oj_context.md` §11–15): cùng một chương trình chậm 9–15% khi PL1 bật, 10–22% khi có tải trên core khác, khoảng 3× ở profile tiết kiệm điện; một verdict đơn lẻ không cho thấy điều đó.
 ```bash
@@ -99,6 +125,9 @@ python3 -m oj contest rejudge demo --suspect
 ## Kiểm thử
 ```bash
 python3 -m unittest discover -s tests      # 75 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
+# cùng bộ test trên PostgreSQL (mỗi test một database mới, xoá khi xong):
+podman run -d --name oj-pg-test -e POSTGRES_USER=oj -e POSTGRES_PASSWORD=ojtest -p 127.0.0.1:55432:5432 docker.io/library/postgres:17-alpine
+OJ_TEST_PG=postgresql://oj:ojtest@127.0.0.1:55432/oj .venv/bin/python -m unittest discover -s tests
 ```
 
 ## Chính sách (`verdict/policies`)
@@ -119,5 +148,6 @@ Với mỗi (bài nộp, test, profile), các lần chạy được duyệt theo
 - `lang_calibrated` (P5): hệ số theo ngôn ngữ, hoặc theo loại tải (pilot H4), chọn từ dữ liệu.
 - Oracle ở chế độ `abs` hiện dùng median CPU của profile tham chiếu; quy đổi giữa các cấu hình (§7 của kiến trúc) chưa có.
 - `measure/cgroup.py`: chưa cần, vì `cg-mem` lấy từ meta của isolate.
-- Chuyển sang PostgreSQL (SQL đã viết theo chuẩn chung, trừ AUTOINCREMENT); cache bảng xếp hạng.
-- Hàng đợi công bằng theo người dùng; phiên bản hoá bài toán (hash của test) để chấm lại tái hiện được.
+- Phiên bản hoá bài toán (hash của test) để chấm lại tái hiện được, và phân phối `problems/` tới các máy chấm (hiện phải sao chép tay).
+- Chặn đăng nhập sai và cache bảng xếp hạng dùng chung giữa các tiến trình/máy web (hiện theo tiến trình).
+- Thử tải SSE (hiện mới đo kiểu hỏi định kỳ) và thử tải trên máy cloud thật.

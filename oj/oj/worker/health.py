@@ -102,8 +102,9 @@ def baseline(store: Store, key: str) -> dict[str, dict]:
 
 def reference(store: Store) -> dict[str, dict]:
     """Latest reference calibration (whichever worker was calibrated with --reference)."""
-    r = store.db.execute("SELECT worker_key, MAX(created_at) t FROM worker_calibration WHERE is_reference=1").fetchone()
-    return baseline(store, r["worker_key"]) if r and r["worker_key"] else {}
+    r = store.db.execute("SELECT worker_key FROM worker_calibration WHERE is_reference=1 "
+                         "ORDER BY created_at DESC LIMIT 1").fetchone()
+    return baseline(store, r["worker_key"]) if r else {}
 
 
 def tl_scale(base: dict, ref: dict) -> tuple[float, dict]:

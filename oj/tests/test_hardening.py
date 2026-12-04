@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from oj.core.models import Problem  # noqa: E402
 from oj.measure import hwd  # noqa: E402
-from oj.store.db import Store  # noqa: E402
+from oj.store.db import Store
+from dbtest import PG, db_for  # noqa: E402
 from oj.verdict.base import hard_outcome  # noqa: E402
 from oj.worker.worker import compile_box_for, sandbox_limits  # noqa: E402
 from test_core import JAVA, L, ctx, run  # noqa: E402
@@ -21,7 +22,7 @@ from test_core import JAVA, L, ctx, run  # noqa: E402
 class TmpStore(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
-        self.path = os.path.join(self.dir.name, "t.sqlite")
+        self.path = db_for(self, self.dir.name)
         self.s = Store(self.path)
 
     def tearDown(self):
@@ -63,6 +64,7 @@ class Leases(TmpStore):
         self.assertFalse(self.s.start_job(j, "cli"))
         self.assertEqual(self.s.claim_job("w")["submission_id"], "old")
 
+    @unittest.skipIf(PG, "SQLite migration")
     def test_migrates_old_jobs_table(self):
         p = os.path.join(self.dir.name, "old.sqlite")
         db = sqlite3.connect(p)

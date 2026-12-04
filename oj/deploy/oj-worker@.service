@@ -1,0 +1,34 @@
+# One judge worker per isolate box: `systemctl enable --now oj-worker@1 oj-worker@2 ...` (instance = box).
+# Install on each judge machine:
+#   - the repo at /opt/oj with problems/ (the worker reads tests from its own copy), venv with `.[pg]`
+#   - isolate 2.x with cgroup v2 (isolate-cg-keeper), oj-hwd.service (MSR/RAPL without root)
+#   - /etc/oj/worker.env:      OJ_DB=postgresql://oj:<password>@<db host>:5432/oj
+#   - /etc/oj/worker-<N>.env:  OJ_CPU=<core reserved for box N>   (isolcpus / no other load on that core)
+#   - once per box: `python -m oj calibrate --box N --cpu C` (first machine: add --reference)
+# The worker runs as an ordinary user; isolate is setuid. A killed worker loses nothing: its job's lease
+# expires and another worker takes it (max 3 attempts).
+[Unit]
+Description=oj judge worker (isolate box %i)
+After=network-online.target oj-hwd.service
+Wants=network-online.target
+
+[Service]
+User=oj
+Group=oj
+WorkingDirectory=/opt/oj
+Environment=OJ_HOME=/opt/oj PYTHONUNBUFFERED=1
+EnvironmentFile=/etc/oj/worker.env
+EnvironmentFile=/etc/oj/worker-%i.env
+ExecStart=/opt/oj/.venv/bin/python -m oj worker --id %H-box%i --box %i --cpu ${OJ_CPU}
+Restart=always
+RestartSec=5
+# the orphaned `isolate --run` of a killed worker still holds the box; the next start waits for it (INIT_WAIT_S)
+KillMode=mixed
+TimeoutStopSec=30
+# isolate is setuid root: no NoNewPrivileges
+NoNewPrivileges=no
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

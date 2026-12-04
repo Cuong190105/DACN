@@ -1,0 +1,17 @@
+# Web tier only (FastAPI + uvicorn). Judge workers are NOT containerised: isolate needs root-owned cgroup v2
+# and a setuid binary on the host, see deploy/oj-worker@.service.
+FROM docker.io/library/python:3.13-slim
+
+RUN useradd --system --uid 1001 --home-dir /opt/oj oj
+WORKDIR /opt/oj
+COPY pyproject.toml README.md ./
+COPY oj ./oj
+RUN pip install --no-cache-dir ".[web,pg]" && rm -rf /root/.cache
+COPY config ./config
+
+# problems/ (statements, test data) is mounted read-only; data/ holds a cache of submitted sources.
+ENV OJ_HOME=/opt/oj PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN mkdir -p /opt/oj/data /opt/oj/problems && chown oj /opt/oj/data
+USER oj
+EXPOSE 8000
+CMD ["python", "-m", "oj", "web", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]

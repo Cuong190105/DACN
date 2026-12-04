@@ -11,7 +11,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from oj.core.models import JudgeContext, Language, Problem, RunRecord, TestCase  # noqa: E402
 from oj.measure.isolate_meta import parse_meta_text, to_fields  # noqa: E402
 from oj.measure.perf import parse_perf  # noqa: E402
-from oj.store.db import Store  # noqa: E402
+from oj.store.db import Store
+from dbtest import db_for  # noqa: E402
 from oj.verdict.engine import OutOfRuns, judge_test, submission_verdict  # noqa: E402
 from oj.verdict.policies import make_policy, parse_policy_arg  # noqa: E402
 from oj.verdict.policies.adaptive import p_below_half  # noqa: E402
@@ -147,19 +148,20 @@ class TestPolicies(unittest.TestCase):
 class TestStore(unittest.TestCase):
     def test_runs_append_only_and_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Store(os.path.join(d, "x.sqlite"))
+            s = Store(db_for(self, d, "x.sqlite"))
             r = run(0.5, hw_after={"limit_frac": {"PL1": 0.3}}, extra={"flags": []})
             s.add_run(r)
             self.assertEqual(s.runs(experiment_id="e"), [r])
-            with self.assertRaises(sqlite3.IntegrityError):
+            with self.assertRaises(Exception) as e:
                 s.db.execute("UPDATE runs SET cpu_s=1")
-            with self.assertRaises(sqlite3.IntegrityError):
+            self.assertIn("append-only", str(e.exception))
+            with self.assertRaises(Exception):
                 s.db.execute("DELETE FROM runs")
             s.close()
 
     def test_job_queue(self):
         with tempfile.TemporaryDirectory() as d:
-            s = Store(os.path.join(d, "x.sqlite"))
+            s = Store(db_for(self, d, "x.sqlite"))
             j = s.add_job("s1", "default", "cpu_fixed", {})
             self.assertEqual(s.claim_job()["id"], j)
             self.assertIsNone(s.claim_job())

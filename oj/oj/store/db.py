@@ -1,4 +1,5 @@
-"""SQLite store. `runs` is append-only (enforced by triggers)."""
+"""The store: SQLite (one machine) or PostgreSQL (OJ_DB=postgresql://..., several judge machines and web
+replicas; see pg.py). `runs` is append-only (enforced by triggers)."""
 from __future__ import annotations
 
 import json
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from ..config import DB_PATH
 from ..core.models import Problem, RunRecord, Submission
+from . import pg
 
 SCHEMA = (Path(__file__).parent / "schema.sql").read_text()
 
@@ -22,9 +24,21 @@ class Store:
     def __init__(self, path: str | Path | None = None, init: bool = True):
         """init=False skips the schema and migration (the web app opens one connection per request,
         after creating the schema once at startup)."""
-        self.path = Path(path or DB_PATH)
+        path = path or DB_PATH
+        self.pg = pg.is_url(str(path))
+        if self.pg:
+            self.path = str(path)
+            self.db = pg.PgConnection(self.path) if init else pg.pooled(self.path)
+            if init:
+                with self.db:                                       # one schema creation at a time
+                    self.db.execute("SELECT pg_advisory_xact_lock(4242)")
+                    self.db.executescript(pg.pg_schema(SCHEMA))
+            return
+        self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(self.path, timeout=30)
+        # check_same_thread=False: the web tier opens a connection in one thread and uses it in another
+        # (never concurrently: one connection per request)
+        self.db = sqlite3.connect(self.path, timeout=30, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         if init:
@@ -45,6 +59,8 @@ class Store:
 
     def close(self):
         self.db.close()
+        if self.pg:
+            return
         # when run with sudo (MSR, no_turbo), hand the database back to the invoking user
         if os.geteuid() == 0 and os.environ.get("SUDO_UID"):
             for f in (self.path, *(Path(str(self.path) + x) for x in ("-journal", "-wal", "-shm"))):
@@ -71,6 +87,14 @@ class Store:
             self.db.execute(f"{verb} INTO submissions VALUES (?,?,?,?,?,?,?,?,?)",
                             (s.id, s.problem_id, s.language_id, s.source_sha1, s.source_path, s.label,
                              s.expected_class, s.note, time.time()))
+
+    def put_source(self, sha1: str, content: str):
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO sources VALUES (?,?,?)", (sha1, content, time.time()))
+
+    def source_text(self, sha1: str | None) -> str | None:
+        r = sha1 and self.db.execute("SELECT content FROM sources WHERE sha1=?", (sha1,)).fetchone()
+        return r[0] if r else None
 
     def submission(self, sid: str) -> Submission | None:
         r = self.db.execute("SELECT * FROM submissions WHERE id=?", (sid,)).fetchone()
@@ -110,6 +134,8 @@ class Store:
         """Atomically take the oldest queued job, or a running one whose lease expired (its worker died).
         A job whose lease expired `max_attempts` times is failed instead of retried forever (a submission
         that crashes the worker must not take the queue down with it)."""
+        if self.pg:
+            return self._claim_pg(worker_id, lease_s, max_attempts, now)
         while True:
             t = time.time() if now is None else now
             self.db.execute("BEGIN IMMEDIATE")      # write lock first: two workers cannot pick the same row
@@ -131,6 +157,23 @@ class Store:
             except BaseException:
                 self.db.execute("ROLLBACK")
                 raise
+
+    def _claim_pg(self, worker_id, lease_s, max_attempts, now):
+        """FOR UPDATE SKIP LOCKED: concurrent workers each lock a different row instead of queueing on one."""
+        while True:
+            t = time.time() if now is None else now
+            with self.db:
+                r = self.db.execute("SELECT * FROM jobs WHERE status='queued' OR (status='running' AND lease_until < ?) "
+                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1 FOR UPDATE SKIP LOCKED", (t,)).fetchone()
+                if not r:
+                    return None
+                if r["attempts"] >= max_attempts:
+                    self.db.execute("UPDATE jobs SET status='error', error=?, finished_at=? WHERE id=?",
+                                    (f"lease expired {r['attempts']} times (worker {r['worker_id']} lost)", t, r["id"]))
+                    continue
+                self.db.execute("UPDATE jobs SET status='running', worker_id=?, lease_until=?, attempts=attempts+1, "
+                                "started_at=? WHERE id=?", (worker_id, t + lease_s, t, r["id"]))
+                return dict(self.db.execute("SELECT * FROM jobs WHERE id=?", (r["id"],)).fetchone())
 
     def start_job(self, jid: int, worker_id: str = "cli", lease_s: float = 3600) -> bool:
         """Take one specific queued job (oj judge runs the job it just created, not the oldest one)."""
