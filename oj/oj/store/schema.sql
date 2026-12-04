@@ -23,7 +23,9 @@ CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL, profile TEXT, policy TEXT,
     policy_params_json TEXT, status TEXT NOT NULL DEFAULT 'queued',   -- queued/running/done/error
     verdict TEXT, error TEXT, created_at REAL, finished_at REAL,
-    worker_id TEXT, lease_until REAL, attempts INTEGER NOT NULL DEFAULT 0, started_at REAL
+    worker_id TEXT, lease_until REAL, attempts INTEGER NOT NULL DEFAULT 0, started_at REAL,
+    user_id INTEGER, priority INTEGER NOT NULL DEFAULT 0,   -- higher first (contest > rejudge > experiments)
+    fair_seq INTEGER NOT NULL DEFAULT 0                     -- user's queued+running jobs at enqueue: round-robin
 );
 -- Append-only: every run is kept, verdicts are recomputed from these rows.
 CREATE TABLE IF NOT EXISTS runs (
@@ -54,3 +56,37 @@ CREATE TABLE IF NOT EXISTS experiments (
     id TEXT PRIMARY KEY, plan_yaml TEXT, seed INTEGER, started_at REAL, finished_at REAL,
     machine_info_json TEXT, notes TEXT
 );
+
+-- ---- Contest layer (ICPC-style). Plain SQL that also runs on PostgreSQL (except AUTOINCREMENT).
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, display_name TEXT,
+    password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'contestant',      -- contestant / admin
+    disabled INTEGER NOT NULL DEFAULT 0, created_at REAL
+);
+CREATE TABLE IF NOT EXISTS contests (
+    id TEXT PRIMARY KEY, title TEXT, start_at REAL NOT NULL, duration_s REAL NOT NULL,
+    freeze_s REAL NOT NULL DEFAULT 0,            -- scoreboard frozen for the last freeze_s seconds
+    penalty_s REAL NOT NULL DEFAULT 1200,        -- per rejected attempt before the first AC
+    profile TEXT NOT NULL DEFAULT 'contest', policy TEXT NOT NULL DEFAULT 'cpu_fixed', policy_params_json TEXT,
+    languages_json TEXT,                         -- allowed language ids; NULL = all
+    submit_interval_s REAL NOT NULL DEFAULT 10,  -- per-user rate limit
+    max_source_kb INTEGER NOT NULL DEFAULT 64,
+    open_registration INTEGER NOT NULL DEFAULT 0,
+    finalized_at REAL,                           -- set when the frozen results are revealed
+    created_at REAL
+);
+CREATE TABLE IF NOT EXISTS contest_problems (
+    contest_id TEXT NOT NULL REFERENCES contests(id), label TEXT NOT NULL,
+    problem_id TEXT NOT NULL REFERENCES problems(id), PRIMARY KEY (contest_id, label)
+);
+CREATE TABLE IF NOT EXISTS contest_participants (
+    contest_id TEXT NOT NULL REFERENCES contests(id), user_id INTEGER NOT NULL REFERENCES users(id),
+    registered_at REAL, PRIMARY KEY (contest_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS contest_submissions (
+    submission_id TEXT PRIMARY KEY REFERENCES submissions(id), contest_id TEXT NOT NULL REFERENCES contests(id),
+    user_id INTEGER NOT NULL REFERENCES users(id), label TEXT NOT NULL, submitted_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cs_by_contest ON contest_submissions(contest_id, submitted_at);
+CREATE INDEX IF NOT EXISTS cs_by_user ON contest_submissions(contest_id, user_id, submitted_at);
+CREATE INDEX IF NOT EXISTS jobs_by_sub ON jobs(submission_id);

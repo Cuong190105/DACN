@@ -76,6 +76,127 @@ def cmd_judge(a, store):
         raise
 
 
+# ---- users and contests ------------------------------------------------------------------------------
+def _when(s: str) -> float:
+    """'now', '+15m' / '+2h' / '+30s' from now, or an ISO time (local) such as 2026-12-10T08:00."""
+    import datetime as dt
+    import time as _t
+    if s == "now":
+        return _t.time()
+    if s.startswith("+"):
+        return _t.time() + _dur(s[1:])
+    return dt.datetime.fromisoformat(s).timestamp()
+
+
+def _dur(s: str) -> float:
+    """'5h', '90m', '45s', '1h30m' or plain seconds."""
+    import re
+    if re.fullmatch(r"\d+(\.\d+)?", s):
+        return float(s)
+    parts = re.findall(r"(\d+(?:\.\d+)?)([hms])", s)
+    if not parts or "".join(n + u for n, u in parts) != s:
+        raise argparse.ArgumentTypeError(f"bad duration {s!r} (e.g. 5h, 90m, 1h30m)")
+    return sum(float(n) * {"h": 3600, "m": 60, "s": 1}[u] for n, u in parts)
+
+
+def _contest_cmd(fn):
+    """Turns ContestError into a one-line message and exit code 2."""
+    def wrapped(a, store):
+        from .contest.service import ContestError
+        try:
+            return fn(a, store)
+        except ContestError as e:
+            print(f"error [{e.code}]: {e}", file=sys.stderr)
+            sys.exit(2)
+    return wrapped
+
+
+@_contest_cmd
+def cmd_user_add(a, store):
+    import getpass
+    from .contest import service as cs
+    pw = sys.stdin.readline().rstrip("\n") if a.password_stdin else getpass.getpass(f"password for {a.username}: ")
+    uid = cs.create_user(store, a.username, pw, "admin" if a.admin else "contestant", a.display_name)
+    print(f"user {a.username} (id {uid}, {'admin' if a.admin else 'contestant'})")
+
+
+def cmd_user_list(a, store):
+    for r in store.db.execute("SELECT id, username, display_name, role, disabled FROM users ORDER BY id"):
+        print(f"{r['id']:4d} {r['username']:16s} {r['display_name']:24s} {r['role']:10s}" + (" disabled" if r["disabled"] else ""))
+
+
+@_contest_cmd
+def cmd_contest_create(a, store):
+    from .contest import service as cs
+    probs = dict(kv.split("=", 1) for kv in a.problems.split(","))
+    c = cs.create_contest(store, a.id, a.title or a.id, _when(a.start), _dur(a.duration), probs,
+                          freeze_s=_dur(a.freeze), penalty_s=_dur(a.penalty), profile=a.profile, policy=a.policy,
+                          languages=a.languages.split(",") if a.languages else None,
+                          submit_interval_s=a.interval, max_source_kb=a.max_source_kb, open_registration=a.open)
+    import datetime as dt
+    print(f"contest {c.id}: {dt.datetime.fromtimestamp(c.start_at):%Y-%m-%d %H:%M:%S} for {c.duration_s / 60:.0f} min, "
+          f"freeze {c.freeze_s / 60:.0f} min, problems {', '.join(f'{k}={v}' for k, v in probs.items())}")
+
+
+def cmd_contest_list(a, store):
+    import datetime as dt
+    import time as _t
+    from .contest import service as cs
+    for r in store.db.execute("SELECT id FROM contests ORDER BY start_at"):
+        c = cs.contest(store, r["id"])
+        print(f"{c.id:16s} {c.title[:30]:30s} {dt.datetime.fromtimestamp(c.start_at):%Y-%m-%d %H:%M} "
+              f"{c.duration_s / 60:5.0f} min  {c.phase(_t.time())}")
+
+
+@_contest_cmd
+def cmd_contest_register(a, store):
+    from .contest import service as cs
+    for name in a.users:
+        cs.register(store, a.id, cs.user(store, name)["id"])
+    print(f"registered {len(a.users)} user(s) for {a.id}")
+
+
+@_contest_cmd
+def cmd_contest_submit(a, store):
+    from .contest import service as cs
+    with open(a.source, encoding="utf-8", errors="replace") as f:
+        r = cs.submit(store, a.id, cs.user(store, a.user)["id"], a.label, a.lang, f.read())
+    print(f"submission {r['submission_id']}, job {r['job_id']} queued")
+
+
+@_contest_cmd
+def cmd_contest_subs(a, store):
+    from .contest import service as cs
+    uid = cs.user(store, a.user)["id"] if a.user else None
+    for s in cs.submissions(store, a.id, uid):
+        m, sec = divmod(int(s["contest_time_s"]), 60)
+        print(f"{m:4d}:{sec:02d} {s['user']:16s} {s['label']:3s} {s['language']:5s} {s['result']:8s} {s['submission_id']}"
+              + ("  (judge error)" if s["judge_error"] else ""))
+
+
+@_contest_cmd
+def cmd_contest_scoreboard(a, store):
+    from .contest import scoreboard as sb, service as cs
+    r = cs.scoreboard(store, a.id, admin_view=a.admin)
+    note = " (frozen: last submissions shown as ?)" if r["frozen"] else ""
+    print(f"{r['contest'].title}: {r['phase']}{note}")
+    print(sb.render(r["rows"], r["labels"]))
+
+
+@_contest_cmd
+def cmd_contest_rejudge(a, store):
+    from .contest import service as cs
+    n = cs.rejudge(store, a.id, a.label, a.submission or None, a.only_errors)
+    print(f"{n} submission(s) queued for rejudging")
+
+
+@_contest_cmd
+def cmd_contest_finalize(a, store):
+    from .contest import service as cs
+    cs.finalize(store, a.id)
+    print(f"{a.id}: results revealed")
+
+
 def cmd_hwd(a):
     from .measure.hwd import serve
     if os.geteuid() != 0:
@@ -192,6 +313,35 @@ def main(argv=None):
     p = sp.add_parser("hwd", help="root daemon for read-only MSR/RAPL queries (the worker then needs no root)")
     p.add_argument("--socket", default=os.environ.get("OJ_HWD_SOCK", "/run/oj-hwd.sock")); p.add_argument("--group", help="group allowed to connect (e.g. oj)")
     p.set_defaults(f=cmd_hwd, nodb=True)
+    us = sp.add_parser("user", help="contest users").add_subparsers(dest="sub", required=True)
+    p = us.add_parser("add"); p.add_argument("username"); p.add_argument("--display-name")
+    p.add_argument("--admin", action="store_true"); p.add_argument("--password-stdin", action="store_true")
+    p.set_defaults(f=cmd_user_add)
+    us.add_parser("list").set_defaults(f=cmd_user_list)
+    cs_ = sp.add_parser("contest", help="ICPC-style contests").add_subparsers(dest="sub", required=True)
+    p = cs_.add_parser("create"); p.add_argument("id"); p.add_argument("--title")
+    p.add_argument("--start", required=True, help="now, +15m, or ISO time e.g. 2026-12-10T08:00")
+    p.add_argument("--duration", required=True, help="e.g. 5h, 90m"); p.add_argument("--freeze", default="0")
+    p.add_argument("--penalty", default="20m"); p.add_argument("--problems", required=True, help="A=p1,B=p2,...")
+    p.add_argument("--profile", default="contest"); p.add_argument("--policy", default="cpu_fixed")
+    p.add_argument("--languages", help="allowed language ids, comma-separated (default all)")
+    p.add_argument("--interval", type=float, default=10, help="min seconds between a user's submissions")
+    p.add_argument("--max-source-kb", type=int, default=64); p.add_argument("--open", action="store_true",
+                                                                           help="anyone may join by submitting")
+    p.set_defaults(f=cmd_contest_create)
+    cs_.add_parser("list").set_defaults(f=cmd_contest_list)
+    p = cs_.add_parser("register"); p.add_argument("id"); p.add_argument("users", nargs="+")
+    p.set_defaults(f=cmd_contest_register)
+    p = cs_.add_parser("submit"); p.add_argument("id"); p.add_argument("user"); p.add_argument("label")
+    p.add_argument("lang"); p.add_argument("source"); p.set_defaults(f=cmd_contest_submit)
+    p = cs_.add_parser("subs"); p.add_argument("id"); p.add_argument("--user"); p.set_defaults(f=cmd_contest_subs)
+    p = cs_.add_parser("scoreboard"); p.add_argument("id"); p.add_argument("--admin", action="store_true",
+                                                                         help="show results hidden by the freeze")
+    p.set_defaults(f=cmd_contest_scoreboard)
+    p = cs_.add_parser("rejudge"); p.add_argument("id"); p.add_argument("--label")
+    p.add_argument("--submission", action="append"); p.add_argument("--only-errors", action="store_true")
+    p.set_defaults(f=cmd_contest_rejudge)
+    p = cs_.add_parser("finalize"); p.add_argument("id"); p.set_defaults(f=cmd_contest_finalize)
     p = sp.add_parser("status"); p.add_argument("-n", type=int, default=20); p.set_defaults(f=cmd_status)
     ex = sp.add_parser("experiment").add_subparsers(dest="sub", required=True)
     p = ex.add_parser("run"); p.add_argument("plan"); p.add_argument("--check", action="store_true"); p.set_defaults(f=cmd_exp_run)

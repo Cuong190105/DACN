@@ -42,6 +42,25 @@ python3 -m oj worker --box 2 --cpu 4 --id w2 &
 - Worker bị kill thì tiến trình `isolate --run` con vẫn chạy tới hết giới hạn thời gian (isolate là setuid nên kernel bỏ PDEATHSIG); `--init` đợi tối đa 120 s cho box trống.
 - SQLite ở chế độ WAL: lệnh đọc (`status`, web sau này) không chặn worker.
 
+## Kỳ thi (ICPC)
+Lớp kỳ thi nằm trong `oj/contest/`: `service.py` (mọi quy tắc; CLI và web gọi vào đây), `scoreboard.py` (bảng xếp hạng là hàm thuần của các bài nộp), `auth.py` (mật khẩu scrypt).
+```bash
+echo "mat-khau-dai" | python3 -m oj user add an --password-stdin       # --admin cho ban tổ chức
+python3 -m oj contest create demo --title "Demo" --start 2026-12-10T08:00 --duration 5h --freeze 1h \
+    --problems A=p1,B=p2,C=p3 [--languages cpp,py] [--interval 10] [--max-source-kb 64] [--open]
+python3 -m oj contest register demo an binh
+python3 -m oj contest submit demo an A cpp sol.cpp
+python3 -m oj contest subs demo [--user an]
+python3 -m oj contest scoreboard demo [--admin]          # công khai: phần đóng băng hiện là "?"
+python3 -m oj contest rejudge demo [--label A] [--submission ID] [--only-errors]
+python3 -m oj contest finalize demo                      # sau giờ thi: công bố kết quả bị đóng băng
+```
+- **Quy tắc nộp bài:** chỉ trong giờ thi; phải đăng ký (hoặc `--open`); nhãn bài và ngôn ngữ hợp lệ; mã nguồn ≤ `max_source_kb`; mỗi người cách nhau ≥ `--interval` s (lỗi `rate_limited` kèm thời gian chờ). Admin nộp thử lúc nào cũng được và không bị xếp hạng. Lỗi trả về có `code` cố định để API dùng.
+- **Bảng xếp hạng:** giải bài ở lần AC đầu tiên; penalty = phút AC + 20 phút × số lần bị từ chối trước đó; CE và bài đang chấm không tính; sau AC bỏ qua. Xếp theo số bài, penalty, phút AC cuối; bằng nhau thì cùng hạng; `*` = giải đầu tiên.
+- **Kết quả = verdict của job mới nhất** của bài nộp: chấm lại tạo job mới, không sửa lần chạy nào. Lỗi của máy chấm hiện là PENDING (không phạt) cho tới khi chấm lại.
+- **Hàng đợi:** ưu tiên bài nộp trong giờ thi (10) > chấm lại (5) > thí nghiệm (0); trong cùng mức ưu tiên, xoay vòng theo người dùng (mỗi người được chấm bài thứ nhất trước khi ai được chấm bài thứ hai).
+- Mã nguồn lưu theo hash (`data/sources/`); mỗi lần nộp có id riêng kể cả khi hai người nộp mã giống nhau.
+
 ## Bảo mật sandbox
 - **Compile trong isolate** (box riêng), có giới hạn bộ nhớ (`compile_mem_kb`: C++ 1 GB, Java 2 GB), số tiến trình, 30 s CPU / 60 s wall, kích thước file 256 MB. `#include "/etc/passwd"` không đọc được file của máy chấm; `#include "/dev/zero"` bị cgroup kill.
 - **Không truyền biến môi trường của worker** vào box (bỏ `--full-env`): chỉ có `PATH`, `HOME=/tmp`, `LANG=C.UTF-8`. Chỉ mount thêm `/etc/alternatives` (chỉ chứa symlink của toolchain) và `/sys` khi bật perf.
@@ -51,7 +70,7 @@ python3 -m oj worker --box 2 --cpu 4 --id w2 &
 
 ## Kiểm thử
 ```bash
-python3 -m unittest discover -s tests      # 41 test; test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
+python3 -m unittest discover -s tests      # 55 test; test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
 ```
 
 ## Chính sách (`verdict/policies`)
@@ -72,5 +91,5 @@ Với mỗi (bài nộp, test, profile), các lần chạy được duyệt theo
 - `lang_calibrated` (P5): hệ số theo ngôn ngữ, hoặc theo loại tải (pilot H4), chọn từ dữ liệu.
 - Oracle ở chế độ `abs` hiện dùng median CPU của profile tham chiếu; quy đổi giữa các cấu hình (§7 của kiến trúc) chưa có.
 - `measure/cgroup.py`: chưa cần, vì `cg-mem` lấy từ meta của isolate.
-- Web/API (P6), người dùng, kỳ thi, bảng xếp hạng.
+- Web/API (P6); chuyển sang PostgreSQL (SQL đã viết theo chuẩn chung, trừ AUTOINCREMENT); cache bảng xếp hạng.
 - Hàng đợi công bằng theo người dùng; phiên bản hoá bài toán (hash của test) để chấm lại tái hiện được.

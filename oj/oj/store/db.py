@@ -33,7 +33,9 @@ class Store:
         have = {r["name"] for r in self.db.execute("PRAGMA table_info(jobs)")}
         with self.db:
             for col, decl in (("worker_id", "TEXT"), ("lease_until", "REAL"),
-                              ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL")):
+                              ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL"),
+                              ("user_id", "INTEGER"), ("priority", "INTEGER NOT NULL DEFAULT 0"),
+                              ("fair_seq", "INTEGER NOT NULL DEFAULT 0")):
                 if col not in have:
                     self.db.execute(f"ALTER TABLE jobs ADD COLUMN {col} {decl}")
 
@@ -88,10 +90,15 @@ class Store:
         return dict(r, files=json.loads(r["files_json"]), cmd=json.loads(r["cmd_json"]))
 
     # ---- jobs --------------------------------------------------------------------------------
-    def add_job(self, sid, profile, policy, params) -> int:
+    def add_job(self, sid, profile, policy, params, user_id: int | None = None, priority: int = 0) -> int:
+        """fair_seq = the user's jobs still queued or running: workers take every user's 1st pending job
+        before anyone's 2nd, so one user submitting 20 times does not delay the others."""
         with self.db:
-            c = self.db.execute("INSERT INTO jobs(submission_id, profile, policy, policy_params_json, created_at) VALUES (?,?,?,?,?)",
-                                (sid, profile, policy, json.dumps(params or {}), time.time()))
+            seq = 0 if user_id is None else self.db.execute(
+                "SELECT COUNT(*) FROM jobs WHERE user_id=? AND status IN ('queued','running')", (user_id,)).fetchone()[0]
+            c = self.db.execute("INSERT INTO jobs(submission_id, profile, policy, policy_params_json, created_at, user_id, "
+                                "priority, fair_seq) VALUES (?,?,?,?,?,?,?,?)",
+                                (sid, profile, policy, json.dumps(params or {}), time.time(), user_id, priority, seq))
             return c.lastrowid
 
     def claim_job(self, worker_id: str = "local", lease_s: float = 60, max_attempts: int = 3,
@@ -104,7 +111,7 @@ class Store:
             self.db.execute("BEGIN IMMEDIATE")      # write lock first: two workers cannot pick the same row
             try:
                 r = self.db.execute("SELECT * FROM jobs WHERE status='queued' OR (status='running' AND lease_until < ?) "
-                                    "ORDER BY id LIMIT 1", (t,)).fetchone()
+                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1", (t,)).fetchone()
                 if not r:
                     self.db.execute("COMMIT")
                     return None
