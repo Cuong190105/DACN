@@ -4,6 +4,7 @@
     seed: 1
     note: fan=on
     submissions: all            # or a list of ids, or glob patterns like "p2_*"
+    skip: ["e[12]_py_*/t2"]     # optional: (submission/test) patterns left out
     segments: [turbo, controlled, controlled, turbo]   # profile per segment (here BNNB)
     reps: 10                    # runs of every (submission, test) per segment, shuffled within the segment
     cool: {to: 55, min: 120, max: 600}
@@ -30,6 +31,7 @@ class Plan:
     note: str = ""
     cool: dict = field(default_factory=lambda: {"to": 55, "min": 120, "max": 600})
     policies: list = field(default_factory=list)
+    skip: list = field(default_factory=list)
     raw: str = ""
 
 
@@ -38,7 +40,12 @@ def load_plan(path: str) -> Plan:
     y = yaml.safe_load(text)
     return Plan(id=str(y["id"]), seed=int(y.get("seed", 1)), segments=list(y["segments"]), reps=int(y.get("reps", 10)),
                 submissions=y.get("submissions", "all"), note=str(y.get("note", "")),
-                cool={"to": 55, "min": 120, "max": 600, **(y.get("cool") or {})}, policies=y.get("policies") or [], raw=text)
+                cool={"to": 55, "min": 120, "max": 600, **(y.get("cool") or {})}, policies=y.get("policies") or [],
+                skip=list(y.get("skip") or []), raw=text)
+
+
+def skipped(plan: Plan, submission_id: str, test_idx: str) -> bool:
+    return any(fnmatch.fnmatch(f"{submission_id}/{test_idx}", pat) for pat in plan.skip)
 
 
 def select(ids: list[str], spec) -> list[str]:

@@ -1,0 +1,9 @@
+# Evaluation set (oj_context.md 15.3): I/O and syscalls; B = flush per line. Tests are symlinks to oj-lab/eval/tests (gen.py, fixed seed).
+# TL is nominal: the node experiment sets limits relative to measured medians.
+name: Prefix sums
+tl_ms: 2000
+ml_kb: 1048576
+checker: tokens
+tests:
+  - {idx: t1, input: tests/t1.in, answer: tests/t1.out}
+  - {idx: t2, input: tests/t2.in, answer: tests/t2.out}

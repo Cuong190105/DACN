@@ -87,11 +87,39 @@ class CompileResult:
     oom_killed: bool
 
 
+ISOLATE_CONFIG = os.environ.get("ISOLATE_CONFIG_FILE", "/usr/local/etc/isolate")
+
+
+def box_cpus(box: int, path: str = ISOLATE_CONFIG) -> str | None:
+    """boxN.cpus from the isolate config; None if the box has no cpus line or the file cannot be read."""
+    try:
+        with open(path) as f:
+            for line in f:
+                k, _, v = line.partition("=")
+                if k.strip() == f"box{box}.cpus":
+                    return v.strip()
+    except OSError:
+        return None
+    return None
+
+
+def check_box_cpu(box: int, cpu, path: str = ISOLATE_CONFIG) -> None:
+    """A profile that names a CPU must run in a box pinned to exactly that CPU: without a boxN.cpus line the box
+    runs wherever the scheduler puts it (on a hybrid CPU possibly another core type), silently."""
+    if cpu is None or not os.path.exists(path):
+        return
+    got = box_cpus(box, path)
+    if got != str(cpu):
+        raise RuntimeError(f"profile wants CPU {cpu} but {path} has box{box}.cpus = {got}: "
+                           f"add 'box{box}.cpus = {cpu}' (root) or change the profile")
+
+
 class IsolateBackend:
     name = "isolate"
 
-    def __init__(self, box: int = 1):
+    def __init__(self, box: int = 1, perf_cputype: str = "core", perf_workload: bool = False):
         self.box = box
+        self.perf_args = (perf_cputype, perf_workload)
         self.base = ["isolate", "--cg", "-b", str(box)]
         lock_box(box)
 
@@ -130,7 +158,7 @@ class IsolateBackend:
                 shutil.copy(spec.stdin_path, os.path.join(boxdir, "in.txt"))
             cmd = self._resolve(list(spec.cmd))
             if perf:
-                cmd = perf_prefix("perf.txt") + cmd
+                cmd = perf_prefix("perf.txt", *self.perf_args) + cmd
             lim = spec.limits
             procs = lim.procs + 2 if perf else lim.procs     # perf itself forks the program
             iso = self.base + ["-M", meta, *MOUNTS, *_env_args(), f"-p{procs}",

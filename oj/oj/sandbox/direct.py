@@ -15,8 +15,9 @@ from ..measure.perf import parse_perf_file, perf_prefix
 class DirectBackend:
     name = "direct"
 
-    def __init__(self, cpu: int | None = 2):
+    def __init__(self, cpu: int | None = 2, perf_cputype: str = "core", perf_workload: bool = False):
         self.cpu = cpu
+        self.perf_args = (perf_cputype, perf_workload)
 
     def run(self, spec: RunSpec, perf: bool = True) -> RawRun:
         work = tempfile.mkdtemp(prefix="oj-direct-")
@@ -28,7 +29,7 @@ class DirectBackend:
                 cmd = ["taskset", "-c", str(self.cpu)] + cmd
             pf = os.path.join(work, ".perf.txt")
             if perf:
-                cmd = perf_prefix(pf) + cmd
+                cmd = perf_prefix(pf, *self.perf_args) + cmd
             stdin = open(spec.stdin_path, "rb") if spec.stdin_path else subprocess.DEVNULL
             r0 = resource.getrusage(resource.RUSAGE_CHILDREN)
             t0 = time.perf_counter()

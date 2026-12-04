@@ -94,7 +94,7 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
 1. *[xong, 15.5]* **Chạy đợt đánh giá** (bộ `eval`, BNPPNB, 20 lần mỗi cặp mỗi cấu hình) và kiểm định các giả thuyết đã đăng ký trước H1, H2', H3', H4', H5–H9 (mục 15.3). Không sửa giả thuyết sau khi có dữ liệu.
 2. *[xong, 15.9]* Thử `oj experiment run` có đoạn đổi turbo bằng sudo.
 3. *[xong: chốt (C) + (D), 04/12]* **Chốt 2–3 đóng góp** (mục 5) và tra cứu tài liệu cho chúng (đặc biệt T_norm, chấm lại theo cờ PL1, hiệu chỉnh node).
-4. *[một phần, 15.8: canary, hiệu chỉnh theo worker host:box, hệ số TL, cách ly; chưa có hệ số theo loại tải đầy đủ và mô phỏng node]* Nếu chọn (D): mở rộng `profiles.yaml` thành hồ sơ node (mục 9 của kiến trúc), module `nodes/` (hiệu chỉnh theo loại tải, canary), thí nghiệm mô phỏng node.
+4. *[một phần, 15.8: canary, hiệu chỉnh theo worker host:box, hệ số TL, cách ly. **Đang làm, 15.10:** thí nghiệm node nhân P/E, đã chuẩn bị, chờ chạy]* Nếu chọn (D): mở rộng `profiles.yaml` thành hồ sơ node (mục 9 của kiến trúc), module `nodes/` (hiệu chỉnh theo loại tải, canary), thí nghiệm mô phỏng node.
 5. Nếu chọn (B): thêm policy `tnorm`; collector `bytecode_py`; so sánh bytecode với perf instructions cho Python (CV, khả năng tách nhóm); bản Java C1/SerialGC.
 6. `lang_calibrated` theo loại tải (pilot H4); oracle chế độ `abs` quy đổi giữa cấu hình (§7 kiến trúc).
 7. Nếu chọn (A): bộ chương trình đối kháng.
@@ -397,3 +397,40 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - Profile performance (pilot không ghi profile).
     - Cờ JVM mới (SerialGC, Xms = Xmx).
   - **Lưu ý khi dùng `oj analyze --ref-profile controlled`:** đoạn turbo luôn nhanh hơn mốc, nên `mis` = 1 ở r < 1 chỉ phản ánh chênh lệch tốc độ giữa hai cấu hình, không phải nhiễu. `--tl rel` chưa có chế độ "median của chính cấu hình đó".
+
+### 15.10 Thí nghiệm node nhân P/E cho đóng góp (D) (chuẩn bị 04/12/2026 tối, Claude Code)
+- **Ý tưởng:** i5-1240P có nhân P (CPU 0–7, Golden Cove) và nhân E (CPU 8–15, Gracemont, mỗi cụm 4 nhân dùng chung L2). Đây là hai **loại node thật**, khác vi kiến trúc, có trên cùng một máy, nên không cần mô phỏng node.
+  - Node P: box1 trên CPU 2. Node E: box4 trên CPU 12; CPU 13–15 để trống.
+  - Cả hai node tắt turbo (xung nhịp cố định, như profile `contest`).
+- **Câu hỏi:** TL đặt trên node P có chuyển được sang node E bằng một hệ số không? Ba cách so sánh: một hệ số từ canary (như hệ thống đang làm), một hệ số theo ngôn ngữ, hay phải có hệ số theo loại tải.
+- **Hệ thống `oj/` đã thêm:**
+  - Profile `node_p` và `node_e`.
+  - `perf_cputype: core | atom` (mỗi loại nhân chỉ đếm trên PMU của chính nó; đã kiểm tra: PMU kia báo `<not counted>`).
+  - `perf_workload: true` ghi thêm `ref_cycles` (ref-cycles:u) và `mem_stalls`. Trên nhân P là `cycle_activity.stalls_l3_miss`, trên nhân E là `mem_bound_stalls.load`; hai định nghĩa khác nhau nên chỉ so tỉ lệ s trong cùng một loại nhân.
+  - Kiểm tra `boxN.cpus`: profile ghi `cpu` mà box không được ghim đúng CPU đó thì từ chối chạy, vì box không có dòng `cpus` sẽ chạy trên bất kỳ CPU nào mà không báo lỗi.
+  - Plan có thêm trường `skip`; `--check` nay chạy mọi profile trong plan.
+  - Bộ eval đưa vào `oj` (`problems/e1..e3`, `scripts/register_eval.sh`), cùng hai canary dạng bài nộp (`problems/canary`).
+  - Test: 94 OK.
+- **`--check` phía nhân P** (04/12, turbo đang bật, chạy một lần): 70/70 cặp (bài nộp, test) đúng, pct_running 100%. Phía nhân E chờ cấu hình box4.
+- **Plan** `oj/experiments/plans/node_pe.yaml` (`node-pe-1`):
+  - 68 cặp (pilot 36 + eval 32), cộng 2 canary.
+  - Thứ tự đoạn P E E P E P P E, mỗi đoạn 4 lần chạy, tức 16 lần chạy mỗi node cho mỗi cặp.
+  - Ước lượng thời gian khoảng 2–2,5 giờ (chưa đo phía nhân E).
+- **Phân tích** `oj-lab/node/analyze_node.py`, viết trước khi có dữ liệu:
+  - TL_P = r × median_P, với r ∈ {0.90, 0.95, 1.05, 1.10}. Oracle: r < 1 → TLE, r > 1 → AC.
+  - Trên node E, so với TL_P × k. Các cách chọn k:
+    - M0 = 1;
+    - M1 = trung bình nhân E/P của hai canary, cắt vào [0.67, 1.5] như `tl_scale` (M1raw: không cắt);
+    - M2 = hệ số theo ngôn ngữ;
+    - M3 = mô hình loại tải theo từng lần chạy: ln k = a + b·s + c·q. Ở đây s = mem_stalls/cycles, q = tỉ lệ thời gian kernel = 1 − (ref_cycles/f_ref)/cpu; f_ref của mỗi node lấy từ e1_cpp_*/t2. Cả s và q đều do node E tự đo.
+  - M2 và M3 fit theo kiểu bỏ ra một bài (leave-one-problem-out).
+  - Thước đo: |ln(k/R)| với R = median_E/median_P; mis = tỉ lệ lần chạy đơn trên node E cho verdict khác oracle. Mức sàn: chỉ số tương tự với lần chạy đơn trên node P.
+- **Giả thuyết đăng ký trước** (04/12, trước khi có dữ liệu node E):
+  - **HN1:** mức chậm E/P không đồng đều: SD(ln R) qua các cặp > 0.10.
+  - **HN2:** không hiệu chỉnh thì sai: M0 có mis ở r = 1.10 > 0.5.
+  - **HN3:** một hệ số từ canary không đủ: mis của M1 > 2 × mức sàn P.
+  - **HN4:** M3 tốt hơn M1 và M2: hiệu |ln(k/R)| và hiệu mis theo cặp, CI bootstrap 95% đều > 0.
+  - **HN5:** M3 đạt nhất quán giữa hai node trong phạm vi nhiễu: mis của M3 ≤ 2 × mức sàn P.
+  - Thăm dò, không phải giả thuyết: instructions E/P theo ngôn ngữ (cùng file chạy, cùng ISA); dự đoán C++ ≈ 1.
+- **Hạn chế đã biết trước:** một máy; hai node dùng chung L3 và bộ điều khiển bộ nhớ; nhân E có thể nhận nhiều tác vụ nền hơn; mỗi node chỉ có một CPU; n = 16 mỗi node mỗi cặp.
+

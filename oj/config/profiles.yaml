@@ -38,6 +38,32 @@ profiles:
     cooldown_s: 0
     perf: true
     sample_ms: 50
+  # Two node types on one machine (experiment node-pe, oj_context.md 15.10): the i5-1240P has P-cores (CPU 0-7,
+  # Golden Cove, 2 threads per core) and E-cores (CPU 8-15, Gracemont, clusters of 4 sharing an L2). Both at fixed
+  # frequency (turbo off), as the contest profile. box4.cpus = 12 must be in /usr/local/etc/isolate (CPU 13-15,
+  # the rest of that E-core cluster, are left idle by convention). Each core type counts only on its own PMU.
+  node_p:
+    backend: isolate
+    box: 1
+    cpu: 2
+    expect_no_turbo: 1
+    set_no_turbo: 1
+    perf: true
+    perf_cputype: core
+    perf_workload: true
+    sample_ms: 50
+    cooldown_s: 1
+  node_e:
+    backend: isolate
+    box: 4
+    cpu: 12
+    expect_no_turbo: 1
+    set_no_turbo: 1
+    perf: true
+    perf_cputype: atom
+    perf_workload: true
+    sample_ms: 50
+    cooldown_s: 1
   direct:           # measurement only, NOT a sandbox
     backend: direct
     cpu: 2

@@ -1,0 +1,17 @@
+# Node experiment (contribution D, oj_context.md 15.10): the same programs on a P-core node and an E-core node,
+# both at fixed frequency. Question: can the TL be carried from one node type to the other by one scale factor
+# (canaries, as the system does now), by a factor per language, or does it need a factor per workload type?
+# Prepare (once):  sudo sh -c 'echo "box4.cpus = 12" >> /usr/local/etc/isolate'
+#                  bash scripts/register_eval.sh          (pilot set: scripts/register_pilot.sh, already done)
+# Check (no sudo): .venv/bin/python -m oj experiment run experiments/plans/node_pe.yaml --check
+# Run:             sudo -E .venv/bin/python -m oj experiment run experiments/plans/node_pe.yaml
+# Analyse:         .venv/bin/python ../oj-lab/node/analyze_node.py node-pe-1
+id: node-pe-1
+seed: 7
+note: fan=on
+submissions: ["p*_cpp_*", "p*_java_*", "p*_py_*", "e*_cpp_*", "e*_java_*", "e*_py_*", "canary_*"]
+skip: ["e[12]_py_*/t2"]       # > 10 s
+segments: [node_p, node_e, node_e, node_p, node_e, node_p, node_p, node_e]   # ABBA BAAB
+reps: 4                       # 16 runs per (submission, test) per node
+cool: {to: 60, min: 30, max: 300}
+policies: [cpu_fixed]

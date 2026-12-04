@@ -1,0 +1,9 @@
+# The worker canaries (oj/worker/canary_src) as submissions, so an experiment can run them interleaved with the
+# other programs under the same conditions (node experiment: the TL scale the system would use). No answer file:
+# the output is not checked (checker_ok stays empty).
+name: Canary
+tl_ms: 10000
+ml_kb: 262144
+checker: tokens
+tests:
+  - {idx: t1, input: tests/empty.in}

@@ -14,7 +14,7 @@ from ..lang.registry import load_languages
 from ..measure.hwstate import NO_TURBO, cool_down, msr_reader, rd, set_no_turbo
 from ..store.db import Store
 from ..worker.worker import Runner, compile_box_for, ensure_build, sandbox_limits
-from .plan import Plan, segment_order, select
+from .plan import Plan, segment_order, select, skipped
 
 
 def machine_info() -> dict:
@@ -42,14 +42,19 @@ def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> N
             raise RuntimeError(f"{sub.id} does not compile:\n{b['log'][-800:]}")
         prob = load_problem(sub.problem_id)
         for t in prob.tests:
+            if skipped(plan, sub.id, t.idx):
+                continue
             items.append((sub, t, prob, b, sandbox_limits(prob, langs[sub.language_id])))
     profs = {p: load_profile(p) for p in plan.segments}
-    if check_only:      # one run each, current settings, NOT stored in the experiment
-        r = Runner(store, plan.segments[0])
-        for sub, t, prob, b, lim in items:
-            rec = r.execute(sub, t, prob, b, lim, rep=0, experiment_id=f"{plan.id}#check")
-            log(f"{sub.id:14s} {t.id:8s} status={rec.sandbox_status or 'OK':3s} correct={rec.checker_ok} "
-                f"cpu={rec.cpu_s and rec.cpu_s * 1000:.0f}ms mem={rec.mem_peak_kb}KB {rec.extra.get('stderr_head', '')[:80]}")
+    if check_only:      # one run each on every profile of the plan, current settings, NOT stored in the experiment
+        for seg in dict.fromkeys(plan.segments):
+            r = Runner(store, seg)
+            log(f"== {seg} ({r.node_id})")
+            for sub, t, prob, b, lim in items:
+                rec = r.execute(sub, t, prob, b, lim, rep=0, experiment_id=f"{plan.id}#check")
+                log(f"{sub.id:14s} {t.id:8s} status={rec.sandbox_status or 'OK':3s} correct={rec.checker_ok} "
+                    f"cpu={rec.cpu_s and rec.cpu_s * 1000:.0f}ms mem={rec.mem_peak_kb}KB pct_running={rec.pct_running} "
+                    f"{rec.extra.get('stderr_head', '')[:80]}")
         return
     needs_root = any(p.get("set_no_turbo") is not None for p in profs.values())
     if needs_root and not os.access(NO_TURBO, os.W_OK):
