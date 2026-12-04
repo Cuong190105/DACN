@@ -1,1 +1,10 @@
 isolate/
+# Không commit: dữ liệu đo, kết quả phân tích và file tạm của oj-lab
+__pycache__/
+*.bak[0-9]*
+oj-lab/confirm.json
+oj-lab/confirm/
+oj-lab/eval/analyze_eval.py
+oj-lab/eval/r_eval*.jsonl
+oj-lab/eval/r_eval*.log
+oj-lab/load/

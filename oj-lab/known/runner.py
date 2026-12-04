@@ -9,7 +9,12 @@ Each run -> one JSON line. Run order is shuffled across (program, condition).
 import argparse, glob, threading, hashlib, json, os, random, re, shutil, statistics as st, subprocess, sys, tempfile, time
 
 # stall events: cycles with an outstanding L3 / L2 miss and no execution (memory waiting time, in core cycles)
-EVENTS = "cycles:u,instructions:u,task-clock,cpu_core/cycle_activity.stalls_l3_miss/u,cpu_core/cycle_activity.stalls_l2_miss/u"
+# ref-cycles:u counts at the constant TSC rate (2.112 GHz here) only while unhalted in user mode -> true user time.
+# (task-clock includes kernel time even with :u; found out on 03/12 after the evaluation run.)
+# resource_stalls.sb = cycles stalled on a full store buffer; ocr.demand_rfo.l3_miss / offcore_requests.demand_rfo = share of
+# stores (RFOs) that go to DRAM -> store-side memory time for bandwidth-bound streaming writes (added 03/12, T_norm3).
+EVENTS = ("cycles:u,instructions:u,ref-cycles:u,task-clock,cpu_core/cycle_activity.stalls_l3_miss/u,"
+          "cpu_core/resource_stalls.sb/u,cpu_core/ocr.demand_rfo.l3_miss/u,cpu_core/offcore_requests.demand_rfo/u")
 
 def rd(path, conv=str):
     try:
@@ -25,6 +30,8 @@ def hw_state(cpu):
         "no_turbo": rd("/sys/devices/system/cpu/intel_pstate/no_turbo", int),
         "cur_khz": rd(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_cur_freq", int),
         "temp_max_c": max(temps) if temps else None,
+        "platform_profile": rd("/sys/firmware/acpi/platform_profile"),
+        "epp": rd(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq/energy_performance_preference"),
     }
 
 def core_temp_path(cpu):
@@ -41,12 +48,21 @@ def pkg_temp_path():
 
 RAPL = "/sys/class/powercap/intel-rapl:0/energy_uj"   # root-only by default; skipped if unreadable
 
+PKG_PERF_STATUS = 0x613   # MSR_PKG_PERF_STATUS: cumulative time the package was throttled by RAPL (root only)
+
+def rapl_throttle(cpu):
+    msr_reader(cpu)
+    fd = _MSR_FD.get(cpu)
+    if fd is None: return None
+    try: return int.from_bytes(os.pread(fd, 8, PKG_PERF_STATUS), "little") & 0xFFFFFFFF
+    except OSError: return None
+
 def counters(cpu):
     """Cumulative counters read before and after each run; the difference covers the run."""
     tt = f"/sys/devices/system/cpu/cpu{cpu}/thermal_throttle/"
     return {"core_thr_n": rd(tt + "core_throttle_count", int), "core_thr_ms": rd(tt + "core_throttle_total_time_ms", int),
             "pkg_thr_n": rd(tt + "package_throttle_count", int), "pkg_thr_ms": rd(tt + "package_throttle_total_time_ms", int),
-            "rapl_uj": rd(RAPL, int), "t": time.perf_counter()}
+            "rapl_uj": rd(RAPL, int), "rapl_thr": rapl_throttle(cpu), "t": time.perf_counter()}
 
 # MSR_CORE_PERF_LIMIT_REASONS (0x64F), bits 0-15 = reasons active now. Names follow turbostat's decoder.
 # Root-only; readable under Secure Boot "integrity" lockdown (writes are blocked, so the sticky log bits cannot be cleared).
@@ -94,6 +110,7 @@ class Sampler:
             "freq_min_mhz": min(fq) / 1000 if fq else None, "freq_mean_mhz": mean(fq) / 1000 if fq else None,
             "core_thr_n": d("core_thr_n"), "core_thr_ms": d("core_thr_ms"),
             "pkg_thr_n": d("pkg_thr_n"), "pkg_thr_ms": d("pkg_thr_ms"),
+            "rapl_thr_ticks": (d("rapl_thr") % (1 << 32)) if d("rapl_thr") is not None else None,
             "pkg_watts": d("rapl_uj") / 1e6 / (c1["t"] - self.c0["t"]) if d("rapl_uj") is not None and d("rapl_uj") >= 0 else None,
         }
         lim = col(3)
@@ -112,7 +129,8 @@ def parse_perf(path):
         ev = p[2]
         try: val = float(p[0])
         except ValueError: val = None          # "<not counted>"
-        key = "stalls_l3" if "stalls_l3_miss" in ev else "stalls_l2" if "stalls_l2_miss" in ev else "cycles" if "cycles" in ev else "instructions" if "instructions" in ev else "task_clock_ms" if "task-clock" in ev else None
+        key = "stalls_sb" if "resource_stalls.sb" in ev else "rfo_l3miss" if "demand_rfo.l3_miss" in ev else \
+              "rfo_all" if "offcore_requests.demand_rfo" in ev else "ref_cycles" if "ref-cycles" in ev else "stalls_l3" if "stalls_l3_miss" in ev else "stalls_l2" if "stalls_l2_miss" in ev else "cycles" if "cycles" in ev else "instructions" if "instructions" in ev else "task_clock_ms" if "task-clock" in ev else None
         if key:
             out[key] = val
             if key != "task_clock_ms":
@@ -318,7 +336,8 @@ def judge_plan(cfg):
     plan = []
     for sub in cfg["submissions"]:
         for t in sub.get("tests") or cfg["tests"][sub["problem"]]:
-            p = dict(sub, name=sub["id"], test=t, stdin=f"tests/{sub['problem']}_{t}.in", expected=f"tests/{sub['problem']}_{t}.out",
+            td = sub.get("testdir", "tests")
+            p = dict(sub, name=sub["id"], test=t, stdin=f"{td}/{sub['problem']}_{t}.in", expected=f"{td}/{sub['problem']}_{t}.out",
                      mem_kb=cfg.get("mem_kb", 1048576), tl=cfg.get("tl", 60), wl=cfg.get("wl", 120))
             plan.append(p)
     return plan
@@ -337,6 +356,9 @@ def cmd_judge(a):
         if c not in "BNP": sys.exit("--order may contain only B (turbo on), N (turbo off), P (turbo on, paced)")
     if "N" in a.order and not os.access(NO_TURBO, os.W_OK): sys.exit("N segments need root (run with sudo)")
     if msr_reader(a.cpu) is None: print("note: MSR 0x64F not readable (run with sudo to record limit reasons)", flush=True)
+    prof = rd("/sys/firmware/acpi/platform_profile")
+    if prof != "performance" and not a.any_profile:
+        sys.exit(f"platform profile is {prof!r}, all earlier data used 'performance' (powerprofilesctl set performance), or pass --any-profile")
     turbo0 = rd(NO_TURBO, int); i = bad = 0
     try:
       with open(a.out, "a") as fo:
@@ -438,6 +460,7 @@ if __name__ == "__main__":
     j.add_argument("--backend", default="isolate", choices=["isolate"]); j.add_argument("--cpu", type=int, default=2)
     j.add_argument("--box", type=int, default=1); j.add_argument("--box-unpinned", type=int, default=9)
     j.add_argument("--no-perf", action="store_true"); j.add_argument("--sample-ms", type=float, default=50); j.add_argument("--note", default="")
+    j.add_argument("--any-profile", action="store_true", help="allow a power profile other than performance")
     j.add_argument("--pace", type=float, default=1.0, help="P segments: sleep pace x wall time after each run")
     j.set_defaults(f=cmd_judge)
     ps = sp.add_parser("pilotsum"); ps.add_argument("file"); ps.set_defaults(f=cmd_pilotsum)
