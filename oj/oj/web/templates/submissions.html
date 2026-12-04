@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Bài nộp{% endblock %}{% block nav %}{% include "_cnav.html" %}{% endblock %}
+{% block body %}<h1>Bài nộp</h1><div {% if pending %}data-refresh="3"{% endif %}>
+<table><tr><th>Thời điểm</th>{% if user.role == 'admin' %}<th>Người nộp</th>{% endif %}<th>Bài</th><th>Ngôn ngữ</th><th>Kết quả</th></tr>
+{% for s in subs %}<tr><td>{{ s.contest_time_s|mmss }}</td>{% if user.role == 'admin' %}<td>{{ s.user }}</td>{% endif %}
+<td>{{ s.label }}</td><td>{{ s.language }}</td><td><a class="v v-{{ s.result }}" href="/s/{{ s.submission_id }}">{{ s.result }}</a></td></tr>
+{% else %}<tr><td colspan="5">Chưa có bài nộp.</td></tr>{% endfor %}</table></div>{% endblock %}

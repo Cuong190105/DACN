@@ -1,0 +1,4 @@
+<nav><a href="/c/{{ c.id }}">{{ c.title }}</a><a href="/c/{{ c.id }}/scoreboard">Bảng xếp hạng</a>
+{% if user %}<a href="/c/{{ c.id }}/submissions">Bài nộp</a>{% endif %}
+{% if user and user.role == 'admin' %}<a href="/c/{{ c.id }}/admin">Quản trị</a>{% endif %}</nav>
+<div class="clock" data-start="{{ c.start_at }}" data-end="{{ c.end_at }}" data-now="{{ c.now }}">{{ c.phase }}</div>

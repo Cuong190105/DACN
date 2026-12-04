@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Quản trị{% endblock %}{% block nav %}{% include "_cnav.html" %}{% endblock %}
+{% block body %}<h1>Quản trị: {{ c.title }}</h1>{% if msg %}<p class="ok">{{ msg }}</p>{% endif %}
+<h2>Hàng đợi</h2><p data-refresh="5">Đang chờ {{ q.queued }} · đang chấm {{ q.running }} · xong {{ q.done }} · lỗi {{ q.error }} ·
+chờ lâu nhất {{ q.oldest_queued_s }} s · độ trễ 10 phút p50 {{ q.latency_10min_s.p50 }} s, p95 {{ q.latency_10min_s.p95 }} s
+({{ q.latency_10min_s.n }} bài)</p>
+<table><tr><th>Worker</th><th>Job (10 phút)</th></tr>{% for w in q.workers_10min %}<tr><td>{{ w.worker_id }}</td><td>{{ w.jobs }}</td></tr>{% endfor %}</table>
+<h2>Thao tác</h2><div class="row">
+<form method="post" action="/c/{{ c.id }}/admin/rejudge" class="inline"><select name="label"><option value="">mọi bài</option>
+{% for p in c.problems %}<option>{{ p.label }}</option>{% endfor %}</select><button>Chấm lại</button></form>
+<form method="post" action="/c/{{ c.id }}/admin/rejudge" class="inline"><input type="hidden" name="only_errors" value="1"><button>Chấm lại các bài lỗi máy chấm</button></form>
+<form method="post" action="/c/{{ c.id }}/admin/finalize" class="inline"><button>Công bố kết quả (finalize)</button></form>
+<a href="/c/{{ c.id }}/scoreboard?full=true">Bảng xếp hạng đầy đủ</a></div>
+<h2>Tất cả bài nộp</h2><table><tr><th>Thời điểm</th><th>Người nộp</th><th>Bài</th><th>Ngôn ngữ</th><th>Kết quả</th><th></th></tr>
+{% for s in subs %}<tr><td>{{ s.contest_time_s|mmss }}</td><td>{{ s.user }}</td><td>{{ s.label }}</td><td>{{ s.language }}</td>
+<td><a class="v v-{{ s.result }}" href="/s/{{ s.submission_id }}">{{ s.result }}</a>{% if s.judge_error %} (lỗi máy chấm){% endif %}</td>
+<td><form method="post" action="/c/{{ c.id }}/admin/rejudge" class="inline"><input type="hidden" name="submission_id" value="{{ s.submission_id }}"><button class="link">chấm lại</button></form></td></tr>{% endfor %}</table>{% endblock %}

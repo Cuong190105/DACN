@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Bài nộp{% endblock %}
+{% block body %}<p><a href="/c/{{ s.contest }}/submissions">← Bài nộp</a></p>
+<h1>Bài {{ s.label }} · <span class="v v-{{ s.result }}">{{ s.result }}</span></h1>
+<p class="muted">{{ s.user }} · {{ s.language }} · phút {{ s.contest_time_s|mmss }}</p>
+{% if s.compile_log %}<h2>Lỗi biên dịch</h2><pre>{{ s.compile_log }}</pre>{% endif %}
+<h2>Mã nguồn</h2><pre class="code">{{ s.source }}</pre>{% endblock %}

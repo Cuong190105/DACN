@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Bảng xếp hạng{% endblock %}{% block nav %}{% include "_cnav.html" %}{% endblock %}
+{% block body %}<h1>Bảng xếp hạng {% if full %}(đầy đủ){% endif %}</h1>
+<div id="board" data-stream="/api/contests/{{ c.id }}/scoreboard/stream" data-fragment="/c/{{ c.id }}/scoreboard/table{% if full %}?full=true{% endif %}">
+{% include "_board.html" %}</div>{% endblock %}

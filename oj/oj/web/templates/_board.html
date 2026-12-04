@@ -1,0 +1,6 @@
+{% if b.frozen %}<p class="muted">Đã đóng băng: kết quả của các bài nộp cuối giờ hiện là ?</p>{% endif %}
+<table class="board"><tr><th>#</th><th>Tên</th><th>=</th><th>Penalty</th>{% for l in b.labels %}<th>{{ l }}</th>{% endfor %}</tr>
+{% for r in b.rows %}<tr><td>{{ r.rank }}</td><td>{{ r.name }}</td><td>{{ r.solved }}</td><td>{{ r.penalty }}</td>
+{% for l in b.labels %}{% set x = r.cells[l] %}<td class="{% if x.first %}first{% elif x.solved %}ok{% elif x.pending %}pend{% elif x.rejected %}bad{% endif %}">
+{% if x.solved %}{{ x.attempts }}<small>{{ x.time }}'</small>{% elif x.rejected or x.pending %}{{ x.rejected }}{% if x.pending %}+{{ x.pending }}?{% endif %}{% endif %}</td>{% endfor %}</tr>
+{% endfor %}</table>

@@ -61,6 +61,18 @@ python3 -m oj contest finalize demo                      # sau giờ thi: công 
 - **Hàng đợi:** ưu tiên bài nộp trong giờ thi (10) > chấm lại (5) > thí nghiệm (0); trong cùng mức ưu tiên, xoay vòng theo người dùng (mỗi người được chấm bài thứ nhất trước khi ai được chấm bài thứ hai).
 - Mã nguồn lưu theo hash (`data/sources/`); mỗi lần nộp có id riêng kể cả khi hai người nộp mã giống nhau.
 
+## Web và API
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e '.[web,test]'
+.venv/bin/python -m oj web --host 127.0.0.1 --port 8000      # trang thi; tài liệu API tự sinh: /docs
+.venv/bin/python -m oj worker --box 1 --cpu 2 &               # tiến trình web không chạy bài nộp
+```
+- **Trang:** danh sách kỳ thi, trang kỳ thi (đồng hồ, đề, nộp bài bằng tệp hoặc dán mã), đề bài (`problems/<id>/statement.md`), bài nộp của mình (tự tải lại khi còn PENDING), chi tiết bài nộp (log biên dịch chỉ cho người nộp), bảng xếp hạng cập nhật trực tiếp (SSE), trang quản trị (hàng đợi, độ trễ p50/p95, worker, chấm lại, finalize).
+- **API JSON** `/api/...`: `login`, `logout`, `me`, `contests`, `contests/{id}`, `.../problems/{label}`, `.../register`, `.../submissions` (POST/GET), `submissions/{id}`, `.../scoreboard` (`?full=true` cho admin), `.../scoreboard/stream` (SSE), `.../rejudge`, `.../finalize`, `queue`; `/healthz`. Lỗi theo quy tắc trả `{"error": code}` với mã HTTP tương ứng (429 kèm `Retry-After`).
+- **Phiên đăng nhập:** token ngẫu nhiên, DB chỉ lưu SHA-256; trình duyệt dùng cookie HttpOnly + SameSite=Lax (đặt `OJ_COOKIE_SECURE=1` sau HTTPS), client API dùng `Authorization: Bearer`. Yêu cầu ghi bằng cookie phải có Origin/Referer cùng host (chống CSRF).
+- **Bảo vệ khác:** CSP không cho script/style nội tuyến (template tự escape), `nosniff`, chống nhúng khung; request > 512 KB bị từ chối; đăng nhập sai quá 5 lần/5 phút theo tên hoặc IP bị chặn tạm (bộ nhớ trong một tiến trình); đề bài chỉ hiện khi kỳ thi bắt đầu; người dùng chỉ thấy bài nộp của mình.
+- **Hiệu năng:** bảng xếp hạng được cache theo phiên bản (số bài nộp, job mới nhất, thời điểm xong): N người xem chỉ tốn một truy vấn nhỏ mỗi giây và một lần tính lại mỗi khi có kết quả mới; SSE thay cho việc trình duyệt hỏi liên tục.
+
 ## Bảo mật sandbox
 - **Compile trong isolate** (box riêng), có giới hạn bộ nhớ (`compile_mem_kb`: C++ 1 GB, Java 2 GB), số tiến trình, 30 s CPU / 60 s wall, kích thước file 256 MB. `#include "/etc/passwd"` không đọc được file của máy chấm; `#include "/dev/zero"` bị cgroup kill.
 - **Không truyền biến môi trường của worker** vào box (bỏ `--full-env`): chỉ có `PATH`, `HOME=/tmp`, `LANG=C.UTF-8`. Chỉ mount thêm `/etc/alternatives` (chỉ chứa symlink của toolchain) và `/sys` khi bật perf.
@@ -70,7 +82,7 @@ python3 -m oj contest finalize demo                      # sau giờ thi: công 
 
 ## Kiểm thử
 ```bash
-python3 -m unittest discover -s tests      # 55 test; test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
+python3 -m unittest discover -s tests      # 65 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
 ```
 
 ## Chính sách (`verdict/policies`)
@@ -91,5 +103,5 @@ Với mỗi (bài nộp, test, profile), các lần chạy được duyệt theo
 - `lang_calibrated` (P5): hệ số theo ngôn ngữ, hoặc theo loại tải (pilot H4), chọn từ dữ liệu.
 - Oracle ở chế độ `abs` hiện dùng median CPU của profile tham chiếu; quy đổi giữa các cấu hình (§7 của kiến trúc) chưa có.
 - `measure/cgroup.py`: chưa cần, vì `cg-mem` lấy từ meta của isolate.
-- Web/API (P6); chuyển sang PostgreSQL (SQL đã viết theo chuẩn chung, trừ AUTOINCREMENT); cache bảng xếp hạng.
+- Chuyển sang PostgreSQL (SQL đã viết theo chuẩn chung, trừ AUTOINCREMENT); cache bảng xếp hạng.
 - Hàng đợi công bằng theo người dùng; phiên bản hoá bài toán (hash của test) để chấm lại tái hiện được.

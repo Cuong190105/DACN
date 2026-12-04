@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>Đăng nhập</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="/login" class="box"><label>Tên đăng nhập <input name="username" required autofocus maxlength="64"></label>
+<label>Mật khẩu <input name="password" type="password" required maxlength="256"></label><button>Đăng nhập</button></form>{% endblock %}

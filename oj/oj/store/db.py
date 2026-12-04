@@ -19,14 +19,18 @@ RUN_COLS = ["run_id", "submission_id", "test_id", "rep", "profile", "backend", "
 
 
 class Store:
-    def __init__(self, path: str | Path | None = None):
+    def __init__(self, path: str | Path | None = None, init: bool = True):
+        """init=False skips the schema and migration (the web app opens one connection per request,
+        after creating the schema once at startup)."""
         self.path = Path(path or DB_PATH)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path, timeout=30)
         self.db.row_factory = sqlite3.Row
-        self.db.execute("PRAGMA journal_mode=WAL")     # readers (status, web) do not block the workers
-        self.db.executescript(SCHEMA)
-        self._migrate()
+        self.db.execute("PRAGMA foreign_keys = ON")
+        if init:
+            self.db.execute("PRAGMA journal_mode=WAL")     # readers (status, web) do not block the workers
+            self.db.executescript(SCHEMA)
+            self._migrate()
 
     def _migrate(self):
         """Columns added after the first schema (CREATE TABLE IF NOT EXISTS leaves old tables as they were)."""

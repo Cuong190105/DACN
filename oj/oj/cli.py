@@ -197,6 +197,15 @@ def cmd_contest_finalize(a, store):
     print(f"{a.id}: results revealed")
 
 
+def cmd_web(a):
+    try:
+        import uvicorn
+    except ImportError:
+        sys.exit("the web app needs fastapi + uvicorn: use the venv (.venv/bin/python -m oj web), see README")
+    from .web.app import create_app
+    uvicorn.run(create_app(a.db), host=a.host, port=a.port, proxy_headers=True, forwarded_allow_ips=a.trusted_proxy)
+
+
 def cmd_hwd(a):
     from .measure.hwd import serve
     if os.geteuid() != 0:
@@ -310,6 +319,10 @@ def main(argv=None):
     p.add_argument("--lease", type=float, default=60, help="job lease in s, renewed every lease/3 (default 60)")
     p.add_argument("--max-attempts", type=int, default=3, help="fail a job whose lease expired this many times")
     p.set_defaults(f=cmd_worker)
+    p = sp.add_parser("web", help="web UI and JSON API (docs at /docs)")
+    p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--trusted-proxy", default="127.0.0.1", help="reverse proxy allowed to set X-Forwarded-For")
+    p.set_defaults(f=cmd_web, nodb=True)
     p = sp.add_parser("hwd", help="root daemon for read-only MSR/RAPL queries (the worker then needs no root)")
     p.add_argument("--socket", default=os.environ.get("OJ_HWD_SOCK", "/run/oj-hwd.sock")); p.add_argument("--group", help="group allowed to connect (e.g. oj)")
     p.set_defaults(f=cmd_hwd, nodb=True)

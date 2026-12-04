@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ c.title }}{% endblock %}{% block nav %}{% include "_cnav.html" %}{% endblock %}
+{% block body %}<h1>{{ c.title }}</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if c.phase == 'before' and not c.problems %}<p>Kỳ thi chưa bắt đầu. Đề bài sẽ hiện khi bắt đầu.</p>{% endif %}
+{% if c.problems %}<table><tr><th>Bài</th><th>Tên</th><th>Giới hạn</th></tr>
+{% for p in c.problems %}<tr><td>{{ p.label }}</td><td><a href="/c/{{ c.id }}/p/{{ p.label }}">{{ p.name }}</a></td>
+<td>{{ p.tl_ms }} ms, {{ p.ml_mb }} MB</td></tr>{% endfor %}</table>{% endif %}
+<p class="muted">Penalty {{ c.penalty_min|int }} phút cho mỗi lần sai trước khi AC. Bảng xếp hạng đóng băng {{ (c.freeze_s/60)|int }} phút cuối.</p>
+{% if user and c.problems and c.phase in ('running', 'frozen') or (user and user.role == 'admin' and c.problems) %}
+{% if c.registered or user.role == 'admin' %}
+<h2>Nộp bài</h2>
+<form method="post" action="/c/{{ c.id }}/submit" enctype="multipart/form-data" class="box">
+<label>Bài <select name="label">{% for p in c.problems %}<option>{{ p.label }}</option>{% endfor %}</select></label>
+<label>Ngôn ngữ <select name="language">{% for l in c.languages %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select></label>
+<label>Tệp mã nguồn <input type="file" name="file"></label>
+<label>hoặc dán mã nguồn <textarea name="source" rows="12" spellcheck="false"></textarea></label>
+<button>Nộp</button> <span class="muted">Tối đa {{ c.max_source_kb }} KB; cách nhau ít nhất {{ c.submit_interval_s|int }} giây.</span></form>
+{% else %}<p>Bạn chưa đăng ký kỳ thi này.</p>{% endif %}{% endif %}
+{% if not user %}<p><a href="/login">Đăng nhập</a> để nộp bài.</p>{% endif %}{% endblock %}

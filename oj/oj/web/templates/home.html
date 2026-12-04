@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>Kỳ thi</h1>
+<table><tr><th>Kỳ thi</th><th>Trạng thái</th></tr>
+{% for c in contests %}<tr><td><a href="/c/{{ c.id }}">{{ c.title }}</a></td><td>{{ c.phase }}</td></tr>
+{% else %}<tr><td colspan="2">Chưa có kỳ thi nào.</td></tr>{% endfor %}</table>{% endblock %}
