@@ -190,6 +190,71 @@ def cmd_contest_scoreboard(a, store):
 
 
 @_contest_cmd
+def cmd_contest_whatif(a, store):
+    from .contest import scoreboard as sb, service as cs
+    from .verdict.policies import parse_policy_arg
+    pol, params = parse_policy_arg(a.policy)
+    r = cs.whatif(store, a.id, pol, params, retl=a.retl)
+    print(f"{r['contest'].title}: scoreboard if judged with {pol} {r['params']}"
+          + (" and the current time limits" if a.retl else "") + " (from recorded runs, nothing re-run)")
+    print(sb.render(r["rows"], r["labels"]))
+    before = {x.user_id: x.rank for x in r["actual"]}
+    moved = [(x.name, before[x.user_id], x.rank) for x in r["rows"] if before.get(x.user_id) != x.rank]
+    print(f"\n{len(r['changed'])} submission result(s) change" + (":" if r["changed"] else ""))
+    for c in r["changed"]:
+        print(f"  {c['minute']:4d}' {c['user']:16s} {c['label']:3s} {c['actual']:>7s} -> {c['whatif']}")
+    if moved:
+        print("rank changes: " + ", ".join(f"{n} {a}->{b}" for n, a, b in moved))
+    if r["undecided"]:
+        print(f"{r['undecided']} submission(s) undecided (PENDING): the policy needs runs or tests that were not "
+              "recorded; rejudge with it to know")
+
+
+def cmd_limits_compute(a, store):
+    from .worker.health import baseline, reference, tl_scale, worker_key
+    from .worker.reflimits import compute
+    from .worker.worker import Runner
+    ov = {k: v for k, v in (("box", a.box), ("cpu", a.cpu), ("compile_box", a.compile_box)) if v is not None}
+    scale = 1.0
+    if not a.no_scale:
+        key = worker_key(Runner(store, a.profile, ov).prof)
+        scale, info = tl_scale(baseline(store, key), reference(store))
+        print(f"worker {key}: TL scale {scale:.3f} ({info.get('reason') or 'vs reference worker'})")
+    for pid in a.problems:
+        print(f"{pid}:")
+        compute(store, pid, a.profile, ov, a.lang.split(",") if a.lang else None, a.reps, a.mult, a.margin,
+                save=not a.dry_run, tl_scale=scale)
+
+
+def cmd_limits_show(a, store):
+    from .core.limits import resolve
+    from .core.problems import load_problems
+    from .config import profile as load_profile
+    prof = load_profile(a.profile)
+    langs = load_languages()
+    for p in load_problems().values():
+        if a.problem and p.id not in a.problem:
+            continue
+        cells = []
+        for lid, lang in langs.items():
+            ms, _, src = resolve(store, p, lang, prof)
+            cells.append(f"{lid} {ms} ms ({src})")
+        print(f"{p.id:6s} " + "  ".join(cells))
+
+
+def cmd_limits_set(a, store):
+    store.set_lang_limit(a.problem, a.lang, a.ms, "manual")
+    print(f"{a.problem}/{a.lang}: TL {a.ms} ms (manual)")
+
+
+def cmd_limits_clear(a, store):
+    with store.db:
+        n = store.db.execute("DELETE FROM lang_limits WHERE problem_id=?" + (" AND language_id=?" if a.lang else ""),
+                             (a.problem, a.lang) if a.lang else (a.problem,)).rowcount
+    print(f"{n} limit(s) removed")
+
+
+@_contest_cmd
 def cmd_contest_rejudge(a, store):
     from .contest import service as cs
     from .verdict.policies import parse_policy_arg
@@ -398,6 +463,23 @@ def main(argv=None):
     p = sp.add_parser("hwd", help="root daemon for read-only MSR/RAPL queries (the worker then needs no root)")
     p.add_argument("--socket", default=os.environ.get("OJ_HWD_SOCK", "/run/oj-hwd.sock")); p.add_argument("--group", help="group allowed to connect (e.g. oj)")
     p.set_defaults(f=cmd_hwd, nodb=True)
+    ls = sp.add_parser("limits", help="time limit per (problem, language)").add_subparsers(dest="sub", required=True)
+    p = ls.add_parser("compute", help="from reference solutions problems/<id>/refs/<lang>/{pass,tle}/*")
+    p.add_argument("problems", nargs="+"); p.add_argument("--lang", help="only these languages, comma-separated")
+    p.add_argument("--profile", default="contest"); p.add_argument("--reps", type=int, default=5)
+    p.add_argument("--mult", type=float, default=2.0, help="TL = slowest passing reference x mult (default 2)")
+    p.add_argument("--margin", type=float, default=0.1, help="min distance to passing / TLE references (default 10%%)")
+    p.add_argument("--box", type=int); p.add_argument("--cpu", type=int); p.add_argument("--compile-box", type=int)
+    p.add_argument("--no-scale", action="store_true", help="do not convert to reference-worker units")
+    p.add_argument("--dry-run", action="store_true", help="measure and print, do not store")
+    p.set_defaults(f=cmd_limits_compute)
+    p = ls.add_parser("show", help="the limit each (problem, language) is judged with, and where it comes from")
+    p.add_argument("problem", nargs="*"); p.add_argument("--profile", default="contest")
+    p.set_defaults(f=cmd_limits_show)
+    p = ls.add_parser("set"); p.add_argument("problem"); p.add_argument("lang"); p.add_argument("ms", type=int)
+    p.set_defaults(f=cmd_limits_set)
+    p = ls.add_parser("clear"); p.add_argument("problem"); p.add_argument("lang", nargs="?")
+    p.set_defaults(f=cmd_limits_clear)
     us = sp.add_parser("user", help="contest users").add_subparsers(dest="sub", required=True)
     p = us.add_parser("add"); p.add_argument("username"); p.add_argument("--display-name")
     p.add_argument("--admin", action="store_true"); p.add_argument("--password-stdin", action="store_true")
@@ -423,6 +505,10 @@ def main(argv=None):
     p = cs_.add_parser("scoreboard"); p.add_argument("id"); p.add_argument("--admin", action="store_true",
                                                                          help="show results hidden by the freeze")
     p.set_defaults(f=cmd_contest_scoreboard)
+    p = cs_.add_parser("whatif", help="scoreboard under another policy, replayed from the recorded runs")
+    p.add_argument("id"); p.add_argument("policy", help="e.g. median_of_k:k=3 or pl1_rerun")
+    p.add_argument("--retl", action="store_true", help="use the time limits in force now (oj limits), not the recorded ones")
+    p.set_defaults(f=cmd_contest_whatif)
     p = cs_.add_parser("rejudge"); p.add_argument("id"); p.add_argument("--label")
     p.add_argument("--submission", action="append"); p.add_argument("--only-errors", action="store_true")
     p.add_argument("--suspect", action="store_true", help="judged by a worker that then failed its canary check")

@@ -25,7 +25,8 @@ def load_problem(pid: str, root: Path | None = None) -> Problem:
                   for t in y.get("tests", []))
     return Problem(id=pid, name=y.get("name", pid), tl_ms=int(y["tl_ms"]), ml_kb=int(y["ml_kb"]),
                    checker=y.get("checker", "tokens"), tests=tests,
-                   ol_kb=int(y.get("ol_kb", 65536)))
+                   ol_kb=int(y.get("ol_kb", 65536)),
+                   lang_tl_ms=tuple(sorted((str(k), int(v)) for k, v in (y.get("limits") or {}).items())))
 
 
 def load_problems(root: Path | None = None) -> dict[str, Problem]:

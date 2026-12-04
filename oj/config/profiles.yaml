@@ -52,6 +52,7 @@ profiles:
     cpu: 2
     expect_no_turbo: 1
     stop_on_fail: true          # first failing test decides; the rest are SKIPPED
+    tl_lang_fallback: true      # no per-language limit (oj limits) -> problem TL x language tl_mult
     sandbox_time_factor: 1.1    # kill just past TL (research profiles: 3 x TL + 1 s)
     sandbox_time_pad_s: 0.2
     perf: false                 # no counters, no /sys in the box
@@ -64,6 +65,7 @@ profiles:
     cpu: 2
     expect_no_turbo: 0
     stop_on_fail: true
+    tl_lang_fallback: true
     sandbox_time_factor: 1.1
     sandbox_time_pad_s: 0.2
     perf: false

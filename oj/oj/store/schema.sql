@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS runs (
     cycles REAL, instructions REAL, pct_running REAL, mem_peak_kb INTEGER,
     exit_code INTEGER, signal INTEGER, sandbox_status TEXT, oom_killed INTEGER,
     output_sha1 TEXT, checker_ok INTEGER,
-    hw_before_json TEXT, hw_after_json TEXT, extra_json TEXT
+    hw_before_json TEXT, hw_after_json TEXT, extra_json TEXT,
+    node_id TEXT                  -- worker that made the run (host:boxN); NULL for imported runs
 );
 CREATE INDEX IF NOT EXISTS runs_by_key ON runs(experiment_id, submission_id, test_id, profile, order_idx);
 CREATE INDEX IF NOT EXISTS runs_by_job ON runs(job_id);
@@ -91,6 +92,13 @@ CREATE TABLE IF NOT EXISTS contest_submissions (
 CREATE INDEX IF NOT EXISTS cs_by_contest ON contest_submissions(contest_id, submitted_at);
 CREATE INDEX IF NOT EXISTS cs_by_user ON contest_submissions(contest_id, user_id, submitted_at);
 CREATE INDEX IF NOT EXISTS jobs_by_sub ON jobs(submission_id);
+-- Time limit per (problem, language), from reference solutions (oj limits compute) or set by hand.
+-- tl_ms is in reference-worker units: a worker multiplies it by its own tl_scale.
+CREATE TABLE IF NOT EXISTS lang_limits (
+    problem_id TEXT NOT NULL, language_id TEXT NOT NULL, tl_ms INTEGER NOT NULL,
+    method TEXT, margin REAL, details_json TEXT, computed_at REAL,
+    PRIMARY KEY (problem_id, language_id)
+);
 -- Contest sources, so that a judge on another machine can fetch them (the files under data/sources are a cache).
 CREATE TABLE IF NOT EXISTS sources (sha1 TEXT PRIMARY KEY, content TEXT NOT NULL, created_at REAL);
 -- Web sessions: only a SHA-256 of the token is stored (a leaked database does not leak live sessions).

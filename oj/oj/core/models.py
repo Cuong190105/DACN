@@ -23,6 +23,7 @@ class Problem:
     checker: str = "tokens"
     tests: tuple[TestCase, ...] = ()
     ol_kb: int = 65536          # output limit: any file the program writes (stdout included)
+    lang_tl_ms: tuple[tuple[str, int], ...] = ()   # problem.yaml `limits: {java: 2500}`; lang_limits table wins
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,7 @@ class RunRecord:
     hw_before: dict
     hw_after: dict
     extra: dict
+    node_id: str | None = None      # worker that made the run (host:boxN, as in worker_calibration)
 
     def measure(self, name: str) -> float | None:
         """Cost of the run in the unit a policy asks for."""

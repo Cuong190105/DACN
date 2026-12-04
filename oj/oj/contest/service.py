@@ -310,6 +310,93 @@ def rejudge(store: Store, cid: str, label: str | None = None, submission_ids: li
     return len(rows)
 
 
+def _replay_job(store: Store, sid: str, job: dict, policy, langs: dict, probs: dict, load, retl: bool = False) -> str:
+    """Verdict of one judged submission under `policy`, from the runs its job recorded. PENDING when the
+    recorded runs do not settle it: the policy wants more runs than were made, or a test was never run
+    (the first failing test stopped the original judgement, and under this policy it passes)."""
+    from dataclasses import replace
+    from ..config import profile as load_profile
+    from ..core.limits import resolve as resolve_tl
+    from ..core.models import JudgeContext
+    from ..verdict.engine import OutOfRuns, judge_test
+    sub = store.submission(sid)
+    if sub.problem_id not in probs:
+        probs[sub.problem_id] = load(sub.problem_id)
+    prob = probs[sub.problem_id]
+    lang = langs[sub.language_id]
+    by_test: dict[str, list] = {}
+    for r in store.runs(job_id=job["id"]):
+        by_test.setdefault(r.test_id, []).append(r)
+    for test in prob.tests:
+        seq = by_test.get(test.id)
+        if not seq:
+            return "PENDING"
+        x = seq[0].extra
+        if "tl_ms" in x and not retl:                      # recorded at judging time (same threshold as live)
+            tl_ms, use_lang = x["tl_ms"], replace(lang, tl_mult=x.get("tl_lang_mult", lang.tl_mult))
+        else:                                              # runs recorded before thresholds were stored
+            try:
+                prof = load_profile(job["profile"])
+            except KeyError:
+                prof = {}
+            tl_ms, use_lang, _ = resolve_tl(store, prob, lang, prof)
+            tl_ms = round(tl_ms * float(x.get("tl_scale", 1.0)))
+        ctx = JudgeContext(prob, test, use_lang, tl_ms / 1000)
+        cur = [0]
+
+        def fetch(n, seq=seq):
+            got = seq[cur[0]:cur[0] + n]
+            cur[0] += len(got)
+            return got
+        try:
+            d, _ = judge_test(policy, ctx, fetch, budget=10**6)   # running out = OutOfRuns
+        except OutOfRuns:
+            return "PENDING"
+        if d.verdict != "AC":
+            return d.verdict
+    return "AC"
+
+
+def whatif(store: Store, cid: str, policy_name: str, params: dict | None = None, load=None,
+           retl: bool = False) -> dict:
+    """The scoreboard if every judged submission had been decided by another policy, from the runs already
+    recorded (nothing is run; oj_architecture.md §15 step 3). Final view (no freeze). retl: judge with the time
+    limits in force now (e.g. after `oj limits compute`) instead of those recorded at judging time. Returns the new rows, the
+    actual rows, the submissions whose result changes, and how many could not be decided from the stored runs."""
+    from ..core.problems import load_problem
+    from ..verdict.policies import make_policy
+    load = load or load_problem
+    c = contest(store, cid)
+    labels = list(problems(store, cid))
+    users = {r["id"]: r["display_name"] for r in store.db.execute(
+        "SELECT u.id, u.display_name FROM contest_participants p JOIN users u ON u.id = p.user_id "
+        "WHERE p.contest_id=? AND u.role='contestant'", (cid,))}
+    policy = make_policy(policy_name, dict(params or {}))
+    langs, probs = load_languages(), {}
+    status = lambda res: {"AC": sb.AC, "CE": sb.CE, "PENDING": sb.PENDING}.get(res, sb.REJECTED)
+    old_e, new_e, changed, undecided = [], [], [], 0
+    for r in store.db.execute(_STATUS_SQL, [cid]):
+        if r["role"] != "contestant" or r["submitted_at"] >= c.end_at:
+            continue
+        old = _result(r["job_status"], r["verdict"])
+        new = old
+        if old not in ("PENDING", "CE") and r["job_id"] is not None:
+            job = dict(store.db.execute("SELECT * FROM jobs WHERE id=?", (r["job_id"],)).fetchone())
+            new = _replay_job(store, r["submission_id"], job, policy, langs, probs, load, retl)
+            if new == "PENDING":
+                undecided += 1
+        t = r["submitted_at"] - c.start_at
+        old_e.append(sb.Entry(r["user_id"], r["label"], t, status(old)))
+        new_e.append(sb.Entry(r["user_id"], r["label"], t, status(new)))
+        if new != old:
+            changed.append({"submission_id": r["submission_id"], "user": r["username"], "label": r["label"],
+                            "minute": int(t // 60), "actual": old, "whatif": new})
+    return {"contest": c, "labels": labels, "policy": policy_name, "params": policy.params, "retl": retl,
+            "rows": sb.standings(new_e, users, labels, c.penalty_s, None, True),
+            "actual": sb.standings(old_e, users, labels, c.penalty_s, None, True),
+            "changed": changed, "undecided": undecided}
+
+
 def scoreboard(store: Store, cid: str, admin_view: bool = False, now: float | None = None) -> dict:
     """Public view: frozen part hidden until finalize. Admin view: everything. Admins are never ranked."""
     c = contest(store, cid)

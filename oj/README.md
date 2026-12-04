@@ -54,12 +54,25 @@ python3 -m oj contest subs demo [--user an]
 python3 -m oj contest scoreboard demo [--admin]          # công khai: phần đóng băng hiện là "?"
 python3 -m oj contest rejudge demo [--label A] [--submission ID] [--only-errors]
 python3 -m oj contest finalize demo                      # sau giờ thi: công bố kết quả bị đóng băng
+python3 -m oj contest whatif demo median_of_k:k=3 [--retl]  # bảng xếp hạng nếu chấm bằng chính sách khác (replay)
 ```
 - **Quy tắc nộp bài:** chỉ trong giờ thi; phải đăng ký (hoặc `--open`); nhãn bài và ngôn ngữ hợp lệ; mã nguồn ≤ `max_source_kb`; mỗi người cách nhau ≥ `--interval` s (lỗi `rate_limited` kèm thời gian chờ). Admin nộp thử lúc nào cũng được và không bị xếp hạng. Lỗi trả về có `code` cố định để API dùng.
 - **Bảng xếp hạng:** giải bài ở lần AC đầu tiên; penalty = phút AC + 20 phút × số lần bị từ chối trước đó; CE và bài đang chấm không tính; sau AC bỏ qua. Xếp theo số bài, penalty, phút AC cuối; bằng nhau thì cùng hạng; `*` = giải đầu tiên.
 - **Kết quả = verdict của job mới nhất** của bài nộp: chấm lại tạo job mới, không sửa lần chạy nào. Lỗi của máy chấm hiện là PENDING (không phạt) cho tới khi chấm lại.
 - **Hàng đợi:** ưu tiên bài nộp trong giờ thi (10) > chấm lại (5) > thí nghiệm (0); trong cùng mức ưu tiên, xoay vòng theo người dùng (mỗi người được chấm bài thứ nhất trước khi ai được chấm bài thứ hai).
 - Mã nguồn lưu theo hash (`data/sources/`); mỗi lần nộp có id riêng kể cả khi hai người nộp mã giống nhau.
+- **What-if:** `contest whatif` chấm lại mọi bài nộp bằng chính sách khác **từ các lần chạy đã ghi** (không chạy lại), in bảng xếp hạng mới, các bài đổi kết quả và thay đổi thứ hạng. Bài cần thêm lần chạy hoặc test chưa từng chạy (do dừng ở test sai đầu tiên) hiện là PENDING. Mặc định dùng TL đã ghi lúc chấm; `--retl` dùng TL hiện hành (sau `oj limits`).
+
+## Giới hạn thời gian theo (bài, ngôn ngữ)
+```bash
+python3 -m oj limits compute p1 [--reps 5] [--mult 2] [--margin 0.1] [--dry-run]   # từ problems/p1/refs/<lang>/{pass,tle}/*
+python3 -m oj limits show [p1]        # TL mỗi (bài, ngôn ngữ) đang dùng và nguồn của nó
+python3 -m oj limits set p1 java 1500 ; python3 -m oj limits clear p1 [java]
+```
+- Thứ tự ưu tiên: bảng `lang_limits` > `limits:` trong `problem.yaml` > TL của bài × `tl_mult` của ngôn ngữ (chỉ với profile có `tl_lang_fallback`, tức `contest`) > TL của bài (profile nghiên cứu, như trước). Trước đây chính sách `cpu_fixed` của kỳ thi dùng **cùng TL cho mọi ngôn ngữ** (`tl_mult` chỉ nới sandbox).
+- `compute`: mỗi lời giải tham chiếu chạy `--reps` lần trên mọi test với profile chấm; chi phí = median CPU ở test chậm nhất. TL = lời giải đúng chậm nhất × `mult`, nhưng ≥ ×(1 + margin) và ≤ lời giải TLE nhanh nhất / (1 + margin); không tách được thì ưu tiên lời giải đúng và cảnh báo. TL lưu theo đơn vị worker tham chiếu (chia cho hệ số TL của worker đo). Các lần chạy được lưu như một thí nghiệm `limits-<bài>-<thời điểm>`.
+- Mỗi lần chạy ghi `node_id` (`host:boxN`) và TL đã dùng (`extra.tl_ms`, `tl_source`), để so sánh giữa các node và replay đúng ngưỡng.
+- Môi trường chạy tất định hơn: `PYTHONHASHSEED=0` trong box; Java `-Xms = -Xmx`, `-XX:+UseSerialGC`, `-XX:-UsePerfData` (chưa bật chỉ-C1 vì làm chậm vòng lặp nóng).
 
 ## Web và API
 ```bash
@@ -124,7 +137,7 @@ python3 -m oj contest rejudge demo --suspect
 
 ## Kiểm thử
 ```bash
-python3 -m unittest discover -s tests      # 75 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
+python3 -m unittest discover -s tests      # 87 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
 # cùng bộ test trên PostgreSQL (mỗi test một database mới, xoá khi xong):
 podman run -d --name oj-pg-test -e POSTGRES_USER=oj -e POSTGRES_PASSWORD=ojtest -p 127.0.0.1:55432:5432 docker.io/library/postgres:17-alpine
 OJ_TEST_PG=postgresql://oj:ojtest@127.0.0.1:55432/oj .venv/bin/python -m unittest discover -s tests

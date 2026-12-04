@@ -17,7 +17,10 @@ languages:
     version: system
     source_name: Main.java
     compile_cmd: [javac, -nowarn, -d, "{out}", "{src}"]
-    run_cmd: [java, -Xmx768m, -Xss64m, -cp, ., "{main}"]
+    # Deterministic JVM (oj_architecture.md §5): heap fixed (-Xms = -Xmx: no resizing), SerialGC (no parallel GC
+    # threads adding CPU time), no hsperfdata file. C1-only (-XX:TieredStopAtLevel=1) would cut instruction noise
+    # further (2.4% -> 0.11% CV) but slows hot loops; left out of the contest default.
+    run_cmd: [java, -Xms768m, -Xmx768m, -Xss64m, -XX:+UseSerialGC, -XX:-UsePerfData, -cp, ., "{main}"]
     artifacts: ["*.class"]
     procs: 64
     mem_extra_kb: 1048576

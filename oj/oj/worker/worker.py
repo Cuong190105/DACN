@@ -12,6 +12,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from ..config import DATA, profile as load_profile
+from ..core.limits import resolve as resolve_tl
 from ..core.models import JudgeContext, Limits, Problem, RunRecord, RunSpec, Submission, TestCase
 from ..core.problems import check_output, load_problem
 from ..lang.registry import compile_source, load_languages
@@ -73,6 +74,8 @@ class Runner:
         self.backend = get_backend(self.prof["backend"], self.prof)
         self.cpu = self.prof.get("cpu")
         self.perf = bool(self.prof.get("perf", True))
+        from .health import worker_key
+        self.node_id = worker_key(self.prof)
 
     def execute(self, sub: Submission, test: TestCase, problem: Problem, build: dict, limits: Limits, *,
                 rep: int, experiment_id=None, order_idx=0, seed=None, job_id=None, extra=None) -> RunRecord:
@@ -102,7 +105,8 @@ class Runner:
             output_sha1=hashlib.sha1(raw.stdout).hexdigest(), checker_ok=ok,
             hw_before=before, hw_after=smp.result,
             extra={**{k: v for k, v in x.items() if k not in ("cycles", "instructions", "task_clock_ms", "pct_running")},
-                   "stderr_head": raw.stderr_head, "flags": flags, **(extra or {})})
+                   "stderr_head": raw.stderr_head, "flags": flags, **(extra or {})},
+            node_id=self.node_id)
         self.store.add_run(rec, job_id=job_id)
         if self.prof.get("cooldown_s"):
             time.sleep(float(self.prof["cooldown_s"]))
@@ -127,13 +131,19 @@ def judge_submission(store: Store, sub_id: str, profile_name: str = "default", p
     policy = make_policy(policy_name, policy_params)
     # per-worker TL scale from canary calibration (oj.worker.health): a slower worker gets a proportionally larger TL
     scale = float(runner.prof.get("tl_scale", 1.0))
-    scaled = replace(problem, tl_ms=int(round(problem.tl_ms * scale)))
+    # TL for this (problem, language): oj.core.limits.resolve (lang_limits > problem.yaml > multiplier > problem)
+    tl_ms, lang, tl_source = resolve_tl(store, problem, lang, runner.prof)
+    eff_ms = int(round(tl_ms * scale))
+    scaled = replace(problem, tl_ms=eff_ms)
     limits = sandbox_limits(scaled, lang, runner.prof)
     stop_on_fail = bool(runner.prof.get("stop_on_fail", False))
-    run_extra = {"tl_scale": scale} if scale != 1.0 else None
+    # recorded with every run, so that a replay (what-if scoreboard) judges with the same threshold
+    run_extra = {"tl_ms": eff_ms, "tl_source": tl_source, "tl_lang_mult": lang.tl_mult}
+    if scale != 1.0:
+        run_extra["tl_scale"] = scale
     results = []
     for i, test in enumerate(problem.tests):
-        ctx = JudgeContext(problem, test, lang, problem.tl_ms / 1000 * scale)
+        ctx = JudgeContext(problem, test, lang, eff_ms / 1000)
         reps = iter(range(10_000))
         fetch = lambda n: [runner.execute(sub, test, problem, build, limits, rep=next(reps), job_id=job_id,
                                           extra=run_extra) for _ in range(n)]
@@ -144,7 +154,7 @@ def judge_submission(store: Store, sub_id: str, profile_name: str = "default", p
                                 "tl_s": ctx.tl_s, "confidence": d.confidence, "created_at": time.time()}])
         cpu = [r.cpu_s for r in used if r.cpu_s is not None]
         log(f"  {test.id:8s} {d.verdict:4s} runs={len(used)} cpu={'/'.join(f'{c * 1000:.0f}' for c in cpu)}ms "
-            f"TL={problem.tl_ms}ms mem={used[0].mem_peak_kb}KB" + (f" flags={used[0].extra['flags']}" if used[0].extra.get("flags") else ""))
+            f"TL={eff_ms}ms ({tl_source}) mem={used[0].mem_peak_kb}KB" + (f" flags={used[0].extra['flags']}" if used[0].extra.get("flags") else ""))
         results.append({"test": test.id, "verdict": d.verdict, "runs": len(used), "detail": d.detail})
         if stop_on_fail and d.verdict != "AC":
             # ICPC-style: the first failing test decides; the remaining tests are not run

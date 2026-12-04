@@ -17,7 +17,13 @@ SCHEMA = (Path(__file__).parent / "schema.sql").read_text()
 RUN_COLS = ["run_id", "submission_id", "test_id", "rep", "profile", "backend", "experiment_id", "order_idx", "seed",
             "started_at", "wall_s", "cpu_s", "cpu_user_s", "cpu_sys_s", "task_clock_ms", "cycles", "instructions",
             "pct_running", "mem_peak_kb", "exit_code", "signal", "sandbox_status", "oom_killed", "output_sha1",
-            "checker_ok"]
+            "checker_ok", "node_id"]
+
+# Columns added after a table first shipped (CREATE TABLE IF NOT EXISTS leaves existing tables as they were).
+ADDED_COLUMNS = [("jobs", c, d) for c, d in (
+    ("worker_id", "TEXT"), ("lease_until", "REAL"), ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL"),
+    ("user_id", "INTEGER"), ("priority", "INTEGER NOT NULL DEFAULT 0"), ("fair_seq", "INTEGER NOT NULL DEFAULT 0"),
+    ("suspect", "INTEGER NOT NULL DEFAULT 0"))] + [("runs", "node_id", "TEXT")]
 
 
 class Store:
@@ -33,6 +39,9 @@ class Store:
                 with self.db:                                       # one schema creation at a time
                     self.db.execute("SELECT pg_advisory_xact_lock(4242)")
                     self.db.executescript(pg.pg_schema(SCHEMA))
+                    for table, col, decl in ADDED_COLUMNS:
+                        decl = decl.replace("REAL", "DOUBLE PRECISION")
+                        self.db.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {decl}")
             return
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -48,14 +57,11 @@ class Store:
 
     def _migrate(self):
         """Columns added after the first schema (CREATE TABLE IF NOT EXISTS leaves old tables as they were)."""
-        have = {r["name"] for r in self.db.execute("PRAGMA table_info(jobs)")}
         with self.db:
-            for col, decl in (("worker_id", "TEXT"), ("lease_until", "REAL"),
-                              ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL"),
-                              ("user_id", "INTEGER"), ("priority", "INTEGER NOT NULL DEFAULT 0"),
-                              ("fair_seq", "INTEGER NOT NULL DEFAULT 0"), ("suspect", "INTEGER NOT NULL DEFAULT 0")):
+            for table, col, decl in ADDED_COLUMNS:
+                have = {r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")}
                 if col not in have:
-                    self.db.execute(f"ALTER TABLE jobs ADD COLUMN {col} {decl}")
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 
     def close(self):
         self.db.close()
@@ -87,6 +93,24 @@ class Store:
             self.db.execute(f"{verb} INTO submissions VALUES (?,?,?,?,?,?,?,?,?)",
                             (s.id, s.problem_id, s.language_id, s.source_sha1, s.source_path, s.label,
                              s.expected_class, s.note, time.time()))
+
+    # ---- time limits per (problem, language) --------------------------------------------------
+    def set_lang_limit(self, problem_id: str, language_id: str, tl_ms: int, method: str, margin: float | None = None,
+                       details: dict | None = None):
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO lang_limits VALUES (?,?,?,?,?,?,?)",
+                            (problem_id, language_id, int(tl_ms), method, margin, json.dumps(details or {}), time.time()))
+
+    def lang_limit(self, problem_id: str, language_id: str) -> dict | None:
+        r = self.db.execute("SELECT * FROM lang_limits WHERE problem_id=? AND language_id=?",
+                            (problem_id, language_id)).fetchone()
+        return dict(r) if r else None
+
+    def lang_limits(self, problem_id: str | None = None) -> list[dict]:
+        q, a = "SELECT * FROM lang_limits", []
+        if problem_id:
+            q, a = q + " WHERE problem_id=?", [problem_id]
+        return [dict(r) for r in self.db.execute(q + " ORDER BY problem_id, language_id", a)]
 
     def put_source(self, sha1: str, content: str):
         with self.db:
@@ -220,8 +244,10 @@ class Store:
         d = {c: r[c] for c in RUN_COLS}
         d["oom_killed"] = bool(d["oom_killed"])
         d["checker_ok"] = None if d["checker_ok"] is None else bool(d["checker_ok"])
+        node = d.pop("node_id")
         return RunRecord(**d, hw_before=json.loads(r["hw_before_json"] or "{}"),
-                         hw_after=json.loads(r["hw_after_json"] or "{}"), extra=json.loads(r["extra_json"] or "{}"))
+                         hw_after=json.loads(r["hw_after_json"] or "{}"), extra=json.loads(r["extra_json"] or "{}"),
+                         node_id=node)
 
     def runs(self, experiment_id=None, submission_id=None, test_id=None, profile=None, job_id=None) -> list[RunRecord]:
         q, a = "SELECT * FROM runs WHERE 1=1", []

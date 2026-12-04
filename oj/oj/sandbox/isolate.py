@@ -28,7 +28,9 @@ from ..core.models import RawRun, RunSpec
 from ..measure.isolate_meta import parse_meta, to_fields
 from ..measure.perf import parse_perf_file, perf_prefix
 
-BOX_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8"}
+# PYTHONHASHSEED=0: str/bytes hashing (set and dict layout, set iteration order) is the same on every run;
+# with the default random seed a set-heavy program changes speed and even output order between runs.
+BOX_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "PYTHONHASHSEED": "0"}
 MOUNTS = ["--dir=/etc/alternatives"]
 INIT_WAIT_S = 120     # > the longest sandbox wall limit, so an orphaned run always ends first
 
