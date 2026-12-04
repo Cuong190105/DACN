@@ -1,18 +1,88 @@
 """isolate v2 (cgroup v2) backend. Lessons from oj_context.md §11:
 - perf must run INSIDE the box (isolate is setuid root; perf outside only counts isolate itself),
   with --dir=/sys so it finds the hybrid cpu_core PMU.
-- /etc is not mounted: resolve /usr/bin/java -> /etc/alternatives/... with realpath.
-- CPU placement comes from the box cgroup cpuset (boxN.cpus); taskset outside is overridden."""
+- /etc is not mounted. Toolchain symlinks (/usr/bin/ld, /usr/bin/java -> /etc/alternatives/...) need
+  /etc/alternatives, which is mounted read-only (it holds symlinks only, no configuration or secrets).
+- CPU placement comes from the box cgroup cpuset (boxN.cpus); taskset outside is overridden.
+
+Hardening (deployment with untrusted users):
+- The worker's environment is NOT passed into the box (it may hold database URLs or cloud keys):
+  only BOX_ENV is set.
+- --fsize bounds every file the program writes, and stdout is read back with a cap.
+- Compilation runs in its own box with memory, time, process and file-size limits.
+- A box is used by one worker at a time: an flock on data/locks/box-N.lock, taken for the
+  backend's lifetime, refuses a second worker on the same box (`--cleanup` would wipe its run)."""
 from __future__ import annotations
 
+import fcntl
+import glob
 import os
 import shutil
 import subprocess
 import tempfile
+import time
+from dataclasses import dataclass
 
+from ..config import DATA
 from ..core.models import RawRun, RunSpec
 from ..measure.isolate_meta import parse_meta, to_fields
 from ..measure.perf import parse_perf_file, perf_prefix
+
+BOX_ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8"}
+MOUNTS = ["--dir=/etc/alternatives"]
+INIT_WAIT_S = 120     # > the longest sandbox wall limit, so an orphaned run always ends first
+
+
+def _env_args() -> list[str]:
+    return [f"-E{k}={v}" for k, v in BOX_ENV.items()]
+
+
+def read_capped(path: str, cap: int) -> bytes:
+    try:
+        with open(path, "rb") as f:
+            return f.read(cap)
+    except OSError:
+        return b""
+
+
+class BoxLock:
+    """Exclusive, process-lifetime lock on one isolate box."""
+
+    def __init__(self, box: int):
+        d = DATA / "locks"
+        d.mkdir(parents=True, exist_ok=True)
+        self.path = d / f"box-{box}.lock"
+        self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            os.close(self.fd)
+            raise RuntimeError(f"isolate box {box} is in use by another worker ({self.path})") from None
+        os.ftruncate(self.fd, 0)
+        os.write(self.fd, str(os.getpid()).encode())
+
+    def release(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+
+_LOCKS: dict[int, BoxLock] = {}
+
+
+def lock_box(box: int) -> None:
+    """Idempotent within a process (the worker and the compiler of one process share a lock per box)."""
+    if box not in _LOCKS:
+        _LOCKS[box] = BoxLock(box)
+
+
+@dataclass
+class CompileResult:
+    ok: bool
+    log: str
+    time_s: float | None
+    status: str | None           # isolate status: None = OK, RE/SG/TO/XX
+    oom_killed: bool
 
 
 class IsolateBackend:
@@ -21,6 +91,7 @@ class IsolateBackend:
     def __init__(self, box: int = 1):
         self.box = box
         self.base = ["isolate", "--cg", "-b", str(box)]
+        lock_box(box)
 
     def _resolve(self, cmd: list[str]) -> list[str]:
         c0 = cmd[0]
@@ -30,12 +101,24 @@ class IsolateBackend:
             c0 = os.path.realpath(c0)
         return [c0] + cmd[1:]
 
-    def run(self, spec: RunSpec, perf: bool = True) -> RawRun:
+    def _init(self, wait_s: float = INIT_WAIT_S) -> str:
+        """If a previous worker on this box was killed, its `isolate --run` child survives (setuid: the kernel
+        drops PR_SET_PDEATHSIG on exec) and holds the box until its own wall limit; wait for it."""
+        t0 = time.monotonic()
+        while True:
+            subprocess.run(self.base + ["--cleanup"], capture_output=True)
+            init = subprocess.run(self.base + ["--init"], capture_output=True, text=True)
+            if init.returncode == 0:
+                return init.stdout.strip() + "/box"
+            if "in use" not in init.stderr or time.monotonic() - t0 > wait_s:
+                raise RuntimeError(f"isolate --init failed: {init.stderr.strip()[:300]}")
+            time.sleep(0.5)
+
+    def _cleanup(self):
         subprocess.run(self.base + ["--cleanup"], capture_output=True)
-        init = subprocess.run(self.base + ["--init"], capture_output=True, text=True)
-        if init.returncode != 0:
-            raise RuntimeError(f"isolate --init failed: {init.stderr.strip()[:300]}")
-        boxdir = init.stdout.strip() + "/box"
+
+    def run(self, spec: RunSpec, perf: bool = True) -> RawRun:
+        boxdir = self._init()
         fd, meta = tempfile.mkstemp(suffix=".meta")
         os.close(fd)
         try:
@@ -48,9 +131,11 @@ class IsolateBackend:
                 cmd = perf_prefix("perf.txt") + cmd
             lim = spec.limits
             procs = lim.procs + 2 if perf else lim.procs     # perf itself forks the program
-            iso = self.base + ["-M", meta, "--dir=/sys", "--full-env", f"-p{procs}",
+            iso = self.base + ["-M", meta, *MOUNTS, *_env_args(), f"-p{procs}",
                                "-t", f"{lim.time_s:.3f}", "-w", f"{lim.wall_s:.3f}", f"--cg-mem={lim.mem_kb}",
-                               "--stdout=out.txt", "--stderr=err.txt"]
+                               f"--fsize={lim.fsize_kb}", "--stdout=out.txt", "--stderr=err.txt"]
+            if perf:
+                iso.append("--dir=/sys")     # hybrid PMU lookup; only when counters are wanted
             if spec.stdin_path:
                 iso.append("--stdin=in.txt")
             p = subprocess.run(iso + ["--run", "--"] + cmd, capture_output=True, text=True,
@@ -58,14 +143,57 @@ class IsolateBackend:
             if p.returncode == 2:
                 raise RuntimeError(f"isolate internal error: {p.stderr.strip()[:300]}")
             m = parse_meta(meta)
-            read = lambda n: open(os.path.join(boxdir, n), "rb").read() if os.path.exists(os.path.join(boxdir, n)) else b""
             extra: dict = {"isolate_meta": m, "box": self.box}
             if perf:
                 extra.update(parse_perf_file(os.path.join(boxdir, "perf.txt")))
             f = to_fields(m)
-            return RawRun(stdout=read("out.txt"), stderr_head=read("err.txt")[:500].decode(errors="replace"),
+            out = os.path.join(boxdir, "out.txt")
+            # CPython ignores SIGXFSZ (the write fails with EFBIG and the program exits non-zero),
+            # so the output limit is also detected by the size of stdout itself
+            if os.path.exists(out) and os.path.getsize(out) >= lim.fsize_kb * 1024:
+                extra["output_limit"] = True
+            return RawRun(stdout=read_capped(out, lim.fsize_kb * 1024),
+                          stderr_head=read_capped(os.path.join(boxdir, "err.txt"), 500).decode(errors="replace"),
                           extra=extra, **f)
         finally:
-            subprocess.run(self.base + ["--cleanup"], capture_output=True)
+            self._cleanup()
+            if os.path.exists(meta):
+                os.remove(meta)
+
+    def compile(self, cmd: list[str], src_files: dict[str, str], artifacts: tuple[str, ...], out_dir: str, *,
+                mem_kb: int, procs: int, time_s: float = 30, wall_s: float = 60, fsize_kb: int = 262144,
+                log_cap: int = 4000) -> CompileResult:
+        """Runs `cmd` (paths relative to the box) on the given sources inside the box and copies the files
+        matching `artifacts` to out_dir. Only the compiler's own output is returned as log."""
+        boxdir = self._init()
+        fd, meta = tempfile.mkstemp(suffix=".meta")
+        os.close(fd)
+        try:
+            for name, src in src_files.items():
+                shutil.copy(src, os.path.join(boxdir, name))
+            iso = self.base + ["-M", meta, *MOUNTS, *_env_args(), f"-p{procs}", "-t", f"{time_s:.3f}",
+                               "-w", f"{wall_s:.3f}", f"--cg-mem={mem_kb}", f"--fsize={fsize_kb}",
+                               "--stdout=compile.log", "--stderr-to-stdout"]
+            p = subprocess.run(iso + ["--run", "--"] + self._resolve(list(cmd)), capture_output=True, text=True,
+                               timeout=wall_s * 2 + 30)
+            if p.returncode == 2:
+                raise RuntimeError(f"isolate internal error: {p.stderr.strip()[:300]}")
+            m = parse_meta(meta)
+            raw = read_capped(os.path.join(boxdir, "compile.log"), 1 << 20).decode(errors="replace")
+            f = to_fields(m)
+            ok = f["sandbox_status"] is None and f["exit_code"] == 0
+            if not ok:
+                why = ("compiler exceeded the memory limit" if f["oom_killed"] else
+                       "compilation timed out" if f["sandbox_status"] == "TO" else
+                       "compiler output exceeded the file-size limit" if f["signal"] == 25 else None)
+                if why:
+                    raw += f"\n[{why}]"
+            os.makedirs(out_dir, exist_ok=True)
+            for pat in artifacts if ok else ():
+                for a in glob.glob(os.path.join(boxdir, pat)):
+                    shutil.copy(a, os.path.join(out_dir, os.path.basename(a)))
+            return CompileResult(ok, raw[-log_cap:], f["cpu_s"], f["sandbox_status"], f["oom_killed"])
+        finally:
+            self._cleanup()
             if os.path.exists(meta):
                 os.remove(meta)

@@ -28,7 +28,7 @@ def judge_test(policy, ctx: JudgeContext, fetch: Fetch, budget: int = 50) -> tup
     return d, runs
 
 
-ORDER = ("AC", "WA", "TLE", "MLE", "RE")
+ORDER = ("AC", "WA", "TLE", "MLE", "OLE", "RE")
 
 
 def submission_verdict(test_verdicts: list[str]) -> str:

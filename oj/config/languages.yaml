@@ -1,4 +1,5 @@
 # Language registry. {src} = saved source file, {out} = build dir, {main} = main class / file.
+# Compilation runs inside an isolate box (relative paths there); compile_mem_kb / compile_procs bound it.
 # Java: fixed -Xmx (as OJs do), otherwise the JVM sizes its heap from the cgroup memory limit,
 # which made java_alloc 440-470 ms vs ~310 ms (oj_context.md §11). -p must allow JVM threads.
 languages:
@@ -20,6 +21,8 @@ languages:
     artifacts: ["*.class"]
     procs: 64
     mem_extra_kb: 1048576
+    compile_mem_kb: 2097152     # javac is a JVM: heap sized from the cgroup limit, many threads
+    compile_procs: 64
     tl_mult: 2.0
   py:
     name: Python 3

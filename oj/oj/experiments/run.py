@@ -12,7 +12,7 @@ from ..core.problems import load_problem
 from ..lang.registry import load_languages
 from ..measure.hwstate import NO_TURBO, cool_down, msr_reader, rd, set_no_turbo
 from ..store.db import Store
-from ..worker.worker import Runner, ensure_build, sandbox_limits
+from ..worker.worker import Runner, compile_box_for, ensure_build, sandbox_limits
 from .plan import Plan, segment_order, select
 
 
@@ -31,8 +31,9 @@ def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> N
     langs = load_languages()
     subs = [store.submission(s) for s in select([s.id for s in store.submissions()], plan.submissions)]
     items = []
+    cbox = compile_box_for(load_profile(plan.segments[0]))
     for sub in subs:
-        b = ensure_build(store, sub, langs)
+        b = ensure_build(store, sub, langs, cbox)
         if not b["ok"]:
             raise RuntimeError(f"{sub.id} does not compile:\n{b['log'][-800:]}")
         prob = load_problem(sub.problem_id)

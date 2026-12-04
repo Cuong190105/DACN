@@ -22,6 +22,7 @@ class Problem:
     ml_kb: int
     checker: str = "tokens"
     tests: tuple[TestCase, ...] = ()
+    ol_kb: int = 65536          # output limit: any file the program writes (stdout included)
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,8 @@ class Language:
     mem_extra_kb: int = 0       # sandbox headroom (JVM reserves more than it uses)
     runtime_flags: tuple[str, ...] = ()
     tl_mult: float = 1.0        # hand-set multiplier for the cpu_lang_mult baseline
+    compile_mem_kb: int = 1048576   # limits of the compile box (compilers run on untrusted input)
+    compile_procs: int = 32
 
 
 @dataclass(frozen=True)
@@ -47,6 +50,7 @@ class Limits:
     wall_s: float
     mem_kb: int
     procs: int
+    fsize_kb: int = 65536       # isolate --fsize: larger writes get SIGXFSZ (verdict OLE)
 
 
 @dataclass(frozen=True)
@@ -145,7 +149,7 @@ class JudgeContext:
     ref: dict | None = None     # per-measure reference medians of this (submission, test), for tl_mode=rel
 
 
-VERDICTS = ("AC", "WA", "TLE", "MLE", "RE")
+VERDICTS = ("AC", "WA", "TLE", "MLE", "OLE", "RE")
 
 
 @dataclass

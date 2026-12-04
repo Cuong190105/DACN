@@ -30,6 +30,30 @@ python3 -m oj analyze --experiment pilot-20261203 --profile turbo --tl rel --r 0
 python3 -m unittest discover -s tests
 ```
 
+## Chế độ contest và chạy nhiều worker
+Profile `contest` (`config/profiles.yaml`): dừng ở test sai đầu tiên (các test còn lại là `SKIPPED`), sandbox giết bài ở 1.1 × TL + 0.2 s (các profile nghiên cứu cho chạy tới 3 × TL + 1 s để đo chi phí thật), không dùng perf, không chạy thread lấy mẫu phần cứng.
+```bash
+python3 -m oj submit p1 cpp sol.cpp --profile contest
+python3 -m oj worker --box 1 --cpu 2 --id w1 &      # mỗi worker một box (và một core); box compile = box + 100
+python3 -m oj worker --box 2 --cpu 4 --id w2 &
+```
+- **Lease:** worker giữ job bằng lease (mặc định 60 s, gia hạn mỗi 20 s từ một thread riêng). Worker chết thì job được worker khác chấm lại; job làm hỏng worker quá `--max-attempts` lần (mặc định 3) bị đánh dấu `error`. Worker mất lease thì kết quả của nó bị bỏ qua.
+- **Khoá box:** `data/locks/box-N.lock` (flock). Worker thứ hai trên cùng box bị từ chối ngay khi khởi động.
+- Worker bị kill thì tiến trình `isolate --run` con vẫn chạy tới hết giới hạn thời gian (isolate là setuid nên kernel bỏ PDEATHSIG); `--init` đợi tối đa 120 s cho box trống.
+- SQLite ở chế độ WAL: lệnh đọc (`status`, web sau này) không chặn worker.
+
+## Bảo mật sandbox
+- **Compile trong isolate** (box riêng), có giới hạn bộ nhớ (`compile_mem_kb`: C++ 1 GB, Java 2 GB), số tiến trình, 30 s CPU / 60 s wall, kích thước file 256 MB. `#include "/etc/passwd"` không đọc được file của máy chấm; `#include "/dev/zero"` bị cgroup kill.
+- **Không truyền biến môi trường của worker** vào box (bỏ `--full-env`): chỉ có `PATH`, `HOME=/tmp`, `LANG=C.UTF-8`. Chỉ mount thêm `/etc/alternatives` (chỉ chứa symlink của toolchain) và `/sys` khi bật perf.
+- **Giới hạn output** (`ol_kb` trong `problem.yaml`, mặc định 64 MB) bằng `--fsize`; stdout được đọc lại có giới hạn. Vượt giới hạn → verdict **OLE** (nhận cả SIGXFSZ của C++ và lỗi EFBIG của Python, vì CPython bỏ qua SIGXFSZ).
+- Mạng: tắt (mặc định của isolate, có test kiểm tra).
+- **Worker không cần root:** `oj hwd` là daemon chạy bằng root, chỉ trả lời hai câu hỏi đọc (MSR 0x64F của một CPU, năng lượng RAPL) qua Unix socket (0660, nhóm `oj`). Xem `scripts/oj-hwd.service`. Không có daemon thì sampler bỏ qua các số đo đó.
+
+## Kiểm thử
+```bash
+python3 -m unittest discover -s tests      # 41 test; test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
+```
+
 ## Chính sách (`verdict/policies`)
 | tên | quy tắc | tham số chính |
 |---|---|---|
@@ -48,4 +72,5 @@ Với mỗi (bài nộp, test, profile), các lần chạy được duyệt theo
 - `lang_calibrated` (P5): hệ số theo ngôn ngữ, hoặc theo loại tải (pilot H4), chọn từ dữ liệu.
 - Oracle ở chế độ `abs` hiện dùng median CPU của profile tham chiếu; quy đổi giữa các cấu hình (§7 của kiến trúc) chưa có.
 - `measure/cgroup.py`: chưa cần, vì `cg-mem` lấy từ meta của isolate.
-- Web/API (P6).
+- Web/API (P6), người dùng, kỳ thi, bảng xếp hạng.
+- Hàng đợi công bằng theo người dùng; phiên bản hoá bài toán (hash của test) để chấm lại tái hiện được.

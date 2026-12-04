@@ -24,13 +24,24 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.path, timeout=30)
         self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA journal_mode=WAL")     # readers (status, web) do not block the workers
         self.db.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self):
+        """Columns added after the first schema (CREATE TABLE IF NOT EXISTS leaves old tables as they were)."""
+        have = {r["name"] for r in self.db.execute("PRAGMA table_info(jobs)")}
+        with self.db:
+            for col, decl in (("worker_id", "TEXT"), ("lease_until", "REAL"),
+                              ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL")):
+                if col not in have:
+                    self.db.execute(f"ALTER TABLE jobs ADD COLUMN {col} {decl}")
 
     def close(self):
         self.db.close()
         # when run with sudo (MSR, no_turbo), hand the database back to the invoking user
         if os.geteuid() == 0 and os.environ.get("SUDO_UID"):
-            for f in (self.path, Path(str(self.path) + "-journal")):
+            for f in (self.path, *(Path(str(self.path) + x) for x in ("-journal", "-wal", "-shm"))):
                 if f.exists():
                     os.chown(f, int(os.environ["SUDO_UID"]), int(os.environ["SUDO_GID"]))
 
@@ -83,19 +94,55 @@ class Store:
                                 (sid, profile, policy, json.dumps(params or {}), time.time()))
             return c.lastrowid
 
-    def claim_job(self) -> dict | None:
-        """Atomically take the oldest queued job (single machine, but safe with several workers)."""
-        with self.db:
-            r = self.db.execute("SELECT * FROM jobs WHERE status='queued' ORDER BY id LIMIT 1").fetchone()
-            if not r:
-                return None
-            n = self.db.execute("UPDATE jobs SET status='running' WHERE id=? AND status='queued'", (r["id"],)).rowcount
-            return dict(r) if n else None
+    def claim_job(self, worker_id: str = "local", lease_s: float = 60, max_attempts: int = 3,
+                  now: float | None = None) -> dict | None:
+        """Atomically take the oldest queued job, or a running one whose lease expired (its worker died).
+        A job whose lease expired `max_attempts` times is failed instead of retried forever (a submission
+        that crashes the worker must not take the queue down with it)."""
+        while True:
+            t = time.time() if now is None else now
+            self.db.execute("BEGIN IMMEDIATE")      # write lock first: two workers cannot pick the same row
+            try:
+                r = self.db.execute("SELECT * FROM jobs WHERE status='queued' OR (status='running' AND lease_until < ?) "
+                                    "ORDER BY id LIMIT 1", (t,)).fetchone()
+                if not r:
+                    self.db.execute("COMMIT")
+                    return None
+                if r["attempts"] >= max_attempts:
+                    self.db.execute("UPDATE jobs SET status='error', error=?, finished_at=? WHERE id=?",
+                                    (f"lease expired {r['attempts']} times (worker {r['worker_id']} lost)", t, r["id"]))
+                    self.db.execute("COMMIT")
+                    continue
+                self.db.execute("UPDATE jobs SET status='running', worker_id=?, lease_until=?, attempts=attempts+1, "
+                                "started_at=? WHERE id=?", (worker_id, t + lease_s, t, r["id"]))
+                self.db.execute("COMMIT")
+                return dict(self.db.execute("SELECT * FROM jobs WHERE id=?", (r["id"],)).fetchone())
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                raise
 
-    def finish_job(self, jid, verdict=None, error=None):
+    def start_job(self, jid: int, worker_id: str = "cli", lease_s: float = 3600) -> bool:
+        """Take one specific queued job (oj judge runs the job it just created, not the oldest one)."""
+        t = time.time()
         with self.db:
-            self.db.execute("UPDATE jobs SET status=?, verdict=?, error=?, finished_at=? WHERE id=?",
-                            ("error" if error else "done", verdict, error, time.time(), jid))
+            return self.db.execute("UPDATE jobs SET status='running', worker_id=?, lease_until=?, attempts=attempts+1, "
+                                   "started_at=? WHERE id=? AND status='queued'", (worker_id, t + lease_s, t, jid)).rowcount == 1
+
+    def heartbeat(self, jid: int, worker_id: str, lease_s: float = 60) -> bool:
+        """Extends the lease. False = the job is no longer ours (lease expired and another worker took it)."""
+        with self.db:
+            return self.db.execute("UPDATE jobs SET lease_until=? WHERE id=? AND worker_id=? AND status='running'",
+                                   (time.time() + lease_s, jid, worker_id)).rowcount == 1
+
+    def finish_job(self, jid, verdict=None, error=None, worker_id: str | None = None) -> bool:
+        """With worker_id, only the current owner can finish the job (a worker that lost its lease is ignored)."""
+        q = "UPDATE jobs SET status=?, verdict=?, error=?, finished_at=?, lease_until=NULL WHERE id=? AND status='running'"
+        a = ["error" if error else "done", verdict, error, time.time(), jid]
+        if worker_id is not None:
+            q += " AND worker_id=?"
+            a.append(worker_id)
+        with self.db:
+            return self.db.execute(q, a).rowcount == 1
 
     def jobs(self, limit=50):
         return [dict(r) for r in self.db.execute("SELECT * FROM jobs ORDER BY id DESC LIMIT ?", (limit,))]

@@ -45,3 +45,15 @@ profiles:
     cooldown_s: 0
     perf: true
     sample_ms: 50
+  contest:          # production judging (ICPC-style). Fixed frequency recommended (oj_context.md §12-14:
+                    # turbo off + 1 run beats turbo on + median of 5); no_turbo is checked, not set.
+    backend: isolate
+    box: 1          # per worker: oj worker --box N --cpu M (compile box defaults to N + 100)
+    cpu: 2
+    expect_no_turbo: 1
+    stop_on_fail: true          # first failing test decides; the rest are SKIPPED
+    sandbox_time_factor: 1.1    # kill just past TL (research profiles: 3 x TL + 1 s)
+    sandbox_time_pad_s: 0.2
+    perf: false                 # no counters, no /sys in the box
+    sample: false               # no sampler thread (hw state before the run is still recorded)
+    cooldown_s: 0

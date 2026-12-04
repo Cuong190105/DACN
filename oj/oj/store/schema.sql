@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS builds (
 CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL, profile TEXT, policy TEXT,
     policy_params_json TEXT, status TEXT NOT NULL DEFAULT 'queued',   -- queued/running/done/error
-    verdict TEXT, error TEXT, created_at REAL, finished_at REAL
+    verdict TEXT, error TEXT, created_at REAL, finished_at REAL,
+    worker_id TEXT, lease_until REAL, attempts INTEGER NOT NULL DEFAULT 0, started_at REAL
 );
 -- Append-only: every run is kept, verdicts are recomputed from these rows.
 CREATE TABLE IF NOT EXISTS runs (

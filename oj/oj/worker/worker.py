@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import socket
+import threading
 import time
 import uuid
 
@@ -17,21 +19,36 @@ from ..store.db import Store
 from ..verdict.engine import judge_test, submission_verdict
 from ..verdict.policies import make_policy
 
-SANDBOX_TIME_FACTOR = 3.0   # sandbox limit = 3 x the verdict threshold, so slow runs are still measured
+SANDBOX_TIME_FACTOR = 3.0   # research default: sandbox limit = 3 x the verdict threshold, so slow runs are measured
+SANDBOX_TIME_PAD_S = 1.0
 
 
-def sandbox_limits(problem: Problem, lang) -> Limits:
-    t = problem.tl_ms / 1000 * max(1.0, lang.tl_mult) * SANDBOX_TIME_FACTOR + 1.0
-    return Limits(time_s=t, wall_s=2 * t + 2, mem_kb=problem.ml_kb * 2 + lang.mem_extra_kb, procs=lang.procs)
+def sandbox_limits(problem: Problem, lang, prof: dict | None = None) -> Limits:
+    """Research profiles let a slow run finish (3 x TL + 1 s) to measure its real cost. A contest profile
+    (sandbox_time_factor ~1.1) kills it just past the threshold: a TLE then costs ~TL, not 3 x TL."""
+    prof = prof or {}
+    factor = float(prof.get("sandbox_time_factor", SANDBOX_TIME_FACTOR))
+    pad = float(prof.get("sandbox_time_pad_s", SANDBOX_TIME_PAD_S))
+    t = problem.tl_ms / 1000 * max(1.0, lang.tl_mult) * factor + pad
+    return Limits(time_s=t, wall_s=2 * t + 2, mem_kb=problem.ml_kb * 2 + lang.mem_extra_kb, procs=lang.procs,
+                  fsize_kb=problem.ol_kb)
 
 
-def ensure_build(store: Store, sub: Submission, langs) -> dict:
+def compile_box_for(prof: dict) -> int | None:
+    """Box used to compile: profile `compile_box`, else run box + 100. The direct backend (measurement
+    only, trusted sources) compiles on the host."""
+    if prof.get("backend") != "isolate":
+        return None
+    return int(prof.get("compile_box", int(prof.get("box", 1)) + 100))
+
+
+def ensure_build(store: Store, sub: Submission, langs, compile_box: int | None = None) -> dict:
     b = store.build(sub.id)
     if b:
         return b
     lang = langs[sub.language_id]
     bdir = str(DATA / "builds" / sub.id)
-    res = compile_source(lang, sub.source_path, bdir)
+    res = compile_source(lang, sub.source_path, bdir, compile_box)
     store.save_build(sub.id, res.ok, bdir, res.compile_s, res.log, res.files, list(res.cmd))
     return store.build(sub.id)
 
@@ -39,9 +56,9 @@ def ensure_build(store: Store, sub: Submission, langs) -> dict:
 class Runner:
     """Executes RunSpecs for one profile and turns RawRuns into RunRecords."""
 
-    def __init__(self, store: Store, profile_name: str):
+    def __init__(self, store: Store, profile_name: str, overrides: dict | None = None):
         self.store = store
-        self.prof = load_profile(profile_name)
+        self.prof = {**load_profile(profile_name), **(overrides or {})}
         self.backend = get_backend(self.prof["backend"], self.prof)
         self.cpu = self.prof.get("cpu")
         self.perf = bool(self.prof.get("perf", True))
@@ -55,7 +72,8 @@ class Runner:
         flags = []
         if exp_nt is not None and before.get("no_turbo") is not None and before["no_turbo"] != exp_nt:
             flags.append("turbo_mismatch")
-        smp = Sampler(self.cpu, float(self.prof.get("sample_ms", 50)) / 1000)
+        # sample: false (contest profiles) skips the sampler thread; hw_before is still recorded
+        smp = Sampler(self.cpu if self.prof.get("sample", True) else None, float(self.prof.get("sample_ms", 50)) / 1000)
         t0 = time.time()
         with smp:
             raw = self.backend.run(spec, self.perf)
@@ -81,22 +99,25 @@ class Runner:
 
 
 def judge_submission(store: Store, sub_id: str, profile_name: str = "default", policy_name: str = "cpu_fixed",
-                     policy_params: dict | None = None, job_id: int | None = None, log=print) -> dict:
+                     policy_params: dict | None = None, job_id: int | None = None, log=print,
+                     overrides: dict | None = None) -> dict:
+    """overrides: per-worker profile keys (box, cpu, compile_box), so N workers share one profile."""
     langs = load_languages()
     sub = store.submission(sub_id)
     if sub is None:
         raise KeyError(f"no submission {sub_id!r}")
     problem = load_problem(sub.problem_id)
     lang = langs[sub.language_id]
-    build = ensure_build(store, sub, langs)
+    runner = Runner(store, profile_name, overrides)
+    build = ensure_build(store, sub, langs, compile_box_for(runner.prof))
     if not build["ok"]:
         log(f"{sub.id}: compile error\n{build['log'][-1500:]}")
-        return {"verdict": "CE", "tests": []}
+        return {"verdict": "CE", "tests": [], "compile_log": build["log"]}
     policy = make_policy(policy_name, policy_params)
-    runner = Runner(store, profile_name)
-    limits = sandbox_limits(problem, lang)
+    limits = sandbox_limits(problem, lang, runner.prof)
+    stop_on_fail = bool(runner.prof.get("stop_on_fail", False))
     results = []
-    for test in problem.tests:
+    for i, test in enumerate(problem.tests):
         ctx = JudgeContext(problem, test, lang, problem.tl_ms / 1000)
         reps = iter(range(10_000))
         fetch = lambda n: [runner.execute(sub, test, problem, build, limits, rep=next(reps), job_id=job_id)
@@ -110,28 +131,80 @@ def judge_submission(store: Store, sub_id: str, profile_name: str = "default", p
         log(f"  {test.id:8s} {d.verdict:4s} runs={len(used)} cpu={'/'.join(f'{c * 1000:.0f}' for c in cpu)}ms "
             f"TL={problem.tl_ms}ms mem={used[0].mem_peak_kb}KB" + (f" flags={used[0].extra['flags']}" if used[0].extra.get("flags") else ""))
         results.append({"test": test.id, "verdict": d.verdict, "runs": len(used), "detail": d.detail})
-    v = submission_verdict([r["verdict"] for r in results])
+        if stop_on_fail and d.verdict != "AC":
+            # ICPC-style: the first failing test decides; the remaining tests are not run
+            results += [{"test": t.id, "verdict": "SKIPPED", "runs": 0, "detail": {}} for t in problem.tests[i + 1:]]
+            break
+    v = submission_verdict([r["verdict"] for r in results if r["verdict"] != "SKIPPED"])
     return {"verdict": v, "tests": results}
 
 
-def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print):
-    """Process queued jobs (single worker by design: concurrency is itself a noise factor)."""
+class Heartbeat:
+    """Extends the job lease from a background thread (own DB connection) while the job is judged, so a
+    long compile or a slow test does not let the lease expire. `lost` is set if another worker took over."""
+
+    def __init__(self, db_path, jid: int, worker_id: str, lease_s: float):
+        self.args = (db_path, jid, worker_id, lease_s)
+        self.stop, self.lost = threading.Event(), False
+        self.th = threading.Thread(target=self._loop, daemon=True)
+
+    def _loop(self):
+        db_path, jid, wid, lease_s = self.args
+        st = Store(db_path)
+        try:
+            while not self.stop.wait(lease_s / 3):
+                if not st.heartbeat(jid, wid, lease_s):
+                    self.lost = True
+                    return
+        finally:
+            st.db.close()
+
+    def __enter__(self):
+        self.th.start()
+        return self
+
+    def __exit__(self, *exc):
+        self.stop.set()
+        self.th.join()
+        return False
+
+
+def default_worker_id(box: int | None) -> str:
+    return f"{socket.gethostname()}:{os.getpid()}" + (f":box{box}" if box is not None else "")
+
+
+def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worker_id: str | None = None,
+         overrides: dict | None = None, lease_s: float = 60, max_attempts: int = 3):
+    """Process queued jobs. Several workers may share the database, each with its own box (and CPU):
+    concurrency on one machine is itself a noise factor, so research runs keep one worker."""
+    overrides = overrides or {}
+    wid = worker_id or default_worker_id(overrides.get("box"))
+    if overrides.get("box") is not None:      # take the box locks now: a clash fails at start, not mid-job
+        from ..sandbox.isolate import lock_box
+        lock_box(int(overrides["box"]))
+        lock_box(int(overrides.get("compile_box", int(overrides["box"]) + 100)))
+    log(f"worker {wid} started" + (f" ({overrides})" if overrides else ""))
     while True:
-        job = store.claim_job()
+        job = store.claim_job(wid, lease_s, max_attempts)
         if job is None:
             if once:
                 return
             time.sleep(poll_s)
             continue
-        log(f"job {job['id']}: {job['submission_id']} profile={job['profile']} policy={job['policy']}")
-        try:
-            r = judge_submission(store, job["submission_id"], job["profile"], job["policy"],
-                                 json.loads(job["policy_params_json"] or "{}"), job_id=job["id"], log=log)
-            store.finish_job(job["id"], verdict=r["verdict"])
-            log(f"job {job['id']}: {r['verdict']}")
-        except Exception as e:  # keep the worker alive; the job records the error
-            store.finish_job(job["id"], error=repr(e))
-            log(f"job {job['id']}: ERROR {e!r}")
+        log(f"job {job['id']}: {job['submission_id']} profile={job['profile']} policy={job['policy']} "
+            f"attempt={job['attempts']}")
+        with Heartbeat(store.path, job["id"], wid, lease_s) as hb:
+            try:
+                r = judge_submission(store, job["submission_id"], job["profile"], job["policy"],
+                                     json.loads(job["policy_params_json"] or "{}"), job_id=job["id"], log=log,
+                                     overrides=overrides)
+                verdict, error = r["verdict"], None
+            except Exception as e:  # keep the worker alive; the job records the error
+                verdict, error = None, repr(e)
+        if hb.lost or not store.finish_job(job["id"], verdict=verdict, error=error, worker_id=wid):
+            log(f"job {job['id']}: lease lost, result discarded (another worker owns it)")
+        else:
+            log(f"job {job['id']}: {verdict or 'ERROR ' + str(error)}")
 
 
 def file_sha1(path: str) -> str:

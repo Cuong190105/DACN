@@ -9,6 +9,8 @@ from typing import Callable, Protocol
 
 from ..core.models import Decision, JudgeContext, RunRecord
 
+SIGXFSZ = 25    # sent by the kernel when a write exceeds the sandbox file-size limit (isolate --fsize)
+
 
 class Policy(Protocol):
     name: str
@@ -24,6 +26,8 @@ def hard_outcome(run: RunRecord, ctx: JudgeContext) -> str | None:
         raise RuntimeError(f"sandbox internal error in run {run.run_id}")
     if run.sandbox_status == "TO":
         return "TLE"
+    if run.signal == SIGXFSZ or (run.extra or {}).get("output_limit"):
+        return "OLE"
     if run.oom_killed or (run.mem_peak_kb is not None and run.mem_peak_kb > ctx.problem.ml_kb):
         return "MLE"
     if run.sandbox_status in ("RE", "SG") or (run.exit_code not in (None, 0)):

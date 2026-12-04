@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections import Counter
 
@@ -64,7 +65,7 @@ def cmd_judge(a, store):
     sub = new_submission(store, a.problem, a.lang, a.source, a.id, label=a.label, expected_class=a.expected)
     name, params = _policy(a)
     jid = store.add_job(sub.id, a.profile, name, params)
-    store.claim_job()
+    store.start_job(jid, "cli")
     print(f"{sub.id} ({a.lang}) on {a.problem}, profile {a.profile}, policy {a.policy}")
     try:
         r = judge_submission(store, sub.id, a.profile, name, params, job_id=jid)
@@ -75,9 +76,18 @@ def cmd_judge(a, store):
         raise
 
 
+def cmd_hwd(a):
+    from .measure.hwd import serve
+    if os.geteuid() != 0:
+        print("note: not root, MSR and RAPL reads will answer '-'", file=sys.stderr)
+    print(f"oj-hwd on {a.socket}" + (f" (group {a.group})" if a.group else " (mode 0600)"))
+    serve(a.socket, a.group)
+
+
 def cmd_worker(a, store):
     from .worker.worker import work
-    work(store, once=a.once)
+    ov = {k: v for k, v in (("box", a.box), ("cpu", a.cpu), ("compile_box", a.compile_box)) if v is not None}
+    work(store, once=a.once, worker_id=a.id, overrides=ov, lease_s=a.lease, max_attempts=a.max_attempts)
 
 
 def cmd_status(a, store):
@@ -170,7 +180,18 @@ def main(argv=None):
         if nm == "submit":
             p.add_argument("--no-job", action="store_true", help="only register (for experiment plans)")
         p.set_defaults(f=fn)
-    p = sp.add_parser("worker"); p.add_argument("--once", action="store_true"); p.set_defaults(f=cmd_worker)
+    p = sp.add_parser("worker", help="process queued jobs; run one per box to judge in parallel")
+    p.add_argument("--once", action="store_true", help="exit when the queue is empty")
+    p.add_argument("--id", help="worker id (default host:pid:boxN)")
+    p.add_argument("--box", type=int, help="isolate box for runs (overrides the job's profile)")
+    p.add_argument("--cpu", type=int, help="CPU of that box (boxN.cpus in the isolate config), for the sampler")
+    p.add_argument("--compile-box", type=int, help="isolate box for compiling (default box + 100)")
+    p.add_argument("--lease", type=float, default=60, help="job lease in s, renewed every lease/3 (default 60)")
+    p.add_argument("--max-attempts", type=int, default=3, help="fail a job whose lease expired this many times")
+    p.set_defaults(f=cmd_worker)
+    p = sp.add_parser("hwd", help="root daemon for read-only MSR/RAPL queries (the worker then needs no root)")
+    p.add_argument("--socket", default=os.environ.get("OJ_HWD_SOCK", "/run/oj-hwd.sock")); p.add_argument("--group", help="group allowed to connect (e.g. oj)")
+    p.set_defaults(f=cmd_hwd, nodb=True)
     p = sp.add_parser("status"); p.add_argument("-n", type=int, default=20); p.set_defaults(f=cmd_status)
     ex = sp.add_parser("experiment").add_subparsers(dest="sub", required=True)
     p = ex.add_parser("run"); p.add_argument("plan"); p.add_argument("--check", action="store_true"); p.set_defaults(f=cmd_exp_run)
@@ -193,6 +214,8 @@ def main(argv=None):
             p.add_argument("--cases", action="store_true", help="also print one line per (submission, test)")
         p.set_defaults(f=fn)
     a = ap.parse_args(argv)
+    if getattr(a, "nodb", False):
+        return a.f(a)
     store = Store(a.db)
     try:
         a.f(a, store)

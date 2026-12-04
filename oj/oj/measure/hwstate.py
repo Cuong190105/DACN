@@ -58,18 +58,29 @@ def pkg_temp() -> float | None:
     return v / 1000 if v is not None else None
 
 
+def rapl_uj() -> int | None:
+    """Direct read as root, else through oj-hwd if it runs, else None."""
+    v = rd(RAPL, int)
+    if v is None:
+        from .hwd import client
+        c = client()
+        v = c.rapl() if c else None
+    return v
+
+
 def _counters(cpu: int) -> dict:
     tt = f"/sys/devices/system/cpu/cpu{cpu}/thermal_throttle/"
     return {"core_thr_n": rd(tt + "core_throttle_count", int), "core_thr_ms": rd(tt + "core_throttle_total_time_ms", int),
             "pkg_thr_n": rd(tt + "package_throttle_count", int), "pkg_thr_ms": rd(tt + "package_throttle_total_time_ms", int),
-            "rapl_uj": rd(RAPL, int), "t": time.perf_counter()}
+            "rapl_uj": rapl_uj(), "t": time.perf_counter()}
 
 
 _MSR_FD: dict[int, int] = {}
 
 
 def msr_reader(cpu: int):
-    """Opens /dev/cpu/N/msr once per process and reuses it (one fd per run leaked in an old runner)."""
+    """Reader of the limit-reason MSR of `cpu`: direct (root; the fd is opened once per process, one fd
+    per run leaked in an old runner), else through the oj-hwd daemon (worker without root), else None."""
     try:
         if cpu not in _MSR_FD:
             _MSR_FD[cpu] = os.open(f"/dev/cpu/{cpu}/msr", os.O_RDONLY)
@@ -77,7 +88,12 @@ def msr_reader(cpu: int):
         os.pread(fd, 8, LIMIT_MSR)
         return lambda: int.from_bytes(os.pread(fd, 8, LIMIT_MSR), "little") & 0xFFFF
     except OSError:
-        return None
+        pass
+    from .hwd import client
+    c = client()
+    if c is not None and c.limits(cpu) is not None:
+        return lambda: c.limits(cpu)
+    return None
 
 
 class Sampler:

@@ -24,7 +24,8 @@ def load_problem(pid: str, root: Path | None = None) -> Problem:
                            answer_path=str((d / t["answer"]).resolve()) if t.get("answer") else "")
                   for t in y.get("tests", []))
     return Problem(id=pid, name=y.get("name", pid), tl_ms=int(y["tl_ms"]), ml_kb=int(y["ml_kb"]),
-                   checker=y.get("checker", "tokens"), tests=tests)
+                   checker=y.get("checker", "tokens"), tests=tests,
+                   ol_kb=int(y.get("ol_kb", 65536)))
 
 
 def load_problems(root: Path | None = None) -> dict[str, Problem]:

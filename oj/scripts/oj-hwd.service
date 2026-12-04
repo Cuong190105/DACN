@@ -1,0 +1,22 @@
+# Read-only hardware query daemon for the oj worker (MSR 0x64F limit reasons, RAPL energy).
+# Install: copy to /etc/systemd/system/, adjust WorkingDirectory, `groupadd oj && usermod -aG oj <worker user>`,
+# then `systemctl enable --now oj-hwd`. The worker itself runs as an ordinary user.
+[Unit]
+Description=oj hardware query daemon (read-only MSR/RAPL)
+After=local-fs.target
+
+[Service]
+ExecStartPre=/sbin/modprobe msr
+ExecStart=/usr/bin/python3 -m oj hwd --socket /run/oj-hwd.sock --group oj
+WorkingDirectory=/opt/oj
+Restart=on-failure
+# The daemon only reads; take away everything else it does not need.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+ReadWritePaths=/run
+
+[Install]
+WantedBy=multi-user.target
