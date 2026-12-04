@@ -8,6 +8,7 @@ import socket
 import threading
 import time
 import uuid
+from dataclasses import replace
 
 from ..config import DATA, profile as load_profile
 from ..core.models import JudgeContext, Limits, Problem, RunRecord, RunSpec, Submission, TestCase
@@ -114,15 +115,19 @@ def judge_submission(store: Store, sub_id: str, profile_name: str = "default", p
         log(f"{sub.id}: compile error\n{build['log'][-1500:]}")
         return {"verdict": "CE", "tests": [], "compile_log": build["log"]}
     policy = make_policy(policy_name, policy_params)
-    limits = sandbox_limits(problem, lang, runner.prof)
+    # per-worker TL scale from canary calibration (oj.worker.health): a slower worker gets a proportionally larger TL
+    scale = float(runner.prof.get("tl_scale", 1.0))
+    scaled = replace(problem, tl_ms=int(round(problem.tl_ms * scale)))
+    limits = sandbox_limits(scaled, lang, runner.prof)
     stop_on_fail = bool(runner.prof.get("stop_on_fail", False))
+    run_extra = {"tl_scale": scale} if scale != 1.0 else None
     results = []
     for i, test in enumerate(problem.tests):
-        ctx = JudgeContext(problem, test, lang, problem.tl_ms / 1000)
+        ctx = JudgeContext(problem, test, lang, problem.tl_ms / 1000 * scale)
         reps = iter(range(10_000))
-        fetch = lambda n: [runner.execute(sub, test, problem, build, limits, rep=next(reps), job_id=job_id)
-                           for _ in range(n)]
-        d, used = judge_test(policy, ctx, fetch)
+        fetch = lambda n: [runner.execute(sub, test, problem, build, limits, rep=next(reps), job_id=job_id,
+                                          extra=run_extra) for _ in range(n)]
+        d, used = judge_test(policy, ctx, fetch, sleep=time.sleep)
         store.add_evaluations([{"policy": policy.name, "policy_params_json": json.dumps(policy.params),
                                 "submission_id": sub.id, "test_id": test.id, "profile": profile_name, "job_id": job_id,
                                 "verdict": d.verdict, "runs_used": len(used), "run_ids_json": json.dumps([r.run_id for r in used]),
@@ -174,23 +179,69 @@ def default_worker_id(box: int | None) -> str:
 
 
 def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worker_id: str | None = None,
-         overrides: dict | None = None, lease_s: float = 60, max_attempts: int = 3):
+         overrides: dict | None = None, lease_s: float = 60, max_attempts: int = 3, health_profile: str = "contest",
+         canary: bool = True, canary_every_jobs: int = 25, canary_interval_s: float = 300, tolerance: float = 0.05,
+         scale_tl: bool = True, quarantine_poll_s: float = 30):
     """Process queued jobs. Several workers may share the database, each with its own box (and CPU):
-    concurrency on one machine is itself a noise factor, so research runs keep one worker."""
-    overrides = overrides or {}
+    concurrency on one machine is itself a noise factor, so research runs keep one worker.
+
+    Health (oj.worker.health): with a calibration for this worker (oj calibrate), canaries run at start, every
+    `canary_every_jobs` jobs and every `canary_interval_s` s. A failed check quarantines the worker (no job is
+    claimed; the jobs it finished since its last good check are marked suspect) until a check passes again."""
+    from .health import CanaryRunner, Health, baseline, reference, tl_scale, worker_key
+    overrides = dict(overrides or {})
     wid = worker_id or default_worker_id(overrides.get("box"))
     if overrides.get("box") is not None:      # take the box locks now: a clash fails at start, not mid-job
         from ..sandbox.isolate import lock_box
         lock_box(int(overrides["box"]))
         lock_box(int(overrides.get("compile_box", int(overrides["box"]) + 100)))
+    health, scale = None, 1.0
+    if canary:
+        hr = Runner(store, health_profile, overrides)
+        key = worker_key(hr.prof)
+        base = baseline(store, key)
+        health = Health(store, CanaryRunner(hr, compile_box_for(hr.prof)).run, key, wid, base, tolerance, log)
+        if not base:
+            log(f"worker {wid}: no calibration for {key} (run `oj calibrate`): no health checks, TL scale 1")
+        elif scale_tl:
+            scale, info = tl_scale(base, reference(store))
+            if "ratios" in info:
+                log(f"worker {wid}: TL scale {scale:.3f} vs reference (canary ratios "
+                    + ", ".join(f"{k} {v:.3f}" for k, v in info["ratios"].items()) + ")")
+                if info["clamped"] or info["uneven"] or abs(scale - 1) > 0.15:
+                    log(f"worker {wid}: WARNING this worker differs from the reference by more than one TL factor "
+                        "can correct (compute- and memory-bound programs scale differently); use identical machines")
+    overrides["tl_scale"] = scale
     log(f"worker {wid} started" + (f" ({overrides})" if overrides else ""))
+    if health:
+        health.event("start", {"overrides": overrides, "calibrated": health.enabled})
+    jobs_since, last_check, quarantined = 0, 0.0, False
     while True:
+        if health and health.enabled and (quarantined or jobs_since >= canary_every_jobs or last_check == 0
+                                          or time.time() - last_check >= canary_interval_s):
+            ok, ratios = health.check()
+            last_check, jobs_since = time.time(), 0
+            if not ok:
+                if not quarantined:
+                    n = health.mark_suspect(health.last_ok)
+                    health.event("quarantine", {"ratios": ratios, "suspect_jobs": n})
+                    log(f"worker {wid}: canary off its baseline {ratios}: QUARANTINED, {n} recent job(s) marked suspect")
+                quarantined = True
+                if once:
+                    return
+                time.sleep(quarantine_poll_s)
+                continue
+            if quarantined:
+                health.event("resume", {"ratios": ratios})
+                log(f"worker {wid}: canary back to baseline {ratios}: resuming")
+                quarantined = False
         job = store.claim_job(wid, lease_s, max_attempts)
         if job is None:
             if once:
                 return
             time.sleep(poll_s)
             continue
+        jobs_since += 1
         log(f"job {job['id']}: {job['submission_id']} profile={job['profile']} policy={job['policy']} "
             f"attempt={job['attempts']}")
         with Heartbeat(store.path, job["id"], wid, lease_s) as hb:

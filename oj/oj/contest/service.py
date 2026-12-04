@@ -259,19 +259,53 @@ def compile_log(store: Store, submission_id: str, viewer_id: int) -> str | None:
     return b["log"] if b and not b["ok"] else None
 
 
+def borderline(store: Store, cid: str, margin: float = 0.05) -> list[dict]:
+    """Submissions whose latest judging had a test within ±margin of the time limit (AC or TLE): the verdicts a
+    second judging is most likely to flip (oj_context.md: rho is highest there). Uses the recorded evaluations
+    (threshold actually applied, after any per-worker scale) and the runs they used."""
+    out = []
+    for r in store.db.execute(_STATUS_SQL, [cid]):
+        if r["job_status"] != "done" or r["verdict"] not in ("AC", "TLE"):
+            continue
+        for e in store.db.execute("SELECT test_id, verdict, tl_s, run_ids_json FROM evaluations WHERE job_id=?",
+                                  (r["job_id"],)):
+            ids = json.loads(e["run_ids_json"] or "[]")
+            if not ids or not e["tl_s"] or e["verdict"] not in ("AC", "TLE"):
+                continue
+            q = f"SELECT cpu_s FROM runs WHERE run_id IN ({','.join('?' * len(ids))})"
+            vals = sorted(x["cpu_s"] for x in store.db.execute(q, ids) if x["cpu_s"] is not None)
+            if not vals:
+                continue
+            ratio = vals[len(vals) // 2] / e["tl_s"]
+            if abs(ratio - 1) <= margin:
+                out.append({"submission_id": r["submission_id"], "user": r["username"], "label": r["label"],
+                            "verdict": r["verdict"], "test": e["test_id"], "ratio": round(ratio, 4)})
+                break
+    return out
+
+
 def rejudge(store: Store, cid: str, label: str | None = None, submission_ids: list[str] | None = None,
-            only_errors: bool = False) -> int:
-    """Queues a new job for each selected submission; its result replaces the old one when done."""
+            only_errors: bool = False, suspect: bool = False, borderline_margin: float | None = None,
+            policy: str | None = None, policy_params: dict | None = None) -> int:
+    """Queues a new job for each selected submission; its result replaces the old one when done.
+    suspect: judged by a worker whose next canary check failed. borderline_margin: within ±margin of TL
+    (see borderline()); these are best rejudged with more runs, e.g. policy='adaptive'."""
     c = contest(store, cid)
     q, a = _STATUS_SQL, [cid]
     if label:
         q += " AND cs.label = ?"
         a.append(label)
+    near = {b["submission_id"] for b in borderline(store, cid, borderline_margin)} if borderline_margin else None
+    sus = {x[0] for x in store.db.execute("SELECT submission_id FROM jobs WHERE suspect=1")} if suspect else None
     rows = [r for r in store.db.execute(q, a)
-            if (not submission_ids or r["submission_id"] in submission_ids) and (not only_errors or r["job_status"] == "error")]
+            if (not submission_ids or r["submission_id"] in submission_ids)
+            and (not only_errors or r["job_status"] == "error")
+            and (near is None or r["submission_id"] in near)
+            and (sus is None or r["submission_id"] in sus)]
+    pol = policy or c.policy
+    params = policy_params if policy_params is not None else ({} if policy else c.policy_params)
     for r in rows:
-        store.add_job(r["submission_id"], c.profile, c.policy, c.policy_params, user_id=r["user_id"],
-                      priority=PRIORITY_REJUDGE)
+        store.add_job(r["submission_id"], c.profile, pol, params, user_id=r["user_id"], priority=PRIORITY_REJUDGE)
     return len(rows)
 
 

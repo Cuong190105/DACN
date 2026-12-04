@@ -25,7 +25,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     verdict TEXT, error TEXT, created_at REAL, finished_at REAL,
     worker_id TEXT, lease_until REAL, attempts INTEGER NOT NULL DEFAULT 0, started_at REAL,
     user_id INTEGER, priority INTEGER NOT NULL DEFAULT 0,   -- higher first (contest > rejudge > experiments)
-    fair_seq INTEGER NOT NULL DEFAULT 0                     -- user's queued+running jobs at enqueue: round-robin
+    fair_seq INTEGER NOT NULL DEFAULT 0,                    -- user's queued+running jobs at enqueue: round-robin
+    suspect INTEGER NOT NULL DEFAULT 0                      -- judged by a worker whose next canary check failed
 );
 -- Append-only: every run is kept, verdicts are recomputed from these rows.
 CREATE TABLE IF NOT EXISTS runs (
@@ -96,3 +97,21 @@ CREATE TABLE IF NOT EXISTS sessions (
     created_at REAL NOT NULL, expires_at REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions(user_id);
+
+-- ---- Judge health: canary baselines, canary checks, worker state changes.
+-- A worker is identified for calibration by host:boxN (stable across restarts), not by its process id.
+CREATE TABLE IF NOT EXISTS worker_calibration (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, worker_key TEXT NOT NULL, canary TEXT NOT NULL,
+    median_s REAL NOT NULL, rmad REAL, n INTEGER, is_reference INTEGER NOT NULL DEFAULT 0,
+    profile TEXT, hw_json TEXT, created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS calib_by_key ON worker_calibration(worker_key, canary, created_at);
+CREATE TABLE IF NOT EXISTS canary_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, worker_key TEXT NOT NULL, worker_id TEXT, canary TEXT NOT NULL,
+    cpu_s REAL, ratio REAL, ok INTEGER, hw_json TEXT, created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS canary_by_key ON canary_runs(worker_key, created_at);
+CREATE TABLE IF NOT EXISTS worker_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, worker_id TEXT, worker_key TEXT, kind TEXT NOT NULL,  -- start/quarantine/resume/stop
+    detail_json TEXT, created_at REAL NOT NULL
+);

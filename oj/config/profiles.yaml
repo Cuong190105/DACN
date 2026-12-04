@@ -57,3 +57,16 @@ profiles:
     perf: false                 # no counters, no /sys in the box
     sample: false               # no sampler thread (hw state before the run is still recorded)
     cooldown_s: 0
+  contest_turbo:    # judge machines where turbo cannot be turned off: keep the sampler so pl1_rerun can work
+                    # (contest --policy pl1_rerun; MSR via root or `oj hwd`). Prefer `contest` (fixed frequency).
+    backend: isolate
+    box: 1
+    cpu: 2
+    expect_no_turbo: 0
+    stop_on_fail: true
+    sandbox_time_factor: 1.1
+    sandbox_time_pad_s: 0.2
+    perf: false
+    sample: true
+    sample_ms: 50
+    cooldown_s: 0

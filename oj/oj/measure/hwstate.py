@@ -31,7 +31,13 @@ def _mean(x):
 def hw_state(cpu: int | None) -> dict:
     temps = [v / 1000 for z in glob.glob("/sys/class/thermal/thermal_zone*/temp") if (v := rd(z, int)) is not None]
     c = 0 if cpu is None else cpu
+    ac = [v for p in glob.glob("/sys/class/power_supply/A*/online") if (v := rd(p, int)) is not None]
     return {"no_turbo": rd(NO_TURBO, int),
+            # power-saving profiles made programs ~3x slower (oj_context.md §14); on battery a laptop may
+            # switch profile by itself (seen 04/12: performance -> balanced, canary x2)
+            "platform_profile": rd("/sys/firmware/acpi/platform_profile"),
+            "epp": rd(f"/sys/devices/system/cpu/cpu{c}/cpufreq/energy_performance_preference"),
+            "ac_online": ac[0] if ac else None,
             "cur_khz": rd(f"/sys/devices/system/cpu/cpu{c}/cpufreq/scaling_cur_freq", int),
             "temp_max_c": max(temps) if temps else None,
             "load1": os.getloadavg()[0]}

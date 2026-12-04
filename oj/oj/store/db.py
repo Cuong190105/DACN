@@ -39,7 +39,7 @@ class Store:
             for col, decl in (("worker_id", "TEXT"), ("lease_until", "REAL"),
                               ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL"),
                               ("user_id", "INTEGER"), ("priority", "INTEGER NOT NULL DEFAULT 0"),
-                              ("fair_seq", "INTEGER NOT NULL DEFAULT 0")):
+                              ("fair_seq", "INTEGER NOT NULL DEFAULT 0"), ("suspect", "INTEGER NOT NULL DEFAULT 0")):
                 if col not in have:
                     self.db.execute(f"ALTER TABLE jobs ADD COLUMN {col} {decl}")
 

@@ -1,10 +1,10 @@
 """Policy registry: name + params -> policy object."""
 from __future__ import annotations
 
-from . import adaptive, fixed
+from . import adaptive, fixed, pl1
 
 FIXED = ("wall_fixed", "cpu_fixed", "cpu_lang_mult", "virtual_time", "best_of_k", "median_of_k")
-NAMES = FIXED + ("adaptive",)
+NAMES = FIXED + ("adaptive", "pl1_rerun")
 
 
 def make_policy(name: str, params: dict | None = None):
@@ -13,6 +13,8 @@ def make_policy(name: str, params: dict | None = None):
         return fixed.make(name, params)
     if name == "adaptive":
         return adaptive.Adaptive(**params)
+    if name == "pl1_rerun":
+        return pl1.Pl1Rerun(**params)
     raise KeyError(f"unknown policy {name!r}; known: {', '.join(NAMES)}")
 
 

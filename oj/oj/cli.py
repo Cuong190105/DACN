@@ -128,9 +128,14 @@ def cmd_user_list(a, store):
 @_contest_cmd
 def cmd_contest_create(a, store):
     from .contest import service as cs
+    from .verdict.policies import NAMES, parse_policy_arg
     probs = dict(kv.split("=", 1) for kv in a.problems.split(","))
+    pol, params = parse_policy_arg(a.policy)
+    if pol not in NAMES:
+        raise cs.ContestError("bad_policy", f"unknown policy {pol!r}; known: {', '.join(NAMES)}")
     c = cs.create_contest(store, a.id, a.title or a.id, _when(a.start), _dur(a.duration), probs,
-                          freeze_s=_dur(a.freeze), penalty_s=_dur(a.penalty), profile=a.profile, policy=a.policy,
+                          freeze_s=_dur(a.freeze), penalty_s=_dur(a.penalty), profile=a.profile, policy=pol,
+                          policy_params=params,
                           languages=a.languages.split(",") if a.languages else None,
                           submit_interval_s=a.interval, max_source_kb=a.max_source_kb, open_registration=a.open)
     import datetime as dt
@@ -186,8 +191,20 @@ def cmd_contest_scoreboard(a, store):
 @_contest_cmd
 def cmd_contest_rejudge(a, store):
     from .contest import service as cs
-    n = cs.rejudge(store, a.id, a.label, a.submission or None, a.only_errors)
+    from .verdict.policies import parse_policy_arg
+    pol, params = parse_policy_arg(a.policy) if a.policy else (None, None)
+    n = cs.rejudge(store, a.id, a.label, a.submission or None, a.only_errors, a.suspect, a.borderline, pol, params)
     print(f"{n} submission(s) queued for rejudging")
+
+
+@_contest_cmd
+def cmd_contest_borderline(a, store):
+    from .contest import service as cs
+    rows = cs.borderline(store, a.id, a.margin)
+    for b in rows:
+        print(f"{b['submission_id']:22s} {b['user']:16s} {b['label']:3s} {b['verdict']:4s} {b['test']:8s} {b['ratio']:.3f} x TL")
+    print(f"{len(rows)} submission(s) within ±{a.margin:.0%} of TL"
+          + (f"; rejudge: oj contest rejudge {a.id} --borderline {a.margin} --policy adaptive:margin={a.margin}" if rows else ""))
 
 
 @_contest_cmd
@@ -217,7 +234,40 @@ def cmd_hwd(a):
 def cmd_worker(a, store):
     from .worker.worker import work
     ov = {k: v for k, v in (("box", a.box), ("cpu", a.cpu), ("compile_box", a.compile_box)) if v is not None}
-    work(store, once=a.once, worker_id=a.id, overrides=ov, lease_s=a.lease, max_attempts=a.max_attempts)
+    work(store, once=a.once, worker_id=a.id, overrides=ov, lease_s=a.lease, max_attempts=a.max_attempts,
+         health_profile=a.profile, canary=not a.no_canary, canary_every_jobs=a.canary_every,
+         canary_interval_s=a.canary_interval, tolerance=a.tolerance, scale_tl=not a.no_scale)
+
+
+def cmd_calibrate(a, store):
+    from .worker.health import CanaryRunner, calibrate, reference, tl_scale, worker_key
+    from .worker.worker import Runner, compile_box_for
+    ov = {k: v for k, v in (("box", a.box), ("cpu", a.cpu), ("compile_box", a.compile_box)) if v is not None}
+    r = Runner(store, a.profile, ov)
+    key = worker_key(r.prof)
+    print(f"calibrating {key} (profile {a.profile}, {a.n} runs per canary" + (", REFERENCE" if a.reference else "") + ")")
+    base = calibrate(store, CanaryRunner(r, compile_box_for(r.prof)).run, key, a.n, a.reference, a.profile)
+    if not a.reference:
+        scale, info = tl_scale(base, reference(store))
+        print(f"TL scale vs reference: {scale:.3f} {info}")
+
+
+def cmd_health(a, store):
+    import datetime as dt
+    fmt = lambda t: dt.datetime.fromtimestamp(t).strftime("%m-%d %H:%M:%S") if t else "-"
+    print("calibrations (latest per worker and canary):")
+    for r in store.db.execute("SELECT worker_key, canary, median_s, rmad, n, is_reference, MAX(created_at) t "
+                              "FROM worker_calibration GROUP BY worker_key, canary ORDER BY worker_key, canary"):
+        print(f"  {r['worker_key']:24s} {r['canary']:8s} {r['median_s'] * 1000:7.1f} ms  rMAD {r['rmad']:.2%}  n={r['n']}"
+              f"{'  reference' if r['is_reference'] else ''}  {fmt(r['t'])}")
+    print("latest canary checks:")
+    for r in store.db.execute("SELECT worker_key, canary, ratio, ok, created_at FROM canary_runs ORDER BY id DESC LIMIT ?", (a.n,)):
+        print(f"  {fmt(r['created_at'])} {r['worker_key']:24s} {r['canary']:8s} x{r['ratio']:.3f} {'ok' if r['ok'] else 'OFF'}")
+    print("worker events:")
+    for r in store.db.execute("SELECT worker_id, kind, detail_json, created_at FROM worker_events ORDER BY id DESC LIMIT ?", (a.n,)):
+        print(f"  {fmt(r['created_at'])} {r['worker_id']:28s} {r['kind']:10s} {r['detail_json'][:90]}")
+    n = store.db.execute("SELECT COUNT(*) FROM jobs WHERE suspect=1").fetchone()[0]
+    print(f"suspect jobs: {n}" + (" (oj contest rejudge <id> --suspect)" if n else ""))
 
 
 def cmd_status(a, store):
@@ -318,7 +368,20 @@ def main(argv=None):
     p.add_argument("--compile-box", type=int, help="isolate box for compiling (default box + 100)")
     p.add_argument("--lease", type=float, default=60, help="job lease in s, renewed every lease/3 (default 60)")
     p.add_argument("--max-attempts", type=int, default=3, help="fail a job whose lease expired this many times")
+    p.add_argument("--profile", default="contest", help="profile for canary checks (default contest)")
+    p.add_argument("--no-canary", action="store_true", help="no health checks")
+    p.add_argument("--canary-every", type=int, default=25, help="check after this many jobs (default 25)")
+    p.add_argument("--canary-interval", type=float, default=300, help="and at least every this many s (default 300)")
+    p.add_argument("--tolerance", type=float, default=0.05, help="canary band, at least ±this (default 0.05)")
+    p.add_argument("--no-scale", action="store_true", help="do not scale TL by this worker's speed vs the reference")
     p.set_defaults(f=cmd_worker)
+    p = sp.add_parser("calibrate", help="measure this worker's canary baseline (once per machine and box)")
+    p.add_argument("--box", type=int); p.add_argument("--cpu", type=int); p.add_argument("--compile-box", type=int)
+    p.add_argument("--profile", default="contest"); p.add_argument("--n", type=int, default=15)
+    p.add_argument("--reference", action="store_true", help="this worker defines TL (others are scaled to it)")
+    p.set_defaults(f=cmd_calibrate)
+    p = sp.add_parser("health", help="calibrations, canary checks, quarantines, suspect jobs")
+    p.add_argument("-n", type=int, default=10); p.set_defaults(f=cmd_health)
     p = sp.add_parser("web", help="web UI and JSON API (docs at /docs)")
     p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8000)
     p.add_argument("--trusted-proxy", default="127.0.0.1", help="reverse proxy allowed to set X-Forwarded-For")
@@ -353,7 +416,12 @@ def main(argv=None):
     p.set_defaults(f=cmd_contest_scoreboard)
     p = cs_.add_parser("rejudge"); p.add_argument("id"); p.add_argument("--label")
     p.add_argument("--submission", action="append"); p.add_argument("--only-errors", action="store_true")
+    p.add_argument("--suspect", action="store_true", help="judged by a worker that then failed its canary check")
+    p.add_argument("--borderline", type=float, metavar="MARGIN", help="within ±MARGIN of TL, e.g. 0.05")
+    p.add_argument("--policy", help="override, e.g. adaptive:margin=0.05,max_runs=7 for borderline cases")
     p.set_defaults(f=cmd_contest_rejudge)
+    p = cs_.add_parser("borderline", help="submissions within ±margin of the time limit")
+    p.add_argument("id"); p.add_argument("--margin", type=float, default=0.05); p.set_defaults(f=cmd_contest_borderline)
     p = cs_.add_parser("finalize"); p.add_argument("id"); p.set_defaults(f=cmd_contest_finalize)
     p = sp.add_parser("status"); p.add_argument("-n", type=int, default=20); p.set_defaults(f=cmd_status)
     ex = sp.add_parser("experiment").add_subparsers(dest="sub", required=True)

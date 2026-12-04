@@ -73,6 +73,22 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[web,test]'
 - **Bảo vệ khác:** CSP không cho script/style nội tuyến (template tự escape), `nosniff`, chống nhúng khung; request > 512 KB bị từ chối; đăng nhập sai quá 5 lần/5 phút theo tên hoặc IP bị chặn tạm (bộ nhớ trong một tiến trình); đề bài chỉ hiện khi kỳ thi bắt đầu; người dùng chỉ thấy bài nộp của mình.
 - **Hiệu năng:** bảng xếp hạng được cache theo phiên bản (số bài nộp, job mới nhất, thời điểm xong): N người xem chỉ tốn một truy vấn nhỏ mỗi giây và một lần tính lại mỗi khi có kết quả mới; SSE thay cho việc trình duyệt hỏi liên tục.
 
+## Sức khoẻ máy chấm: canary, hiệu chỉnh, chấm lại
+Lý do (kết quả đo, `oj_context.md` §11–15): cùng một chương trình chậm 9–15% khi PL1 bật, 10–22% khi có tải trên core khác, khoảng 3× ở profile tiết kiệm điện; một verdict đơn lẻ không cho thấy điều đó.
+```bash
+python3 -m oj calibrate --box 1 --cpu 2 --reference       # máy/box đặt TL; mỗi worker khác: oj calibrate --box N --cpu M
+python3 -m oj worker --box 1 --cpu 2                      # canary lúc khởi động, sau 25 job, và ít nhất mỗi 5 phút
+python3 -m oj health                                      # mốc chuẩn, các lần kiểm tra, cách ly, job nghi vấn
+python3 -m oj contest borderline demo --margin 0.05       # bài có thời gian trong ±5% TL
+python3 -m oj contest rejudge demo --borderline 0.05 --policy adaptive:margin=0.05,max_runs=7
+python3 -m oj contest rejudge demo --suspect
+```
+- **Canary** (`oj/worker/canary_src/`): `compute` (tính toán thuần, nhạy với xung nhịp) và `memory` (truy cập ngẫu nhiên 64 MB, phụ thuộc độ trễ RAM). Chạy trong chính box của worker, so với mốc của worker đó (`host:boxN`). Ngưỡng ±max(5%, 5 × rMAD của mốc). Một canary lệch được chạy lại ngay; lệch hai lần liên tiếp thì worker **tự cách ly**: không nhận job, đánh dấu `suspect` các job nó chấm từ lần kiểm tra tốt gần nhất, ghi sự kiện kèm trạng thái máy (profile điện, sạc, turbo, tải, nhiệt độ), kiểm tra lại mỗi 30 s và tự hoạt động lại khi canary về mức chuẩn.
+- **Hiệu chỉnh TL theo worker:** TL × (trung bình nhân của tỉ lệ canary so với worker tham chiếu), kẹp trong [0.67, 1.5]; thời gian chấm thực tế lưu trong `evaluations.tl_s` và `runs.extra.tl_scale`. Có cảnh báo khi hai canary lệch nhau quá 10% hoặc hệ số > 15%: chương trình tính toán và chương trình chờ RAM đổi tốc độ khác nhau giữa các máy (pilot H4), nên cách đúng là dùng máy chấm giống hệt nhau; hệ số chỉ để bù chênh lệch nhỏ.
+- **Bài sát ngưỡng:** `borderline` dựa trên ngưỡng thực đã áp dụng và các lần chạy đã dùng; nên chấm lại bằng `adaptive` (nhiều lần chạy, dừng theo kiểm định) thay vì chấm thêm một lần.
+- **`pl1_rerun`** (máy không tắt được turbo, profile `contest_turbo`, cần MSR qua root hoặc `oj hwd`): TLE xảy ra khi PL1 bật ≥ 50% thời gian → nghỉ 30 s rồi chạy lại một lần, lần sau quyết định. Theo dữ liệu bốn đợt đo: TLE oan từ 67–83% xuống 3–8%, dưới 2 lần chạy trung bình.
+- Thử trên máy (04/12): mốc box 1 = 174 ms / 490 ms (rMAD 0,9%). Chạy 10 vòng lặp bận trên CPU 4–13 → canary ×1,63 → cách ly. Máy chuyển sang chạy pin và profile tự đổi `performance` → `balanced` → canary ×1,98 → cách ly, sự kiện ghi `platform_profile: balanced, ac_online: 0`.
+
 ## Bảo mật sandbox
 - **Compile trong isolate** (box riêng), có giới hạn bộ nhớ (`compile_mem_kb`: C++ 1 GB, Java 2 GB), số tiến trình, 30 s CPU / 60 s wall, kích thước file 256 MB. `#include "/etc/passwd"` không đọc được file của máy chấm; `#include "/dev/zero"` bị cgroup kill.
 - **Không truyền biến môi trường của worker** vào box (bỏ `--full-env`): chỉ có `PATH`, `HOME=/tmp`, `LANG=C.UTF-8`. Chỉ mount thêm `/etc/alternatives` (chỉ chứa symlink của toolchain) và `/sys` khi bật perf.
@@ -82,7 +98,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[web,test]'
 
 ## Kiểm thử
 ```bash
-python3 -m unittest discover -s tests      # 65 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
+python3 -m unittest discover -s tests      # 75 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
 ```
 
 ## Chính sách (`verdict/policies`)

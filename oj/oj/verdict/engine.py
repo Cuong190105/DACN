@@ -13,11 +13,16 @@ class OutOfRuns(Exception):
     """Replay: the stored sequence ended before the policy decided."""
 
 
-def judge_test(policy, ctx: JudgeContext, fetch: Fetch, budget: int = 50) -> tuple[Decision, list[RunRecord]]:
+def judge_test(policy, ctx: JudgeContext, fetch: Fetch, budget: int = 50,
+               sleep: Callable[[float], None] | None = None) -> tuple[Decision, list[RunRecord]]:
+    """`sleep` (live judging only) honours a policy's request to pause before the next run (detail.wait_s,
+    e.g. let the power limit reset); replay passes none, the stored runs already are what they are."""
     runs: list[RunRecord] = []
     d = policy.decide(runs, ctx)
     while d.verdict is None:
         want = max(1, d.need_more_runs)
+        if sleep and d.detail.get("wait_s"):
+            sleep(float(d.detail["wait_s"]))
         if len(runs) + want > budget:
             raise RuntimeError(f"{policy.name}: budget of {budget} runs exceeded")
         got = fetch(want)
