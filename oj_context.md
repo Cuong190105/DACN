@@ -94,7 +94,7 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
 1. *[xong, 15.5]* **Chạy đợt đánh giá** (bộ `eval`, BNPPNB, 20 lần mỗi cặp mỗi cấu hình) và kiểm định các giả thuyết đã đăng ký trước H1, H2', H3', H4', H5–H9 (mục 15.3). Không sửa giả thuyết sau khi có dữ liệu.
 2. *[xong, 15.9]* Thử `oj experiment run` có đoạn đổi turbo bằng sudo.
 3. *[xong: chốt (C) + (D), 04/12]* **Chốt 2–3 đóng góp** (mục 5) và tra cứu tài liệu cho chúng (đặc biệt T_norm, chấm lại theo cờ PL1, hiệu chỉnh node).
-4. *[một phần, 15.8: canary, hiệu chỉnh theo worker host:box, hệ số TL, cách ly. **Đang làm, 15.10:** thí nghiệm node nhân P/E, đã chuẩn bị, chờ chạy]* Nếu chọn (D): mở rộng `profiles.yaml` thành hồ sơ node (mục 9 của kiến trúc), module `nodes/` (hiệu chỉnh theo loại tải, canary), thí nghiệm mô phỏng node.
+4. *[một phần, 15.8: canary, hiệu chỉnh theo worker host:box, hệ số TL, cách ly. **Đã chạy, 15.10:** thí nghiệm node nhân P/E]* Nếu chọn (D): mở rộng `profiles.yaml` thành hồ sơ node (mục 9 của kiến trúc), module `nodes/` (hiệu chỉnh theo loại tải, canary), thí nghiệm mô phỏng node.
 5. Nếu chọn (B): thêm policy `tnorm`; collector `bytecode_py`; so sánh bytecode với perf instructions cho Python (CV, khả năng tách nhóm); bản Java C1/SerialGC.
 6. `lang_calibrated` theo loại tải (pilot H4); oracle chế độ `abs` quy đổi giữa cấu hình (§7 kiến trúc).
 7. Nếu chọn (A): bộ chương trình đối kháng.
@@ -433,4 +433,35 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - **HN5:** M3 đạt nhất quán giữa hai node trong phạm vi nhiễu: mis của M3 ≤ 2 × mức sàn P.
   - Thăm dò, không phải giả thuyết: instructions E/P theo ngôn ngữ (cùng file chạy, cùng ISA); dự đoán C++ ≈ 1.
 - **Hạn chế đã biết trước:** một máy; hai node dùng chung L3 và bộ điều khiển bộ nhớ; nhân E có thể nhận nhiều tác vụ nền hơn; mỗi node chỉ có một CPU; n = 16 mỗi node mỗi cặp.
+- **Kết quả `node-pe-1`** (người dùng chạy 04/12 22:56 – 05/12 00:41, tắt turbo, cắm sạc, profile performance, quạt bật). 2240 lần chạy, đủ 8 đoạn, 0 lỗi, 0 sai, 0 cờ PL1, pct_running ≥ 99% ở mọi lần chạy. Đầu ra: `oj-lab/node/node-pe-1_analysis.txt`.
+  - **Mức chậm E/P** trên 68 cặp: median 1.83, khoảng 1.35–2.87, SD(ln R) = 0.154.
+    - Trong cùng một ngôn ngữ, chênh lệch lớn nhất/nhỏ nhất là 1.65 (C++), 2.07 (Java), 1.68 (Python).
+    - Chậm nhất: e3_py_B (2.87), e2_java_B t2 (2.79), p3_py_B (2.4). Nhanh nhất: Java p2/p3 A (1.35–1.37), e1_cpp_A t2 (1.36).
+    - Tương quan với đặc trưng loại tải yếu: corr(ln R, s_E) = 0.28, corr(ln R, q_E) = 0.19.
+  - **Canary:** compute ×1.41, memory ×1.92, nên M1 thô = 1.646. `tl_scale` **cắt về 1.5** vì giới hạn SCALE_MAX. Hai canary lệch nhau 36%, nên cờ `uneven` (ngưỡng 10%) sẽ bật.
+  - **So sánh các cách chọn k** (median |ln(k/R)| / mis trên node E; mức sàn trên node P = 0.014):
+    - M0: 60% / 0.500.
+    - M1 (bị cắt): 19.8% / 0.445. M1raw: 12.0% / 0.347.
+    - M2 (theo ngôn ngữ): 10.2% / 0.300.
+    - M3 (theo loại tải): 9.2% / 0.313.
+  - **Giả thuyết:**
+    - HN1 **ủng hộ** (0.154 > 0.10).
+    - HN2 **ủng hộ** (1.00).
+    - HN3 **ủng hộ** (0.445 so với ngưỡng 0.028).
+    - HN4: M3 tốt hơn M1 thì **ủng hộ** (|ln| +9.0 điểm [5.7, 12.0]; mis +0.132 [0.071, 0.195]). M3 tốt hơn M2 thì **không đạt** (−0.4 điểm [−2.2, 1.3]; mis −0.013 [−0.060, 0.035]).
+    - HN5 **không đạt** (0.313 so với 0.028).
+  - **Thăm dò: instructions E/P = 1.0000** với C++ (khoảng 0.9988–1.0000) và Python (0.9967–1.0008); Java 1.0012 (0.91–1.03, do JIT). Số lệnh gần như không đổi giữa hai loại nhân, trong khi thời gian chênh 1.35–2.87 lần.
+  - **Thăm dò (không đăng ký): chấm lại trên node P khi lần chạy trên node E sát TL** (`oj-lab/node/explore_rejudge.py`). Với k = M2:
+    - δ = 10% → mis 0.129, 45% số lần chạy phải chuyển sang P;
+    - δ = 20% → 0.054, 77%;
+    - δ = 30% → 0.032, 90%.
+    - Tỉ lệ chuyển sang P bị thổi phồng vì lưới r đặt mọi cặp trong khoảng ±10% TL; trong kỳ thi thật, phần lớn bài nộp nằm xa TL.
+  - **Kết luận:**
+    1. Hiệu chỉnh bằng một hệ số canary như hệ thống hiện tại là không đủ, và giới hạn [0.67, 1.5] còn làm kém đi.
+    2. Hệ số theo ngôn ngữ và mô hình loại tải tuyến tính (s, q) tốt hơn canary nhưng ngang nhau, và vẫn sai khoảng 9–10% mỗi cặp, xa mức nhiễu. Với các loại node khác nhau nhiều như vậy, không hệ số nào làm verdict sát ngưỡng nhất quán được.
+    3. Hướng khả thi (giả thuyết cần kiểm): (a) TL theo **loại node** (`oj limits compute` chạy trên từng loại node), hoặc (b) chấm lại các ca sát ngưỡng trên loại node tham chiếu, tức là kết hợp (C) và (D).
+  - **Hạn chế:**
+    - q ước lượng kém với lần chạy ngắn, vì chi phí khởi động bị tính như kernel (ví dụ e1_cpp_A t1, 25 ms, q = 0.59).
+    - mem_stalls trên nhân E (`mem_bound_stalls.load`) khác định nghĩa với nhân P.
+    - Một máy, hai node dùng chung L3.
 
