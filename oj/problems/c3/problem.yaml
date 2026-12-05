@@ -1,0 +1,9 @@
+# Confirmation set (oj_context.md 15.11, node-pe-2): cache access pattern; B = i-j-k loop order (column stride). Tests are symlinks to oj-lab/cset/tests (gen.py).
+# TL is nominal: the node experiment sets limits relative to measured medians.
+name: Matrix product mod 2^32
+tl_ms: 3000
+ml_kb: 1048576
+checker: tokens
+tests:
+  - {idx: t1, input: tests/t1.in, answer: tests/t1.out}
+  - {idx: t2, input: tests/t2.in, answer: tests/t2.out}

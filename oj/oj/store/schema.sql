@@ -26,7 +26,9 @@ CREATE TABLE IF NOT EXISTS jobs (
     worker_id TEXT, lease_until REAL, attempts INTEGER NOT NULL DEFAULT 0, started_at REAL,
     user_id INTEGER, priority INTEGER NOT NULL DEFAULT 0,   -- higher first (contest > rejudge > experiments)
     fair_seq INTEGER NOT NULL DEFAULT 0,                    -- user's queued+running jobs at enqueue: round-robin
-    suspect INTEGER NOT NULL DEFAULT 0                      -- judged by a worker whose next canary check failed
+    suspect INTEGER NOT NULL DEFAULT 0,                     -- judged by a worker whose next canary check failed
+    node_class TEXT,                                        -- only a worker of this class may take it (NULL: any)
+    parent_job INTEGER                                      -- job whose borderline result this one re-decides
 );
 -- Append-only: every run is kept, verdicts are recomputed from these rows.
 CREATE TABLE IF NOT EXISTS runs (

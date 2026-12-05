@@ -1,0 +1,16 @@
+# Node experiment, confirmation (contribution D, oj_context.md 15.11): the same design as node_pe.yaml on programs
+# that chose nothing (oj-lab/cset: 3 new problems x 3 languages x 2 variants). Tests the hypotheses HC1-HC3 fixed
+# before this run: re-deciding results within +-30% of the scaled TL on the reference node type (P).
+# Prepare (once):  bash scripts/register_cset.sh          (box4.cpus = 12 and the canaries: done for node-pe-1)
+# Check (no sudo): .venv/bin/python -m oj experiment run experiments/plans/node_pe2.yaml --check
+# Run:             sudo -E .venv/bin/python -m oj experiment run experiments/plans/node_pe2.yaml
+# Analyse:         .venv/bin/python ../oj-lab/node/analyze_confirm_node.py node-pe-2
+id: node-pe-2
+seed: 11
+note: fan=on
+submissions: ["c*_cpp_*", "c*_java_*", "c*_py_*", "canary_*"]
+skip: ["c*_py_*/t2"]          # Python: t1 only (as e1/e2 in node-pe-1)
+segments: [node_p, node_e, node_e, node_p, node_e, node_p, node_p, node_e]   # ABBA BAAB
+reps: 4                       # 16 runs per (submission, test) per node
+cool: {to: 60, min: 30, max: 300}
+policies: [cpu_fixed]

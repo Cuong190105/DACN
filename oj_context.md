@@ -484,3 +484,39 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - Trên hạ tầng có các loại node khác vi kiến trúc, verdict của bài sát ngưỡng phụ thuộc loại node, dù chuyển TL bằng cách nào: canary, ngôn ngữ, loại tải, hay tính lại từ lời giải tham chiếu.
     - Cách giữ công bằng là quyết định các ca sát ngưỡng trên **một loại node tham chiếu**: định tuyến hoặc chấm lại, tức là ghép (C) với (D). Một cách khác là dùng một nhóm node đồng nhất cho mỗi kỳ thi.
 
+
+### 15.11 Định tuyến ca sát ngưỡng về node tham chiếu, thí nghiệm xác nhận node-pe-2 (05/12/2026, Claude Code)
+- **Triển khai trong `oj`** (đóng góp (C) + (D)):
+  - Mỗi worker khai báo loại node `--node-class` (ví dụ P, E) và loại tham chiếu `--reference-class`. Bảng `jobs` có thêm hai cột `node_class` và `parent_job`.
+  - Một job có `node_class` chỉ được worker cùng loại nhận. Worker không khai báo loại chỉ nhận job không gắn loại.
+  - Khi worker không phải loại tham chiếu chấm xong mà có một test đã chấm (AC hoặc TLE) có thời gian nằm trong ±`--route-margin` (mặc định 0.30) quanh TL đã nhân hệ số:
+    - worker **xếp job chấm lại cho loại tham chiếu trước**, rồi mới kết thúc job của mình;
+    - job mới được ưu tiên +1, và job mới nhất là job hiển thị, nên thí sinh chỉ thấy PENDING, không bao giờ thấy verdict tạm của E.
+  - Worker có định tuyến cho chạy tới (1 + δ) × 1.1 × TL, để một lần chạy bị dừng vẫn nằm ngoài dải sát ngưỡng.
+  - `oj health` hiện số job đã định tuyến theo trạng thái. Nếu không có worker tham chiếu nào chạy, các job này chờ.
+  - **Giới hạn tl_scale nới từ [0.67, 1.5] thành [0.4, 2.5]**, vì ở node-pe-1 việc cắt về 1.5 làm mis tăng (0.445 so với 0.347). Worker cảnh báo khi hệ số bị cắt, hoặc khi node lệch mà không có định tuyến.
+  - Test: `tests/test_nodes.py` (`Routing`), tổng 100 test đạt.
+- **Chọn δ = 0.30 từ node-pe-1** (dữ liệu huấn luyện):
+  - Sai số của hệ số canary (1.646) so với hệ số E/P riêng của từng ô: |ln| có median 12%, q80 19%, q90 28%.
+  - δ = 0.30 phủ 87% số ô. Ở mức ô, thăm dò cho mis 0.050 so với sàn P 0.014, và 86% số ô được chuyển sang P (thiết kế r ∈ {0.90…1.10} cố ý đặt mọi bài sát ngưỡng).
+- **Bộ xác nhận** `oj-lab/cset` (chương trình mới, không dùng để chọn bất kỳ tham số nào):
+  - c1 sàng nguyên tố: A chỉ lưu số lẻ, mỗi số 1 byte; B sàng đầy đủ bằng int hoặc list, lưu lượng bộ nhớ gấp 8.
+  - c2 giá trị xuất hiện nhiều nhất: A sắp xếp; B bảng băm (unordered_map, HashMap\<Integer,Integer\>, dict).
+  - c3 nhân ma trận mod 2³²: A thứ tự i-k-j; B thứ tự i-j-k.
+  - Mỗi bài có C++, Java, Python và hai bản A/B, tổng 18 bài nộp. Python chỉ chạy t1.
+  - Đáp án lấy từ bản C++ A; đã kiểm chéo 30/30 lần chạy khớp. `--check` trên cả hai node đều đúng.
+  - Plan `experiments/plans/node_pe2.yaml`: id node-pe-2, seed 11, cùng thiết kế PEEP EPPE, 4 lần lặp, nên mỗi ô có 16 lần chạy trên mỗi node.
+- **Giả thuyết đăng ký trước** (05/12, trước khi chạy node-pe-2; script `oj-lab/node/analyze_confirm_node.py`):
+  - **Cố định từ node-pe-1:**
+    - δ = 0.30;
+    - k = trung bình nhân tỉ lệ E/P của hai canary trong chính lần chạy, giới hạn trong [0.4, 2.5];
+    - mọi bài nộp (cả A và B) đều được chấm;
+    - TL_P = r × chi phí_P, với r ∈ {0.90, 0.95, 1.05, 1.10}; giới hạn trên E là TL_P × k;
+    - mỗi test lấy một lần chạy, chạy theo thứ tự, dừng ở test TLE đầu tiên;
+    - có định tuyến: nếu một test đã chấm nằm trong ±δ thì lấy verdict của một lần chấm trên P.
+  - **HC1:** định tuyến sai ít hơn so với chỉ dùng hệ số canary (CI bootstrap theo 18 bài nộp của mis(none) − mis(route) > 0).
+  - **HC2:** mis(route) − mis(sàn P) ≤ 0.05.
+  - **HC3** (lặp lại phát hiện thăm dò 18/18): trong mỗi cặp (bài, ngôn ngữ), bản B chậm thêm trên E nhiều hơn A (ρ_E > ρ_P). Kiểm định dấu một phía trên 9 cặp, p < 0.05, tức cần ít nhất 8/9.
+  - **Mô tả (không phải giả thuyết):** tỉ lệ bài được chuyển sang P, mis theo δ ∈ {0, 0.1, 0.2, 0.3, 0.4}, và mis khi giữ giới hạn cũ 1.5.
+  - **Chạy thử script trên node-pe-1** (dữ liệu huấn luyện, chỉ để kiểm tra code): HC1 +0.307, HC2 0.038, HC3 18/18. Con số này không phải bằng chứng.
+- **Chưa làm:** chạy node-pe-2 (cần sudo, người dùng chạy), sau đó là phân tích và báo cáo.

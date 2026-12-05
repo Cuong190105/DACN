@@ -24,13 +24,18 @@ from ..verdict.policies import make_policy
 
 SANDBOX_TIME_FACTOR = 3.0   # research default: sandbox limit = 3 x the verdict threshold, so slow runs are measured
 SANDBOX_TIME_PAD_S = 1.0
+# Borderline band for routing (oj_context.md 15.10/15.11): on node-pe-1 the canary TL factor missed a program's own
+# E/P factor by more than 25% in 18% of the cells and by more than 30% in 13%, so a time within +-30% of the scaled
+# limit on a non-reference node type is not a decision. Fixed from node-pe-1 before the confirmation experiment.
+ROUTE_MARGIN = 0.30
 
 
-def sandbox_limits(problem: Problem, lang, prof: dict | None = None) -> Limits:
+def sandbox_limits(problem: Problem, lang, prof: dict | None = None, min_factor: float = 0.0) -> Limits:
     """Research profiles let a slow run finish (3 x TL + 1 s) to measure its real cost. A contest profile
-    (sandbox_time_factor ~1.1) kills it just past the threshold: a TLE then costs ~TL, not 3 x TL."""
+    (sandbox_time_factor ~1.1) kills it just past the threshold: a TLE then costs ~TL, not 3 x TL.
+    min_factor: a routing worker must see past its borderline band (a run killed inside it decides nothing)."""
     prof = prof or {}
-    factor = float(prof.get("sandbox_time_factor", SANDBOX_TIME_FACTOR))
+    factor = max(min_factor, float(prof.get("sandbox_time_factor", SANDBOX_TIME_FACTOR)))
     pad = float(prof.get("sandbox_time_pad_s", SANDBOX_TIME_PAD_S))
     t = problem.tl_ms / 1000 * max(1.0, lang.tl_mult) * factor + pad
     return Limits(time_s=t, wall_s=2 * t + 2, mem_kb=problem.ml_kb * 2 + lang.mem_extra_kb, procs=lang.procs,
@@ -115,8 +120,11 @@ class Runner:
 
 def judge_submission(store: Store, sub_id: str, profile_name: str = "default", policy_name: str = "cpu_fixed",
                      policy_params: dict | None = None, job_id: int | None = None, log=print,
-                     overrides: dict | None = None) -> dict:
-    """overrides: per-worker profile keys (box, cpu, compile_box), so N workers share one profile."""
+                     overrides: dict | None = None, route_margin: float | None = None) -> dict:
+    """overrides: per-worker profile keys (box, cpu, compile_box), so N workers share one profile.
+    route_margin: this worker's borderline results are re-decided elsewhere (work()); runs are then allowed to go
+    past (1 + margin) x TL, so that a time outside the band is measured, not cut off inside it.
+    Each test result carries `ratio`: median CPU time of its runs / TL."""
     langs = load_languages()
     sub = store.submission(sub_id)
     if sub is None:
@@ -135,7 +143,7 @@ def judge_submission(store: Store, sub_id: str, profile_name: str = "default", p
     tl_ms, lang, tl_source = resolve_tl(store, problem, lang, runner.prof)
     eff_ms = int(round(tl_ms * scale))
     scaled = replace(problem, tl_ms=eff_ms)
-    limits = sandbox_limits(scaled, lang, runner.prof)
+    limits = sandbox_limits(scaled, lang, runner.prof, (1 + route_margin) * 1.1 if route_margin else 0.0)
     stop_on_fail = bool(runner.prof.get("stop_on_fail", False))
     # recorded with every run, so that a replay (what-if scoreboard) judges with the same threshold
     run_extra = {"tl_ms": eff_ms, "tl_source": tl_source, "tl_lang_mult": lang.tl_mult}
@@ -155,13 +163,23 @@ def judge_submission(store: Store, sub_id: str, profile_name: str = "default", p
         cpu = [r.cpu_s for r in used if r.cpu_s is not None]
         log(f"  {test.id:8s} {d.verdict:4s} runs={len(used)} cpu={'/'.join(f'{c * 1000:.0f}' for c in cpu)}ms "
             f"TL={eff_ms}ms ({tl_source}) mem={used[0].mem_peak_kb}KB" + (f" flags={used[0].extra['flags']}" if used[0].extra.get("flags") else ""))
-        results.append({"test": test.id, "verdict": d.verdict, "runs": len(used), "detail": d.detail})
+        ratio = sorted(cpu)[len(cpu) // 2] / ctx.tl_s if cpu and ctx.tl_s else None
+        results.append({"test": test.id, "verdict": d.verdict, "runs": len(used), "detail": d.detail, "ratio": ratio})
         if stop_on_fail and d.verdict != "AC":
             # ICPC-style: the first failing test decides; the remaining tests are not run
             results += [{"test": t.id, "verdict": "SKIPPED", "runs": 0, "detail": {}} for t in problem.tests[i + 1:]]
             break
     v = submission_verdict([r["verdict"] for r in results if r["verdict"] != "SKIPPED"])
     return {"verdict": v, "tests": results}
+
+
+def borderline_tests(result: dict, margin: float) -> list[str]:
+    """Tests whose time is within +-margin of TL. A verdict that rests on them depends on the node type
+    (node-pe-1: the cost ratio between two programs itself shifts between P and E cores), so it is re-decided on
+    the reference node type. Any judged test counts, not only the failing one: a test passed by a hair on this
+    node may fail on the reference."""
+    return [t["test"] for t in result.get("tests", [])
+            if t.get("ratio") is not None and t["verdict"] in ("AC", "TLE") and abs(t["ratio"] - 1) <= margin]
 
 
 class Heartbeat:
@@ -201,13 +219,19 @@ def default_worker_id(box: int | None) -> str:
 def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worker_id: str | None = None,
          overrides: dict | None = None, lease_s: float = 60, max_attempts: int = 3, health_profile: str = "contest",
          canary: bool = True, canary_every_jobs: int = 25, canary_interval_s: float = 300, tolerance: float = 0.05,
-         scale_tl: bool = True, quarantine_poll_s: float = 30):
+         scale_tl: bool = True, quarantine_poll_s: float = 30, node_class: str | None = None,
+         reference_class: str | None = None, route_margin: float = ROUTE_MARGIN):
     """Process queued jobs. Several workers may share the database, each with its own box (and CPU):
     concurrency on one machine is itself a noise factor, so research runs keep one worker.
 
     Health (oj.worker.health): with a calibration for this worker (oj calibrate), canaries run at start, every
     `canary_every_jobs` jobs and every `canary_interval_s` s. A failed check quarantines the worker (no job is
-    claimed; the jobs it finished since its last good check are marked suspect) until a check passes again."""
+    claimed; the jobs it finished since its last good check are marked suspect) until a check passes again.
+
+    Node types (oj_context.md 15.10): a worker of `node_class` takes jobs without a class and jobs of its class.
+    When it is not the `reference_class`, a result with a test within +-route_margin of the (scaled) TL is not
+    published: a job for the reference class is queued first (the contestant sees PENDING, never the provisional
+    verdict) and its result replaces this one. Without a reference worker running, such jobs wait."""
     from .health import CanaryRunner, Health, baseline, reference, tl_scale, worker_key
     overrides = dict(overrides or {})
     wid = worker_id or default_worker_id(overrides.get("box"))
@@ -215,6 +239,10 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
         from ..sandbox.isolate import lock_box
         lock_box(int(overrides["box"]))
         lock_box(int(overrides.get("compile_box", int(overrides["box"]) + 100)))
+    routing = bool(node_class and reference_class and node_class != reference_class)
+    if routing:
+        log(f"worker {wid}: node class {node_class}, reference {reference_class}: results within "
+            f"±{route_margin:.0%} of TL are re-decided on {reference_class}")
     health, scale = None, 1.0
     if canary:
         hr = Runner(store, health_profile, overrides)
@@ -228,13 +256,18 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
             if "ratios" in info:
                 log(f"worker {wid}: TL scale {scale:.3f} vs reference (canary ratios "
                     + ", ".join(f"{k} {v:.3f}" for k, v in info["ratios"].items()) + ")")
-                if info["clamped"] or info["uneven"] or abs(scale - 1) > 0.15:
+                if (info["clamped"] or info["uneven"] or abs(scale - 1) > 0.15) and not routing:
                     log(f"worker {wid}: WARNING this worker differs from the reference by more than one TL factor "
-                        "can correct (compute- and memory-bound programs scale differently); use identical machines")
+                        "can correct (compute- and memory-bound programs scale differently); use identical machines "
+                        "or give it a --node-class with a --reference-class, so borderline results are re-decided")
+                if info["clamped"]:
+                    log(f"worker {wid}: WARNING TL scale clamped from {info['raw']:.3f}: outside the range a factor "
+                        "can be trusted at all")
     overrides["tl_scale"] = scale
     log(f"worker {wid} started" + (f" ({overrides})" if overrides else ""))
     if health:
-        health.event("start", {"overrides": overrides, "calibrated": health.enabled})
+        health.event("start", {"overrides": overrides, "calibrated": health.enabled, "node_class": node_class,
+                               "reference_class": reference_class, "route_margin": route_margin if routing else None})
     jobs_since, last_check, quarantined = 0, 0.0, False
     while True:
         if health and health.enabled and (quarantined or jobs_since >= canary_every_jobs or last_check == 0
@@ -255,7 +288,7 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
                 health.event("resume", {"ratios": ratios})
                 log(f"worker {wid}: canary back to baseline {ratios}: resuming")
                 quarantined = False
-        job = store.claim_job(wid, lease_s, max_attempts)
+        job = store.claim_job(wid, lease_s, max_attempts, node_class=node_class)
         if job is None:
             if once:
                 return
@@ -268,10 +301,17 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
             try:
                 r = judge_submission(store, job["submission_id"], job["profile"], job["policy"],
                                      json.loads(job["policy_params_json"] or "{}"), job_id=job["id"], log=log,
-                                     overrides=overrides)
+                                     overrides=overrides, route_margin=route_margin if routing else None)
                 verdict, error = r["verdict"], None
             except Exception as e:  # keep the worker alive; the job records the error
-                verdict, error = None, repr(e)
+                verdict, error, r = None, repr(e), {}
+        near = borderline_tests(r, route_margin) if routing and not hb.lost else []
+        if near:        # queued before this job finishes: the latest job is then the pending one, never this verdict
+            j2 = store.add_job(job["submission_id"], job["profile"], job["policy"],
+                               json.loads(job["policy_params_json"] or "{}"), user_id=job["user_id"],
+                               priority=job["priority"] + 1, node_class=reference_class, parent_job=job["id"])
+            log(f"job {job['id']}: {verdict} on {node_class} is borderline ({', '.join(near)}): "
+                f"job {j2} re-decides it on {reference_class}")
         if hb.lost or not store.finish_job(job["id"], verdict=verdict, error=error, worker_id=wid):
             log(f"job {job['id']}: lease lost, result discarded (another worker owns it)")
         else:

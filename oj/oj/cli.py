@@ -306,7 +306,8 @@ def cmd_worker(a, store):
     ov = {k: v for k, v in (("box", a.box), ("cpu", a.cpu), ("compile_box", a.compile_box)) if v is not None}
     work(store, once=a.once, worker_id=a.id, overrides=ov, lease_s=a.lease, max_attempts=a.max_attempts,
          health_profile=a.profile, canary=not a.no_canary, canary_every_jobs=a.canary_every,
-         canary_interval_s=a.canary_interval, tolerance=a.tolerance, scale_tl=not a.no_scale)
+         canary_interval_s=a.canary_interval, tolerance=a.tolerance, scale_tl=not a.no_scale,
+         node_class=a.node_class, reference_class=a.reference_class, route_margin=a.route_margin)
 
 
 def cmd_calibrate(a, store):
@@ -340,6 +341,10 @@ def cmd_health(a, store):
         print(f"  {fmt(r['created_at'])} {r['worker_id']:28s} {r['kind']:10s} {r['detail_json'][:90]}")
     n = store.db.execute("SELECT COUNT(*) FROM jobs WHERE suspect=1").fetchone()[0]
     print(f"suspect jobs: {n}" + (" (oj contest rejudge <id> --suspect)" if n else ""))
+    rows = store.db.execute("SELECT node_class, status, COUNT(*) n FROM jobs WHERE node_class IS NOT NULL "
+                            "GROUP BY node_class, status ORDER BY node_class, status").fetchall()
+    if rows:        # borderline results routed to the reference node type; queued ones wait for such a worker
+        print("routed jobs: " + ", ".join(f"{r['node_class']} {r['status']} {r['n']}" for r in rows))
 
 
 def cmd_status(a, store):
@@ -446,6 +451,10 @@ def main(argv=None):
     p.add_argument("--canary-interval", type=float, default=300, help="and at least every this many s (default 300)")
     p.add_argument("--tolerance", type=float, default=0.05, help="canary band, at least ±this (default 0.05)")
     p.add_argument("--no-scale", action="store_true", help="do not scale TL by this worker's speed vs the reference")
+    p.add_argument("--node-class", help="this worker's node type (e.g. P, E): it also takes jobs routed to that type")
+    p.add_argument("--reference-class", help="node type that decides borderline results (the one TL was set on)")
+    p.add_argument("--route-margin", type=float, default=0.30,
+                   help="on a non-reference node, a test within ±this of TL is re-decided on the reference (default 0.30)")
     p.set_defaults(f=cmd_worker)
     p = sp.add_parser("calibrate", help="measure this worker's canary baseline (once per machine and box)")
     p.add_argument("--box", type=int); p.add_argument("--cpu", type=int); p.add_argument("--compile-box", type=int)

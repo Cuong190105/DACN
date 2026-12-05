@@ -23,7 +23,8 @@ RUN_COLS = ["run_id", "submission_id", "test_id", "rep", "profile", "backend", "
 ADDED_COLUMNS = [("jobs", c, d) for c, d in (
     ("worker_id", "TEXT"), ("lease_until", "REAL"), ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL"),
     ("user_id", "INTEGER"), ("priority", "INTEGER NOT NULL DEFAULT 0"), ("fair_seq", "INTEGER NOT NULL DEFAULT 0"),
-    ("suspect", "INTEGER NOT NULL DEFAULT 0"))] + [("runs", "node_id", "TEXT")]
+    ("suspect", "INTEGER NOT NULL DEFAULT 0"), ("node_class", "TEXT"), ("parent_job", "INTEGER"))] + [
+    ("runs", "node_id", "TEXT")]
 
 
 class Store:
@@ -142,30 +143,36 @@ class Store:
         return dict(r, files=json.loads(r["files_json"]), cmd=json.loads(r["cmd_json"]))
 
     # ---- jobs --------------------------------------------------------------------------------
-    def add_job(self, sid, profile, policy, params, user_id: int | None = None, priority: int = 0) -> int:
+    def add_job(self, sid, profile, policy, params, user_id: int | None = None, priority: int = 0,
+                node_class: str | None = None, parent_job: int | None = None) -> int:
         """fair_seq = the user's jobs still queued or running: workers take every user's 1st pending job
-        before anyone's 2nd, so one user submitting 20 times does not delay the others."""
+        before anyone's 2nd, so one user submitting 20 times does not delay the others.
+        node_class: only a worker of that class takes the job (borderline results re-decided on the reference
+        node type, oj.worker.worker.work); parent_job: the job it re-decides."""
         with self.db:
             seq = 0 if user_id is None else self.db.execute(
                 "SELECT COUNT(*) FROM jobs WHERE user_id=? AND status IN ('queued','running')", (user_id,)).fetchone()[0]
             c = self.db.execute("INSERT INTO jobs(submission_id, profile, policy, policy_params_json, created_at, user_id, "
-                                "priority, fair_seq) VALUES (?,?,?,?,?,?,?,?)",
-                                (sid, profile, policy, json.dumps(params or {}), time.time(), user_id, priority, seq))
+                                "priority, fair_seq, node_class, parent_job) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                                (sid, profile, policy, json.dumps(params or {}), time.time(), user_id, priority, seq,
+                                 node_class, parent_job))
             return c.lastrowid
 
     def claim_job(self, worker_id: str = "local", lease_s: float = 60, max_attempts: int = 3,
-                  now: float | None = None) -> dict | None:
+                  now: float | None = None, node_class: str | None = None) -> dict | None:
         """Atomically take the oldest queued job, or a running one whose lease expired (its worker died).
         A job whose lease expired `max_attempts` times is failed instead of retried forever (a submission
-        that crashes the worker must not take the queue down with it)."""
+        that crashes the worker must not take the queue down with it). A job with a node_class goes only to a
+        worker of that class; a worker without a class takes only jobs without one."""
         if self.pg:
-            return self._claim_pg(worker_id, lease_s, max_attempts, now)
+            return self._claim_pg(worker_id, lease_s, max_attempts, now, node_class)
         while True:
             t = time.time() if now is None else now
             self.db.execute("BEGIN IMMEDIATE")      # write lock first: two workers cannot pick the same row
             try:
-                r = self.db.execute("SELECT * FROM jobs WHERE status='queued' OR (status='running' AND lease_until < ?) "
-                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1", (t,)).fetchone()
+                r = self.db.execute("SELECT * FROM jobs WHERE (status='queued' OR (status='running' AND lease_until < ?)) "
+                                    "AND (node_class IS NULL OR node_class = ?) "
+                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1", (t, node_class)).fetchone()
                 if not r:
                     self.db.execute("COMMIT")
                     return None
@@ -182,13 +189,14 @@ class Store:
                 self.db.execute("ROLLBACK")
                 raise
 
-    def _claim_pg(self, worker_id, lease_s, max_attempts, now):
+    def _claim_pg(self, worker_id, lease_s, max_attempts, now, node_class=None):
         """FOR UPDATE SKIP LOCKED: concurrent workers each lock a different row instead of queueing on one."""
         while True:
             t = time.time() if now is None else now
             with self.db:
-                r = self.db.execute("SELECT * FROM jobs WHERE status='queued' OR (status='running' AND lease_until < ?) "
-                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1 FOR UPDATE SKIP LOCKED", (t,)).fetchone()
+                r = self.db.execute("SELECT * FROM jobs WHERE (status='queued' OR (status='running' AND lease_until < ?)) "
+                                    "AND (node_class IS NULL OR node_class = ?) "
+                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1 FOR UPDATE SKIP LOCKED", (t, node_class)).fetchone()
                 if not r:
                     return None
                 if r["attempts"] >= max_attempts:

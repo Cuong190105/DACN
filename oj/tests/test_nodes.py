@@ -1,4 +1,5 @@
-"""Node types on a hybrid CPU: perf events per core type, box CPU pinning check, plan skip. No isolate."""
+"""Node types on a hybrid CPU: perf events per core type, box CPU pinning check, plan skip, routing of borderline
+results to the reference node type. No isolate."""
 import os
 import sys
 import tempfile
@@ -9,6 +10,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from oj.experiments.plan import Plan, skipped  # noqa: E402
 from oj.measure.perf import events, parse_perf  # noqa: E402
 from oj.sandbox.isolate import box_cpus, check_box_cpu  # noqa: E402
+from oj.store.db import Store  # noqa: E402
+from oj.worker import worker as W  # noqa: E402
+from oj.worker.health import tl_scale  # noqa: E402
 
 
 class PerfEvents(unittest.TestCase):
@@ -57,6 +61,93 @@ class PlanSkip(unittest.TestCase):
         self.assertTrue(skipped(p, "e1_py_A", "t2"))
         self.assertFalse(skipped(p, "e1_py_A", "t1"))
         self.assertFalse(skipped(p, "e3_py_B", "t2"))
+
+
+
+def _res(verdict, *ratios):
+    return {"verdict": verdict, "tests": [{"test": f"t{i}", "verdict": "AC" if i < len(ratios) - 1 else verdict,
+                                           "ratio": r} for i, r in enumerate(ratios)]}
+
+
+class Routing(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.s = Store(os.path.join(self.dir.name, "oj.sqlite"))
+        self.judged = []
+        self._orig = W.judge_submission
+
+    def tearDown(self):
+        W.judge_submission = self._orig
+        self.s.db.close()
+        self.dir.cleanup()
+
+    def fake(self, results):
+        def judge(store, sid, *a, overrides=None, route_margin=None, **k):
+            self.judged.append((sid, route_margin))
+            return results[sid]
+        W.judge_submission = judge
+
+    def run_worker(self, cls, ref="P"):
+        W.work(self.s, once=True, canary=False, node_class=cls, reference_class=ref, log=lambda *a: None)
+
+    def test_claim_respects_node_class(self):
+        a = self.s.add_job("any", "contest", "cpu_fixed", {})
+        p = self.s.add_job("forP", "contest", "cpu_fixed", {}, node_class="P")
+        self.assertEqual(self.s.claim_job("e", node_class="E")["id"], a)
+        self.assertIsNone(self.s.claim_job("e", node_class="E"))        # the P job is not for E
+        self.assertIsNone(self.s.claim_job("x"))                        # nor for a worker without a class
+        self.assertEqual(self.s.claim_job("p", node_class="P")["id"], p)
+
+    def test_borderline_tests(self):
+        self.assertEqual(W.borderline_tests(_res("AC", 0.2, 0.75), 0.3), ["t1"])
+        self.assertEqual(W.borderline_tests(_res("TLE", 0.5, 1.29), 0.3), ["t1"])
+        self.assertEqual(W.borderline_tests(_res("TLE", 0.5, 1.6), 0.3), [])
+        self.assertEqual(W.borderline_tests(_res("WA", 0.99), 0.3), [])    # a wrong answer is not a timing matter
+        self.assertEqual(W.borderline_tests({"verdict": "CE", "tests": []}, 0.3), [])
+
+    def test_borderline_on_E_is_redecided_on_P(self):
+        self.fake({"near": _res("AC", 0.3, 0.9), "far": _res("AC", 0.2, 0.4)})
+        j_near = self.s.add_job("near", "contest", "cpu_fixed", {}, user_id=7)
+        self.s.add_job("far", "contest", "cpu_fixed", {})
+        self.run_worker("E")
+        self.assertEqual(self.judged, [("near", 0.30), ("far", 0.30)])
+        routed = [dict(r) for r in self.s.db.execute("SELECT * FROM jobs WHERE node_class IS NOT NULL")]
+        self.assertEqual(len(routed), 1)
+        r = routed[0]
+        self.assertEqual((r["submission_id"], r["node_class"], r["parent_job"], r["status"], r["user_id"]),
+                         ("near", "P", j_near, "queued", 7))
+        # the submission's latest job is the routed one: the provisional E verdict is never the displayed result
+        latest = self.s.db.execute("SELECT MAX(id) FROM jobs WHERE submission_id='near'").fetchone()[0]
+        self.assertEqual(latest, r["id"])
+        self.judged.clear()
+        self.fake({"near": _res("TLE", 0.3, 1.05)})
+        self.run_worker("P")                                              # the reference decides, no further routing
+        self.assertEqual(self.judged, [("near", None)])
+        row = self.s.db.execute("SELECT status, verdict FROM jobs WHERE id=?", (r["id"],)).fetchone()
+        self.assertEqual(tuple(row), ("done", "TLE"))
+        self.assertEqual(self.s.db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 3)
+
+    def test_no_routing_without_reference(self):
+        self.fake({"near": _res("AC", 0.95)})
+        self.s.add_job("near", "contest", "cpu_fixed", {})
+        self.run_worker("E", ref=None)
+        self.assertEqual(self.judged, [("near", None)])
+        self.assertEqual(self.s.db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 1)
+
+    def test_routing_worker_measures_past_the_band(self):
+        from oj.core.models import Problem
+        from oj.lang.registry import load_languages
+        prob = Problem("x", "x", 1000, 262144)
+        prof = {"sandbox_time_factor": 1.1, "sandbox_time_pad_s": 0.0}
+        cpp = load_languages()["cpp"]
+        self.assertAlmostEqual(W.sandbox_limits(prob, cpp, prof).time_s, 1.1)
+        self.assertGreater(W.sandbox_limits(prob, cpp, prof, (1 + 0.3) * 1.1).time_s, 1.3)
+
+    def test_scale_not_clamped_at_old_bound(self):
+        s, info = tl_scale({"compute": {"median_s": 1.41}, "memory": {"median_s": 1.92}},
+                           {"compute": {"median_s": 1.0}, "memory": {"median_s": 1.0}})
+        self.assertAlmostEqual(s, (1.41 * 1.92) ** 0.5, places=6)
+        self.assertTrue(info["uneven"] and not info["clamped"])
 
 
 if __name__ == "__main__":

@@ -10,8 +10,9 @@ known) is: run it now and then, compare with the worker's own baseline, and stop
   state); the band is max(tolerance, 5 x the baseline rMAD).
 - tl_scale(): how much slower this worker is than the reference worker (geometric mean over the canaries),
   clamped. One factor for every program is an approximation: compute-bound and memory-bound programs scale
-  differently between machines (pilot H4: shift 0.81-1.25), so a large or uneven factor is reported, and the
-  real fix is identical judge machines.
+  differently between machines (pilot H4: shift 0.81-1.25; node-pe-1, P vs E cores: 1.35-2.87 against a canary
+  factor of 1.65), so a large or uneven factor is reported. The fix is identical judge machines, or re-deciding
+  borderline results on the reference node type (worker.work: node_class, reference_class).
 """
 from __future__ import annotations
 
@@ -30,7 +31,8 @@ from ..store.db import Store
 
 CANARIES = ("compute", "memory")
 SRC = Path(__file__).parent / "canary_src"
-SCALE_MIN, SCALE_MAX = 0.67, 1.5
+# node-pe-1: E cores were 1.65x slower by the canaries; the old clamp (1.5) made more verdicts wrong (0.445 vs 0.347)
+SCALE_MIN, SCALE_MAX = 0.4, 2.5
 UNEVEN = 0.10           # compute and memory ratios differing by more than this: one scale factor is unreliable
 
 
