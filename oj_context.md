@@ -589,3 +589,16 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - Żytko & Badurowicz (2025, JCSI 34, 54–59): P-core nhanh hơn E-core 1,3–3,2 lần (Intel thế hệ 12–13); chênh lệch lớn nhất ở tải dấu phẩy động.
   - Chưa tìm thấy công trình về chấm lại hoặc định tuyến ca sát ngưỡng sang loại node tham chiếu trong OJ. Tìm kiếm chưa toàn diện.
   - Tiêu đề báo cáo đổi thành "…: đo nhiễu, chấm lại và máy chấm không đồng nhất".
+- **Đối chiếu toàn văn tài liệu tham khảo** (05/12):
+  - **Đã đọc toàn văn:**
+    - Mareš 2011 (OI 5, 92–102);
+    - Mareš & Blackham 2012 (OI 6, 100–109). Thứ tự tác giả là Mareš trước; báo cáo cũ ghi sai "T. Blackham".
+    - Miftakhutdinov et al. MICRO 2012 (số trang 155–165 lấy từ bản ghi IEEE). CRIT+BW nằm trong chính bài này; báo cáo cũ ghi sai "CRIT+BW (2014)".
+    - Su et al. USENIX ATC 2014, 205–210.
+  - **Sửa sai:**
+    - Mục "OI 15 (2021), 37–52" thực ra là Mareš, *Security of Grading Systems* (DOI 10.15388/ioi.2021.04), không phải bài tổng quan.
+    - Câu "nhiễu ngẫu nhiên thường vài chục ms" gán cho Mareš 2011 không có trong bài, đã thay bằng nội dung đúng.
+  - **Tiền lệ cần ghi nhận:**
+    - Mareš 2011 đã đề xuất "repeat the measurement only if the value is near the time limit". Ý tưởng chấm lại khi sát TL **không mới**. Điểm mới của (C) là kích hoạt theo cờ MSR PL1, và của (C) + (D) là chấm lại trên loại node tham chiếu, có kiểm định.
+    - Mareš 2011 thấy ghim CPU làm phương sai tệ hơn (kernel 2.6.37). Trên CPU hybrid ngày nay thì ghim là bắt buộc.
+  - **Còn (\*):** Rountree et al. IGCC 2011, mới có metadata (DOI 10.1109/IGCC.2011.6008553), chưa đọc toàn văn.
