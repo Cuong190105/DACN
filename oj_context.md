@@ -464,4 +464,23 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - q ước lượng kém với lần chạy ngắn, vì chi phí khởi động bị tính như kernel (ví dụ e1_cpp_A t1, 25 ms, q = 0.59).
     - mem_stalls trên nhân E (`mem_bound_stalls.load`) khác định nghĩa với nhân P.
     - Một máy, hai node dùng chung L3.
+- **TL theo loại node: giả thuyết đăng ký trước** (05/12, ghi trước khi chạy `oj-lab/node/analyze_pernode.py`). Dùng lại dữ liệu `node-pe-1`, không chạy thêm.
+  - **Cách làm:** với mỗi cặp (bài, ngôn ngữ), bản A là lời giải tham chiếu, bản B là bài được chấm. TL = m × chi phí của A, với chi phí là median trên test chậm nhất (như `oj limits compute`). m = r × ρ_P, với ρ_P = chi phí B / chi phí A trên P.
+  - **Ba cách đặt TL trên E:**
+    - T1: tính lại TL từ A đo trên chính nhân E;
+    - M1raw và M2: TL_P nhân với hệ số chuyển.
+  - **Verdict:** mỗi test lấy một lần chạy, TLE nếu có test nào vượt TL. Mức sàn là chính verdict đó trên P.
+  - **HT1:** T1 sai ít hơn M2 (CI bootstrap theo cặp của mis(M2) − mis(T1) > 0).
+  - **HT2:** mis_E(T1) ≤ 2 × mức sàn P.
+- **TL theo loại node: kết quả** (`oj-lab/node/node-pe-1_pernode.txt`, 18 cặp (bài, ngôn ngữ)):
+  - mis trên E: T1 0.323, M1raw 0.379, M2 0.328; mức sàn P 0.008.
+  - **HT1 không đạt:** mis(M2) − mis(T1) = +0.005 [−0.079, +0.087].
+  - **HT2 không đạt:** 0.323 so với ngưỡng 0.016.
+  - Nguyên nhân: tỉ lệ ρ = chi phí B / chi phí A **cũng đổi giữa hai loại nhân**: median |ln(ρ_E/ρ_P)| = 10.7%, lớn nhất 42% (e3_py), 36% (p3_py), 30% (p2_java). Sai số này ngang sai số hệ số của M2 (10.6%).
+  - **Thăm dò (không đăng ký): ρ_E ≥ ρ_P ở 18/18 cặp** (kiểm định dấu, p ≈ 4·10⁻⁶).
+    - Nghĩa là trên nhân E, bản chậm hơn (B: bảng băm, boxing, nhập xuất chậm, cấp phát nhiều) bị chậm thêm nhiều hơn bản tham chiếu A.
+    - Hệ quả (giả thuyết): node yếu hơn **phạt nặng hơn lời giải kém hiệu quả**, kể cả khi TL được tính lại trên chính node đó.
+  - **Kết luận cho (D)** (giả thuyết, cần nêu rõ là một máy và 18 cặp):
+    - Trên hạ tầng có các loại node khác vi kiến trúc, verdict của bài sát ngưỡng phụ thuộc loại node, dù chuyển TL bằng cách nào: canary, ngôn ngữ, loại tải, hay tính lại từ lời giải tham chiếu.
+    - Cách giữ công bằng là quyết định các ca sát ngưỡng trên **một loại node tham chiếu**: định tuyến hoặc chấm lại, tức là ghép (C) với (D). Một cách khác là dùng một nhóm node đồng nhất cho mỗi kỳ thi.
 
