@@ -576,3 +576,9 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   4. Chi phí là mọi TLE và mọi AC sát ngưỡng phải chấm lại trên node tham chiếu. Một hệ thống nhiều loại node vẫn cần đủ node tham chiếu cho phần tải đó; nếu không, dùng nhóm node đồng nhất.
   5. Phát hiện "B luôn chậm thêm trên E" không lặp lại (HC3).
   - **Hạn chế:** một máy, hai loại nhân cùng chip, dùng chung L3. Mỗi đợt 18 bài nộp. Verdict chỉ xét theo thời gian; MLE và WA không phụ thuộc node.
+- **Báo cáo Claude Docs đã cập nhật** (05/12, https://claude.ai/artifact/WKpoC8tfwNgVMSnmwjsHDP):
+  - Ngày; tóm tắt: 7 đợt, 72 bài nộp, (C) + (D), kết quả 5, T_norm là kết quả âm.
+  - Hai mục mới: §9 hệ thống `oj` và §10 hạ tầng nhiều loại node (bảng tỉ lệ sai qua ba đợt, bảng giả thuyết, chi phí).
+  - Khuyến nghị 7; hạn chế (12 bài, 72 bài nộp, giới hạn của thí nghiệm node).
+  - Ba lỗi mới trong bảng lỗi; hướng tiếp theo.
+  - Đánh số lại các mục 11–13 và sửa tham chiếu §10 thành §12.
