@@ -559,4 +559,20 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - **HA3:** quy tắc một phía sai ít hơn dải ±0.30 (CI bootstrap theo 18 bài nộp của mis(dải) − mis(một phía) > 0). Chạy thử trên node-pe-2 cho cận dưới đúng 0, tức không đạt; giả thuyết này phụ thuộc vào việc có bài lệch hệ số hay không.
   - **Mô tả:** tỉ lệ chuyển sang P trong thiết kế sát ngưỡng, và ở TL thực tế TL_P = 2 × chi phí_P(A) của cặp.
   - Chạy thử ở TL thực tế, node-pe-1 và node-pe-2: không định tuyến thì mis 0.028; quy tắc một phía cho mis 0, nhưng chuyển 31–34% số bài, phần lớn là bản B bị TLE.
-- **Chưa làm:** chạy node-pe-3 (người dùng chạy bằng sudo), sau đó phân tích.
+- **Kết quả node-pe-3** (05/12 12:47–13:31, profile performance, quạt bật, 1024 lần chạy, 32 ô, 0 lỗi, 0 turbo_mismatch, no_turbo đã khôi phục; `oj-lab/node/node-pe-3_confirm.txt`):
+  - Canary E/P: 1.411 và 1.923, nên k = 1.647 (ba đợt: 1.646, 1.644, 1.647).
+  - mis trên E: không định tuyến 0.440, dải ±0.30 0.096, một phía 0.0089, sàn P 0.0089.
+  - **HA1 đạt:** mis(một phía) − mis(sàn) = +0.0000.
+  - **HA2 đạt:** min (E/P)/k = 0.923 (d2_cpp_A). Ở bộ dset, hầu hết chương trình chậm trên E hơn mức canary dự đoán: (E/P)/k từ 0.92 đến 1.82, lớn nhất là d3_py_A 3.0×.
+  - **HA3 đạt:** mis(dải) − mis(một phía) = +0.088 [+0.022, +0.173].
+  - **Cái giá:**
+    - Trong thiết kế sát ngưỡng, 100% số bài được chuyển sang P, vì mọi bài trên E đều sát hoặc vượt giới hạn.
+    - Ở TL thực tế (2 × chi phí_P(A)), 44% số bài được chuyển (chủ yếu là bản B bị TLE), trong khi không định tuyến thì mis đã là 0.
+    - Nghĩa là lợi ích chỉ có ở ca sát ngưỡng, còn chi phí là chấm lại mọi TLE.
+- **Tổng kết (D) qua ba đợt node** (một máy i5-1240P, P-core so với E-core cùng chip):
+  1. Không hệ số đơn nào chuyển TL giữa hai loại nhân đủ chính xác: canary, theo ngôn ngữ, theo loại tải, hay tính lại TL từ lời giải tham chiếu trên chính node (node-pe-1; HN5, HT1, HT2 không đạt). Hệ số riêng của từng chương trình lệch tới 3× so với canary.
+  2. Dải đối xứng ±0.30 giảm mis mạnh (HC1) nhưng chưa đủ (HC2 không đạt).
+  3. Quy tắc một phía trên node chậm hơn đưa mis về đúng sàn P ở bộ chương trình mới (HA1–HA3 đạt). Điều kiện là mọi chương trình đều chậm hơn trên node đó ít nhất 0.8 × k; đã kiểm ở ba bộ với min 0.82, 0.81, 0.92.
+  4. Chi phí là mọi TLE và mọi AC sát ngưỡng phải chấm lại trên node tham chiếu. Một hệ thống nhiều loại node vẫn cần đủ node tham chiếu cho phần tải đó; nếu không, dùng nhóm node đồng nhất.
+  5. Phát hiện "B luôn chậm thêm trên E" không lặp lại (HC3).
+  - **Hạn chế:** một máy, hai loại nhân cùng chip, dùng chung L3. Mỗi đợt 18 bài nộp. Verdict chỉ xét theo thời gian; MLE và WA không phụ thuộc node.
