@@ -536,3 +536,27 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - Lý do: E/P nhỏ nhất quan sát được (1.34) vẫn lớn hơn k × (1 − δ) = 1.32. Nên một AC trên E ở mức dưới 0.8 × giới hạn chắc chắn là AC trên P, còn TLE trên E thì không nói được gì.
     - Chi phí: trong thiết kế này mọi bài đều sát ngưỡng, nên khoảng 97% được chuyển sang P. Con số này không phản ánh tải thật của contest, nơi phần lớn bài là AC nhanh hoặc WA.
     - Đây là giả thuyết mới, cần một lần xác nhận khác trên chương trình mới.
+
+### 15.12 Định tuyến một phía trên node chậm hơn, thí nghiệm xác nhận node-pe-3 (05/12/2026, Claude Code)
+- **Triển khai trong `oj`:** `borderline_tests(result, margin, direction)` và `route_direction(scale)`.
+  - **Node chậm hơn tham chiếu** (tl_scale > 1): chuyển sang P mọi TLE, và mọi AC có test ở mức ≥ (1 − 0.20) × giới hạn.
+  - **Node nhanh hơn** (tl_scale < 1): đối xứng lại, tức chuyển mọi AC và mọi TLE ở mức ≤ 1.20 × giới hạn.
+  - **Node chưa hiệu chuẩn** (tl_scale = 1): giữ dải ±0.30.
+  - Node chậm hơn không cần chạy quá dải, vì mọi TLE đều được chuyển. Do đó dùng giới hạn sandbox thường của profile, không tốn thêm thời gian cho bài TLE.
+  - `--route-margin` để trống thì dùng 0.20 cho quy tắc một phía và 0.30 cho dải đối xứng.
+  - 102 test đạt.
+- **Bộ xác nhận thứ hai** `oj-lab/dset` (chương trình mới, không dùng để chọn tham số nào):
+  - d1 union-find: A dùng mảng; B dùng unordered_map, HashMap\<Integer,Integer\> hoặc dict.
+  - d2 đếm chuỗi con độ dài 20 khác nhau trên chuỗi ACGT: A mã hoá 2 bit rồi sắp xếp; B dùng tập hợp chuỗi.
+  - d3 knapsack 0/1: A một hàng; B bảng (n+1) × (W+1).
+  - Đã kiểm chéo 30/30 lần chạy khớp; `--check` đạt 60/60 trên hai node.
+  - Plan `experiments/plans/node_pe3.yaml`: seed 13, cùng thiết kế với node-pe-1 và node-pe-2.
+  - Lúc soạn có một lỗi: thay kiểu sang int đã làm biến LCG của d3 C++ thành `unsigned int`. Lỗi được phát hiện nhờ đáp án sai và đã sửa trước khi sinh test.
+- **Giả thuyết đăng ký trước** (05/12, trước khi chạy node-pe-3; script `oj-lab/node/analyze_confirm_node3.py`).
+  - Mô phỏng giống node-pe-2. δ = 0.20 và quy tắc được cố định sau node-pe-2, nơi quy tắc này được tìm ra bằng thăm dò.
+  - **HA1:** mis(một phía) − mis(sàn P) ≤ 0.01.
+  - **HA2:** điều kiện tiền đề của quy tắc: min theo bài nộp của (E/P)/k ≥ 0.80. Ở node-pe-1 và node-pe-2 giá trị này là 0.82 và 0.81, **biên mỏng**.
+  - **HA3:** quy tắc một phía sai ít hơn dải ±0.30 (CI bootstrap theo 18 bài nộp của mis(dải) − mis(một phía) > 0). Chạy thử trên node-pe-2 cho cận dưới đúng 0, tức không đạt; giả thuyết này phụ thuộc vào việc có bài lệch hệ số hay không.
+  - **Mô tả:** tỉ lệ chuyển sang P trong thiết kế sát ngưỡng, và ở TL thực tế TL_P = 2 × chi phí_P(A) của cặp.
+  - Chạy thử ở TL thực tế, node-pe-1 và node-pe-2: không định tuyến thì mis 0.028; quy tắc một phía cho mis 0, nhưng chuyển 31–34% số bài, phần lớn là bản B bị TLE.
+- **Chưa làm:** chạy node-pe-3 (người dùng chạy bằng sudo), sau đó phân tích.

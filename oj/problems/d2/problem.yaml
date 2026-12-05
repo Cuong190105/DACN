@@ -1,0 +1,9 @@
+# Second confirmation set (oj_context.md 15.12, node-pe-3): sort vs set of strings; B = unordered_set<string> / HashSet<String> / set of slices. Tests are symlinks to oj-lab/dset/tests (gen.py).
+# TL is nominal: the node experiment sets limits relative to measured medians.
+name: Distinct substrings
+tl_ms: 3000
+ml_kb: 1048576
+checker: tokens
+tests:
+  - {idx: t1, input: tests/t1.in, answer: tests/t1.out}
+  - {idx: t2, input: tests/t2.in, answer: tests/t2.out}

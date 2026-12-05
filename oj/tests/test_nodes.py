@@ -127,6 +127,33 @@ class Routing(unittest.TestCase):
         self.assertEqual(tuple(row), ("done", "TLE"))
         self.assertEqual(self.s.db.execute("SELECT COUNT(*) FROM jobs").fetchone()[0], 3)
 
+    def test_one_sided_rules(self):
+        self.assertEqual(W.borderline_tests(_res("TLE", 0.2, 2.5), 0.2, "slower"), ["t1"])   # any TLE on a slower node
+        self.assertEqual(W.borderline_tests(_res("AC", 0.2, 0.85), 0.2, "slower"), ["t1"])
+        self.assertEqual(W.borderline_tests(_res("AC", 0.2, 0.75), 0.2, "slower"), [])       # well inside: stands
+        self.assertEqual(W.borderline_tests(_res("AC", 0.2, 0.3), 0.2, "faster"), ["t0", "t1"])
+        self.assertEqual(W.borderline_tests(_res("TLE", 0.2, 1.3), 0.2, "faster"), ["t0"])  # far over: stands
+        self.assertEqual(W.borderline_tests(_res("WA", 0.99), 0.2, "slower"), [])
+        self.assertEqual((W.route_direction(1.64), W.route_direction(0.7), W.route_direction(1.0)),
+                         ("slower", "faster", "both"))
+        self.assertEqual(W.route_kill_factor(0.2, "slower"), 0.0)         # every TLE goes to the reference anyway
+        self.assertAlmostEqual(W.route_kill_factor(0.2, "faster"), 1.32)
+        self.assertEqual(W.route_kill_factor(None, "both"), 0.0)
+
+    def test_slower_node_sends_every_tle(self):
+        self.fake({"far_tle": _res("TLE", 0.2, 2.5), "fast_ac": _res("AC", 0.1, 0.5)})
+        orig = W.route_direction
+        W.route_direction = lambda scale: "slower"
+        try:
+            self.s.add_job("far_tle", "contest", "cpu_fixed", {})
+            self.s.add_job("fast_ac", "contest", "cpu_fixed", {})
+            self.run_worker("E")
+        finally:
+            W.route_direction = orig
+        self.assertEqual(self.judged, [("far_tle", 0.20), ("fast_ac", 0.20)])
+        routed = [r[0] for r in self.s.db.execute("SELECT submission_id FROM jobs WHERE node_class='P'")]
+        self.assertEqual(routed, ["far_tle"])
+
     def test_no_routing_without_reference(self):
         self.fake({"near": _res("AC", 0.95)})
         self.s.add_job("near", "contest", "cpu_fixed", {})

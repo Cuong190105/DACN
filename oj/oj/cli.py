@@ -453,8 +453,9 @@ def main(argv=None):
     p.add_argument("--no-scale", action="store_true", help="do not scale TL by this worker's speed vs the reference")
     p.add_argument("--node-class", help="this worker's node type (e.g. P, E): it also takes jobs routed to that type")
     p.add_argument("--reference-class", help="node type that decides borderline results (the one TL was set on)")
-    p.add_argument("--route-margin", type=float, default=0.30,
-                   help="on a non-reference node, a test within ±this of TL is re-decided on the reference (default 0.30)")
+    p.add_argument("--route-margin", type=float, default=None,
+                   help="band for re-deciding on the reference: one-sided on a slower/faster node (default 0.20: "
+                        "every TLE, AC at >= 80%% of TL), ±band on a node of unknown speed (default 0.30)")
     p.set_defaults(f=cmd_worker)
     p = sp.add_parser("calibrate", help="measure this worker's canary baseline (once per machine and box)")
     p.add_argument("--box", type=int); p.add_argument("--cpu", type=int); p.add_argument("--compile-box", type=int)
