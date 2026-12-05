@@ -519,4 +519,20 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - **HC3** (lặp lại phát hiện thăm dò 18/18): trong mỗi cặp (bài, ngôn ngữ), bản B chậm thêm trên E nhiều hơn A (ρ_E > ρ_P). Kiểm định dấu một phía trên 9 cặp, p < 0.05, tức cần ít nhất 8/9.
   - **Mô tả (không phải giả thuyết):** tỉ lệ bài được chuyển sang P, mis theo δ ∈ {0, 0.1, 0.2, 0.3, 0.4}, và mis khi giữ giới hạn cũ 1.5.
   - **Chạy thử script trên node-pe-1** (dữ liệu huấn luyện, chỉ để kiểm tra code): HC1 +0.307, HC2 0.038, HC3 18/18. Con số này không phải bằng chứng.
-- **Chưa làm:** chạy node-pe-2 (cần sudo, người dùng chạy), sau đó là phân tích và báo cáo.
+- **Kết quả node-pe-2** (05/12 11:49–12:34, profile performance, quạt bật, 1024 lần chạy, 32 ô, 0 lỗi, 0 turbo_mismatch, no_turbo đã khôi phục về 0; `oj-lab/node/node-pe-2_confirm.txt`):
+  - Canary E/P: 1.407 và 1.921, nên k = 1.644, gần như trùng node-pe-1 (1.646).
+  - mis trên E: không định tuyến 0.358, có định tuyến (δ 0.30) 0.086, sàn P 0.005. Nếu giữ giới hạn cũ 1.5 thì mis là 0.458.
+  - **HC1 đạt:** +0.272 [+0.171, +0.369].
+  - **HC2 không đạt:** 0.081 so với ngưỡng 0.05.
+    - Toàn bộ phần dư đến từ 3 bài nộp có hệ số E/P vượt xa k × 1.3: c2_cpp_B 4.92 (unordered_map), c3_cpp_B 2.64 (i-j-k), c2_java_B 2.43 (HashMap). Với các bài này, mis vẫn là 0.47–0.50 và tỉ lệ chuyển sang P gần 0.
+    - Trên E chúng chạy quá 1.3 × giới hạn, nên bị kết luận TLE chắc chắn, trong khi trên P là AC.
+    - |ln(E/P / k)|: median 10%, lớn nhất 110%.
+  - **HC3 không đạt:** 6/9, p = 0.25. Ngoại lệ là c2_py (−3%), c3_java (−18%), c3_py (−0.5%).
+    - Phát hiện "B luôn chậm thêm trên E" ở node-pe-1 **không tổng quát hoá**; bỏ khỏi kết luận.
+    - Điều còn đứng vững: tỉ lệ B/A đổi giữa hai loại nhân, có khi rất lớn (c2_cpp: 0.43 trên P so với 1.46 trên E, tức B nhanh hơn trên P nhưng chậm hơn trên E).
+  - **Thăm dò, viết sau khi xem node-pe-2** (`oj-lab/node/explore_asym.py`, `node-pe-2_explore_asym.txt`): **định tuyến bất đối xứng** trên node chậm hơn.
+    - Quy tắc: chuyển sang P mọi TLE trên E, và mọi AC có test ở mức ≥ (1 − δ) × giới hạn.
+    - δ = 0.2: mis 0.0051 ở node-pe-2 (bằng sàn P 0.0051) và 0.0151 ở node-pe-1 (sàn 0.0157).
+    - Lý do: E/P nhỏ nhất quan sát được (1.34) vẫn lớn hơn k × (1 − δ) = 1.32. Nên một AC trên E ở mức dưới 0.8 × giới hạn chắc chắn là AC trên P, còn TLE trên E thì không nói được gì.
+    - Chi phí: trong thiết kế này mọi bài đều sát ngưỡng, nên khoảng 97% được chuyển sang P. Con số này không phản ánh tải thật của contest, nơi phần lớn bài là AC nhanh hoặc WA.
+    - Đây là giả thuyết mới, cần một lần xác nhận khác trên chương trình mới.
