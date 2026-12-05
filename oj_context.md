@@ -602,3 +602,12 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - Mareš 2011 đã đề xuất "repeat the measurement only if the value is near the time limit". Ý tưởng chấm lại khi sát TL **không mới**. Điểm mới của (C) là kích hoạt theo cờ MSR PL1, và của (C) + (D) là chấm lại trên loại node tham chiếu, có kiểm định.
     - Mareš 2011 thấy ghim CPU làm phương sai tệ hơn (kernel 2.6.37). Trên CPU hybrid ngày nay thì ghim là bắt buộc.
   - **Còn (\*):** Rountree et al. IGCC 2011, mới có metadata (DOI 10.1109/IGCC.2011.6008553), chưa đọc toàn văn.
+- **Chạy thử định tuyến với worker thật** (05/12 15:56; DB `~/oj-route-demo.sqlite` giữ lại làm demo; contest demo 9 bài; turbo bật, vì TL của demo được đặt khi turbo bật, nên mọi lần chạy có cờ `turbo_mismatch`; không cần sudo):
+  - Hiệu chuẩn 15 lần mỗi canary: box 1 compute 171 ms, memory 482 ms; box 4 compute 221 ms, memory 701 ms. Hệ số TL của E là 1,371 (`uneven`: compute 1,29 so với memory 1,45).
+    - Khi turbo bật, hệ số E/P thấp hơn nhiều so với khi cố định xung nhịp (1,645), nên hệ số phải hiệu chuẩn đúng ở trạng thái máy sẽ dùng để chấm.
+  - Worker E (`--node-class E --reference-class P`): 8/9 bài AC dưới 80% TL và được giữ. p1_cpp_B (đội Bình) AC trên E ở 1244/1371 ms = 0,91 TL nên không tự quyết; worker xếp job 10 cho P trước khi đóng job 3.
+    - `oj contest subs demo` hiện PENDING trong lúc chờ.
+  - Worker P: job 10 cho AC ở 878/1000 ms = 0,88 TL, thành kết quả cuối. `oj health`: "routed jobs: P done 1"; canary ok, 0 job đáng ngờ.
+  - Lần chạy thử trước đó trên DB tạm (cũng turbo bật): cùng bài này bị TLE trên cả E (1496 ms) và P (1081 ms). Đây là một bài sát ngưỡng thật, verdict đổi giữa các lần chạy khi turbo bật. Quy tắc định tuyến xử lý đúng ở cả hai lần.
+  - `oj status` nay hiện loại node, job gốc và worker của từng job.
+  - Ghi chú: job 3 vẫn lưu verdict tạm (AC) của E; thí sinh và bảng điểm dùng job mới nhất, tức là job của P.

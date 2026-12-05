@@ -349,8 +349,10 @@ def cmd_health(a, store):
 
 def cmd_status(a, store):
     for j in store.jobs(a.n):
+        # node: the class a routed job is reserved for, and the job whose result it re-decides
+        node = f"->{j['node_class']} (job {j['parent_job']})" if j.get("node_class") else ""
         print(f"{j['id']:4d} {j['status']:8s} {j['verdict'] or '':4s} {j['submission_id']:24s} {j['profile']:10s} "
-              f"{j['policy']} {j['error'] or ''}")
+              f"{j['policy']:10s} {node:16s} {j['worker_id'] or ''} {j['error'] or ''}")
 
 
 def cmd_exp_run(a, store):
