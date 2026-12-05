@@ -582,3 +582,10 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - Khuyến nghị 7; hạn chế (12 bài, 72 bài nộp, giới hạn của thí nghiệm node).
   - Ba lỗi mới trong bảng lỗi; hướng tiếp theo.
   - Đánh số lại các mục 11–13 và sửa tham chiếu §10 thành §12.
+- **Tra cứu cho (D), bổ sung vào báo cáo §2** (05/12; đã đọc toàn văn hai PDF):
+  - Dietrich & Kostka (2025, OI 19, 27–33, DOI 10.15388/ioi.2025.02):
+    - đo thời gian truyền thống cần "a uniform fleet of judging machines";
+    - đếm lệnh không phụ thuộc máy (một chương trình chạy đúng 1 s trên máy tham chiếu dùng để quy đổi lệnh ra giây), nhưng "treated memory accesses as uniform".
+  - Żytko & Badurowicz (2025, JCSI 34, 54–59): P-core nhanh hơn E-core 1,3–3,2 lần (Intel thế hệ 12–13); chênh lệch lớn nhất ở tải dấu phẩy động.
+  - Chưa tìm thấy công trình về chấm lại hoặc định tuyến ca sát ngưỡng sang loại node tham chiếu trong OJ. Tìm kiếm chưa toàn diện.
+  - Tiêu đề báo cáo đổi thành "…: đo nhiễu, chấm lại và máy chấm không đồng nhất".
