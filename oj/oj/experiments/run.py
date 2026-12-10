@@ -11,7 +11,7 @@ import time
 from ..config import profile as load_profile
 from ..core.problems import load_problem
 from ..lang.registry import load_languages
-from ..measure.hwstate import NO_TURBO, cool_down, msr_reader, rd, set_no_turbo
+from ..measure.hwstate import NO_TURBO, cool_down, hw_state, msr_reader, rd, set_no_turbo
 from ..store.db import Store
 from ..worker.worker import Runner, compile_box_for, ensure_build, sandbox_limits
 from .plan import Plan, segment_order, select, skipped
@@ -26,6 +26,17 @@ def machine_info() -> dict:
     return {"node": platform.node(), "kernel": platform.release(), "python": platform.python_version(),
             "cpu": next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), None),
             "isolate": sh(["isolate", "--version"]), "no_turbo": rd(NO_TURBO, int)}
+
+
+def power_ok() -> str | None:
+    """Why the machine is not in a measurable power state, or None. Power-saving profiles made programs ~3x slower
+    and on battery the laptop switched performance -> balanced by itself (oj_context.md 14, 04/12)."""
+    hw = hw_state(None)
+    if hw.get("platform_profile") not in (None, "performance"):
+        return f"platform profile is {hw['platform_profile']!r}, not 'performance'"
+    if hw.get("ac_online") == 0:
+        return "on battery: plug in the charger"
+    return None
 
 
 def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> None:
@@ -61,6 +72,8 @@ def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> N
         raise PermissionError("a segment profile sets no_turbo: run with sudo")
     if any(p.get("cpu") is not None for p in profs.values()) and msr_reader(next(p["cpu"] for p in profs.values() if p.get("cpu") is not None)) is None:
         log("note: MSR 0x64F not readable (run with sudo to record limit reasons)")
+    if (why := power_ok()):
+        raise RuntimeError(f"not starting: {why}")
     store.add_experiment(plan.id, plan.raw, plan.seed, machine_info(), plan.note)
     turbo0 = rd(NO_TURBO, int)
     def _term(signum, frame):            # kill/systemctl stop: raise, so the finally below restores no_turbo
@@ -76,6 +89,8 @@ def run_plan(store: Store, plan: Plan, check_only: bool = False, log=print) -> N
             if prof.get("set_no_turbo") is not None:
                 set_no_turbo(int(prof["set_no_turbo"]))
             cool = cool_down(plan.cool["to"], plan.cool["min"], plan.cool["max"], log)
+            if (why := power_ok()):     # stop rather than store runs in another power state (finally restores no_turbo)
+                raise RuntimeError(f"stopped before segment {seq + 1}: {why}")
             runner = Runner(store, seg)
             t0 = time.time()
             for k, (sub, t, prob, b, lim) in enumerate(order):

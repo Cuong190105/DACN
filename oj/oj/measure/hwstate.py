@@ -43,6 +43,47 @@ def hw_state(cpu: int | None) -> dict:
             "load1": os.getloadavg()[0]}
 
 
+def l2_peers(cpu: int | None) -> list[int]:
+    """Other CPUs sharing this CPU's L2 (CPU 2 -> [3], its SMT sibling; CPU 12 -> [13, 14, 15], the E-core cluster).
+    Their activity can evict a working set that fits in L2 (oj_context.md 15.14)."""
+    if cpu is None:
+        return []
+    for d in sorted(glob.glob(f"/sys/devices/system/cpu/cpu{cpu}/cache/index*")):
+        if rd(f"{d}/level", int) == 2:
+            out = []
+            for part in (rd(f"{d}/shared_cpu_list") or "").split(","):
+                a, _, b = part.partition("-")
+                if a.strip().isdigit():
+                    out += range(int(a), int(b or a) + 1)
+            return [c for c in out if c != cpu]
+    return []
+
+
+def cpu_ticks(cpus: list[int]) -> dict:
+    """(busy, total) jiffies per CPU from /proc/stat; idle = idle + iowait. Empty dict when unreadable."""
+    want, out = {f"cpu{c}": c for c in cpus}, {}
+    try:
+        with open("/proc/stat") as f:
+            for line in f:
+                p = line.split()
+                if p and p[0] in want:
+                    v = [int(x) for x in p[1:9]]
+                    out[want[p[0]]] = (sum(v) - v[3] - v[4], sum(v))
+    except Exception:
+        return {}
+    return out
+
+
+def busy_between(a: dict, b: dict) -> dict:
+    """Busy fraction per CPU between two cpu_ticks() readings (None when no tick elapsed)."""
+    res = {}
+    for c in a:
+        if c in b:
+            db, dt = b[c][0] - a[c][0], b[c][1] - a[c][1]
+            res[str(c)] = round(db / dt, 3) if dt > 0 else None
+    return res
+
+
 def core_temp_path(cpu: int) -> str | None:
     cid = rd(f"/sys/devices/system/cpu/cpu{cpu}/topology/core_id")
     for lab in glob.glob("/sys/class/hwmon/hwmon*/temp*_label"):

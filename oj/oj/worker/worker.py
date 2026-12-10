@@ -16,7 +16,7 @@ from ..core.limits import resolve as resolve_tl
 from ..core.models import JudgeContext, Limits, Problem, RunRecord, RunSpec, Submission, TestCase
 from ..core.problems import check_output, load_problem
 from ..lang.registry import compile_source, load_languages
-from ..measure.hwstate import Sampler, hw_state
+from ..measure.hwstate import Sampler, busy_between, cpu_ticks, hw_state, l2_peers
 from ..sandbox.base import get_backend
 from ..store.db import Store
 from ..verdict.engine import judge_test, submission_verdict
@@ -111,9 +111,12 @@ class Runner:
             flags.append("turbo_mismatch")
         # sample: false (contest profiles) skips the sampler thread; hw_before is still recorded
         smp = Sampler(self.cpu if self.prof.get("sample", True) else None, float(self.prof.get("sample_ms", 50)) / 1000)
+        peers = l2_peers(self.cpu)          # busy share of the CPUs sharing this CPU's L2, over the run
+        ticks0 = cpu_ticks(peers)
         t0 = time.time()
         with smp:
             raw = self.backend.run(spec, self.perf)
+        peers_busy = busy_between(ticks0, cpu_ticks(peers))
         ok = None
         if raw.sandbox_status is None and test.answer_path:
             ok = check_output(problem.checker, raw.stdout, test.answer_path)
@@ -128,7 +131,7 @@ class Runner:
             output_sha1=hashlib.sha1(raw.stdout).hexdigest(), checker_ok=ok,
             hw_before=before, hw_after=smp.result,
             extra={**{k: v for k, v in x.items() if k not in ("cycles", "instructions", "task_clock_ms", "pct_running")},
-                   "stderr_head": raw.stderr_head, "flags": flags, **(extra or {})},
+                   "stderr_head": raw.stderr_head, "flags": flags, "l2_peers_busy": peers_busy, **(extra or {})},
             node_id=self.node_id)
         self.store.add_run(rec, job_id=job_id)
         if self.prof.get("cooldown_s"):

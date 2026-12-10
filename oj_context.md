@@ -622,7 +622,8 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   | T_norm (H6, C1–C4, D1–D3) | Stall time, leading loads (Su 2014), CRIT+BW (Miftakhutdinov 2012) | Áp dụng mô hình có sẵn; kết quả âm |
   | Hệ số theo loại tải từ bộ đếm (M3, HN4) | PIE (Van Craeynest và cộng sự, ISCA 2012), Intel Thread Director | Cùng họ; không tốt hơn hệ số theo ngôn ngữ |
   | Nhiễu chéo PL1 giữa các bài liên tiếp; chấm lại theo cờ MSR 0x64F (H8, C5, D4) | Không tìm thấy | Mới; chỉ đáng kể trên máy PL1 thấp (laptop 15 W; i7-12700 PL1 mặc định 65 W, i7-12700K 125 W) |
-  | Một hệ số không chuyển được TL giữa hai vi kiến trúc; quy tắc một phía về node tham chiếu | Mareš 2011 (cùng máy); máy đồng nhất (DOMjudge, Dietrich & Kostka) | Mới; đóng góp chính. IOI 2025 chấm trên i9-13900H (6P + 8E), tài liệu không nói cách xử lý nhân E |
+  | Một hệ số không chuyển được TL giữa hai vi kiến trúc | Nguyên lý: PIE (tốc độ lõi lớn/nhỏ theo loại tải). Trong OJ, gate: #216 (mở 12/11/2026, còn mở): hiệu chỉnh bằng lời giải mẫu thuộc nhiều loại tải (tính toán, rẽ nhánh, truy cập ngẫu nhiên, quét bộ nhớ); "If the profiles disagree beyond a tolerance, one coefficient would be unfair", khi đó coi là nhóm máy riêng; PR #390 (22/11/2026) cài đặt phần hiệu chỉnh và kiểm tra steal/throttling; #562 (06/12/2026, đóng cùng ngày qua #563): "a limit carried from another machine through k is wrong for some solutions whatever k is", bỏ k, lấy TL từ lời giải AC chạy trên chính máy chấm | **Đã có**: gate ghi nhận trước (#216 ngày 12/11/2026; HN3 của đề tài có kết quả 05/12, độc lập). Trích gate như công trình cùng thời (sửa 10/12 theo phản biện) |
+  | Quy tắc một phía về node tham chiếu, điều kiện tiền đề (E/P)/k ≥ 1 − δ và stress test của nó | Mareš 2011 (cùng máy); máy đồng nhất (DOMjudge, Dietrich & Kostka); gate không nhắc nhân P/E, định tuyến hay chấm lại trên máy tham chiếu | Mới; đóng góp chính. IOI 2025 chấm trên i9-13900H (6P + 8E), tài liệu không nói cách xử lý nhân E |
   | Chấm song song nhiều worker trên một máy | Mareš 2011 (+20% khi chấm song song), Bubble-Up (Mars và cộng sự, MICRO 2011), giai thoại Codeforces "bài TLE được chạy lại ở chế độ độc quyền" (bình luận người dùng, chưa xác minh), DigitalOcean 10–30% (giai thoại) | Hiện tượng đã biết; chưa thấy ai đo theo verdict và loại tải trên máy lai cố định xung nhịp, hay kiểm định quy tắc chạy lại nào và chi phí |
 
 - **Bỏ hai hướng đề xuất ngày 08/12:**
@@ -690,3 +691,62 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - Sau khi ghi bản đăng ký và chốt số vòng lặp, `--check` đã chạy mỗi test một lần trên cả P và E với turbo đang bật (bước kiểm tra chuẩn, mọi test `correct=True`). Dòng "chưa chạy trên E" ở trên chỉ đúng tới trước bước này. Giả thuyết, kích thước và số vòng lặp không đổi sau đó; số liệu `--check` không dùng cho phân tích.
   - Làm rõ HS2: "các ô vi phạm" là các ô t1 của s1–s5 có (E/P)/k < 0,80 (cùng tập với HS1). Ô t2 vi phạm, nếu có, chỉ báo cáo mô tả.
   - Quy tắc sửa trong mô phỏng: chốt trên E khi không TLE và time_E/(k·TL_P) < min(1, r_min/k), tức là time_E < r_min·TL_P. Áp lên node-pe-2/3 dùng r_min của đợt này với k của từng đợt cũ (cùng máy).
+- **Bổ sung trước khi có dữ liệu (10/12, theo phản biện; chưa có lần đo nào của node-stress-1):**
+  - **Công khai số liệu đã thấy:** lần `--check` đầu (turbo bật, 1 lần mỗi test) đã in thời gian ra màn hình. Phần đã thấy: P xc t3–t6 612/618/860/543 ms, canary 189/536; E s1 663/1187, s2 893/672, s3 680/791, s4 995/670, s5 991/1082, xc t1–t6 632/1193/1277/814/946/712, canary 244/722. Lần `--check` thứ hai (sau bổ sung) chỉ in trạng thái, không in thời gian. Các bổ sung dưới đây lấy lý do từ vi kiến trúc và phản biện, không từ các số này.
+  - **Vì sao cần HS4:** các ô t1 của s trùng kích thước với lưới xc (s1 ≈ 15 KB ~ xc 16 KB; s2–s5 ≈ 1,4–1,6 MB ~ xc 1,6 MB), s4 còn cùng cơ chế với xc, nên HS3 gần như đạt do thiết kế và không chứng minh cách sửa đúng với chương trình khác. Thêm bộ giữ lại, **không dùng để tính r_min**:
+    - xh (cùng mã với xc): 24 KB (nằm trong L1 của cả hai), 1,0 MB (L2 của cả hai, đối chứng), 1,9 MB. Với truy cập ngẫu nhiên trên tập W lớn hơn cache C, tỉ lệ trúng ≈ C/W, nên lợi thế của E tăng dần khi W tiến tới 2 MB; 1,9 MB có thể thấp hơn xc 1,6 MB.
+    - xb (rẽ nhánh khó đoán, cơ chế xc không bắt được; gate #390 cũng có loại tải này): t1 chỉ có nhánh theo bit ngẫu nhiên; t2 tìm kiếm nhị phân có nhánh trên mảng 16 KB. Đã kiểm bằng perf trên P: 0,52 lần đoán sai mỗi vòng ở t1, khoảng 7 lần mỗi lần tìm ở t2 (nhánh thật, không phải cmov). Số vòng lặp chọn theo quy tắc cũ (chỉ chạy trên P).
+  - **HS4:** với mọi ô giữ lại (xh t1–t3, xb t1–t2), mis(sửa) − mis(sàn) ≤ 0,01, với r_min như đã đăng ký (chỉ từ canary_compute, canary_memory, xc). HS1–HS3 giữ nguyên.
+  - **Mô tả thêm:** r_min theo ba cách (đã đăng ký; thêm xb; thêm xh và xb). Ngưỡng có biên nhiễu r_min·(1 − ε), ε = 3 × median CV vững (1,4826·MAD/median) trên E của bộ canary đã đăng ký. Tách lỗi AC lỏng (đáng TLE mà AC) khỏi TLE oan: khi điều kiện bị vi phạm, lỗi là AC lỏng. Mô phỏng theo từng ô là trường hợp xấu nhất so với chấm theo bài nộp (TL tính theo test chậm nhất).
+  - **Cách đọc chi phí, ghi trước:** trên E, một bài ở mức u = cost_P/TL_P chỉ được chốt khi R·u < r_min. Ở TL thực tế 2 × cost (u = 0,5), điều kiện là R < 2·r_min; E/P median của các bài thật là 1,83 (68 cặp, 15.10). Tính G = 1 + (1 − f)·n_E/(2,0·n_P), với f là tỉ lệ chuyển của quy tắc sửa trên node-pe-2 + node-pe-3 ở TL thực tế. **Nếu G trên i5-1240P dưới 1,1** thì kết luận là dùng nhóm node đồng nhất, hoặc dùng quy tắc sàng lọc.
+  - **Quy tắc sàng lọc (phân tích, không đo thêm):**
+    - Cách làm: E chỉ chốt các lần bị từ chối không phụ thuộc thời gian (WA, RE, MLE, OLE); mọi AC và TLE quyết định trên P. Không cần điều kiện tiền đề, không phụ thuộc r_min hay E/P.
+    - Vì sao an toàn: với cách tính điểm đúng/sai cả bài (ICPC: mỗi lần bị từ chối ở bài giải được đều tốn 20 phút như nhau), bảng xếp hạng không đổi; chỉ loại lỗi báo cho thí sinh có thể khác (P có thể TLE ở test sớm hơn).
+    - Giới hạn: không dùng được cho chấm điểm từng phần (OI, subtask), vì kết quả các test trước có thể khác. Cần chương trình chạy tất định (cùng binary, cùng tập lệnh).
+    - Dung lượng: G với f = tỉ lệ AC + TLE. Riêng CodeNet có 53,6% AC, nên f ≥ 0,536 với phân phối đó.
+    - Tiền lệ: chưa tìm thấy trong máy chấm (tra 10/12). Đây là hệ quả hiển nhiên của việc chỉ verdict thời gian phụ thuộc phần cứng.
+  - **Triển khai:** r_min phải đo ở đúng trạng thái xung dùng để chấm (k khi bật turbo 1,371, khi tắt 1,645).
+  - **Runner (sửa 10/12):** mỗi lần chạy ghi `l2_peers_busy`, mức bận của các CPU dùng chung L2 với CPU đo, đọc từ /proc/stat và tự lấy từ sysfs (CPU 2 → 3; CPU 12 → 13–15). `oj experiment run` từ chối bắt đầu, và dừng trước đoạn kế tiếp, nếu platform profile khác performance hoặc đang chạy pin. Phân tích độ nhạy (mô tả): bỏ các lần có CPU dùng chung L2 bận trên 10%.
+  - **Diễn giải HS1:** nếu đạt, đó là xác nhận một rủi ro đã dự đoán từ số liệu công khai (độ chắc thấp hơn với ô 1,6 MB, vì số liệu công khai đo ở xung turbo trên desktop). Thông tin mới nằm ở HS3, HS4 và chi phí.
+  - Script phân tích đã chạy thử trên một bản sao DB với số liệu giả (chỉ để kiểm code) và in đúng các dòng trên.
+- **Rà lại trước khi chạy (10/12, chưa có dữ liệu node-stress-1):**
+  - **Đếm sự kiện trên P** (perf, CPU 2, test thật; chỉ đếm, không đo thời gian, không chạy E). Sửa mô tả cơ chế, giả thuyết không đổi:
+    - s1: t1 gần như không truy cập L2 (chuỗi nạp trong L1, ~0 lần đoán sai); t2 trúng L2, không trượt. Đúng thiết kế.
+    - s2 t1: chỉ 7% truy cập mức L2 bị trượt (0,27 lần mỗi truy vấn). Phần sâu của mỗi đường đi nằm liền nhau trong bộ nhớ, vì các nút được cấp liên tiếp khi chèn. Bài có khoảng 9,7 lần đoán sai nhánh mỗi truy vấn. Vậy s2 t1 thực chất thử rẽ nhánh khó đoán cộng L2, **không phải cửa sổ L2** như mô tả ở trên.
+    - s3 t1: 28% truy cập mức L2 trượt (0,53 lần mỗi thao tác) và 0,52 lần đoán sai mỗi thao tác (nhánh chọn thao tác), tức trộn hai cơ chế.
+    - s4 t1: 23% truy cập mức L2 trượt, khớp mô hình C/W (1 − 1,25/1,6 ≈ 22%). Ở 1,6 MB, P vẫn trúng L2 khoảng 3/4 số lần, nên lợi thế của E bị pha loãng; kỳ vọng "< 1" của xc 1,6 MB có thể chỉ sát 1.
+    - s5: trình biên dịch dùng **cmov** cho bước tìm (mã máy có 2 lệnh `cmovl`), chỉ khoảng 2 lần đoán sai mỗi thao tác, từ các nhánh khác. Phần tìm là chuỗi nạp phụ thuộc khoảng 19 tầng; 13% truy cập mức L2 trượt. Mô tả "nhánh phụ thuộc dữ liệu ở mỗi tầng" ở trên là **sai**. Giữ nguyên code, vì máy chấm dịch với `-O2` nên thí sinh cũng nhận đúng mã này. Cơ chế rẽ nhánh do s2 và xb đại diện.
+  - **Plan** đã thêm `xh_cpp_*` và `xb_cpp_*` (tổng 23 ô). Build và đăng ký bài nộp đã xong; không chạy lại `register_sset.sh`.
+  - **Quy tắc dữ liệu, ghi trước:**
+    - loại các lần chạy lỗi sandbox hoặc sai đầu ra (như các đợt trước);
+    - loại và đếm các lần có `hw_before` không ở profile performance hoặc không cắm sạc;
+    - đếm và báo cáo các lần có cờ `turbo_mismatch`, không loại (như các đợt trước).
+  - Quy tắc sàng lọc: nhiều bộ luật không phạt lỗi biên dịch; lỗi này cũng không phụ thuộc máy.
+  - **Đã kiểm:** 102 unit test của repo đạt sau khi sửa runner; `--check` lần hai cho 23/23 ô OK; script phân tích chạy được trên DB giả. Thời gian ước lượng 40–75 phút.
+- **Bổ sung theo phản biện lần 2 (10/12, chưa có dữ liệu node-stress-1). Đối chiếu 8 điểm, chỉ ghi phần chưa có:**
+  - **Sửa phần "Cơ sở" ở trên:** câu "không tìm thấy công trình nào xét hệ quả cho việc quy đổi TL giữa lõi hoặc máy trong máy chấm" không còn đúng. gate #216 (12/11/2026) và #562 (06/12/2026) đã xét việc quy đổi TL bằng một hệ số giữa các máy, và kết luận một hệ số là không công bằng (tách nhóm máy, hoặc lấy TL trên chính máy chấm). Bảng 15.13 đã sửa theo. Phần chưa thấy ai làm: quy tắc định tuyến một phía, điều kiện tiền đề của nó và stress test này.
+  - **xb không có dự đoán chiều:** chưa tìm được số công bố về chi phí rẽ nhánh sai của Gracemont. Đưa xb vào HS4 không phải là dự đoán về chi phí đó; HS4 kiểm xem quy tắc sửa có đúng với một cơ chế không có trong bộ canary hay không. r_min được báo cáo cả khi có và khi không có xb.
+  - **Mốc chi phí, tính từ dữ liệu cũ** (E/P của từng ô; một bài được chốt trên E ở u = 0,5 khi R < 2·r_min):
+    - r_min ≈ 0,85 (R < 1,7): 24% số ô node-pe-1 (68 ô), 23% node-pe-2, 7% node-pe-3. Phản biện ước "khoảng một phần ba"; số đo là khoảng một phần tư.
+    - r_min ≈ 0,6 (R < 1,2): 0% ở cả ba đợt; E/P nhỏ nhất từng đo là 1,337 (c3_java_B).
+    - Đây chỉ là mốc xấp xỉ. Phép tính đã đăng ký vẫn là mô phỏng cặp A/B ở TL = 2 × cost(A) trên node-pe-2 + node-pe-3. Script in cả hai.
+  - **Baseline "E chỉ sàng lọc":** trình bày như baseline vận hành, không phải đóng góp.
+    - Quy tắc: E chỉ chốt các lần bị từ chối không phụ thuộc thời gian (WA, RE, MLE, OLE, CE); mọi AC và TLE quyết định trên P.
+    - Cơ sở luật, đã đọc nguyên văn ICPC World Finals 2024 Judging Notes (V1.1, 17/08/2024):
+      - mục 3: "if your program has more than one error (say, Time Limit Exceeded and Wrong Answer), then you can get either error as the judgment";
+      - mục 6: "Compile Errors do not count toward penalty time".
+      - Đặc tả CCS Contest API (2023-06): mỗi loại kết quả chấm chỉ có cờ `penalty` đúng/sai, mỗi cuộc thi có một `penalty_time` (ví dụ wf2014: 20). Vậy mọi loại từ chối có phạt đều phạt như nhau. Con số 20 phút chưa đọc được từ trang luật WF, chỉ thấy trong ví dụ này.
+    - Ngoại lệ: luật ICPC mở rộng của Codeforces (Educational, Div. 3, Div. 4) phạt 10 phút mỗi lần sai. Theo một trả lời trên diễn đàn Codeforces (chưa thấy văn bản chính thức), sai ở test 1 không bị phạt. Khi đó chốt ở test 1 vẫn chính xác. Từ chối ở test sau chỉ lệch khi test 1 qua trên E nhưng TLE trên P, rất hiếm vì test 1 thường là test mẫu.
+    - Dung lượng: f = AC + TLE.
+      - CodeNet: AC 53,6%, WA 29,5% (bài báo và README); biểu đồ trạng thái trong repo (đã làm tròn): RE 6%, TLE 5%, CE 4%. Vậy f ≈ 0,59, độ nhạy 0,55–0,65.
+      - G ≈ 1,41 (1,35–1,45) trên i5-1240P, 1,27 (1,23–1,30) trên i9-13900H, 1,10 (1,09–1,11) trên i7-12700.
+    - Hạn chế:
+      - CodeNet là dữ liệu trang luyện tập (AIZU, AtCoder), không phải kỳ thi.
+      - Bài WA dừng ở test hỏng đầu tiên, nên phần việc E gánh nhỏ hơn mô hình đếm job.
+      - Mô hình G coi mọi job tốn như nhau.
+    - Biến thể: sàng lọc cộng chốt AC khi time_E < θ·TL_P. Với θ = 0 là sàng lọc, θ = r_min là quy tắc sửa (cùng một họ quy tắc).
+  - **Ghi chú, đánh đổi ba chiều:** f của quy tắc một phía trên phân phối verdict thật có thể thấp hơn 0,31–0,44 đo trên thiết kế A/B, vì bài thật phần lớn chạy xa TL. node-stress-1 quyết định đánh đổi giữa ba quy tắc:
+    - HS1 không đạt: quy tắc một phía an toàn, dung lượng cao nhất.
+    - HS1 đạt và HS3, HS4 đạt: dùng ngưỡng r_min, dung lượng theo G_fixed.
+    - HS4 không đạt, hoặc G_fixed dưới 1,1: dùng sàng lọc, hoặc nhóm node đồng nhất.
+  - Điểm 5, 6, 7 của phản biện đã có ở các bổ sung trước (ghi `l2_peers_busy`, chặn khi không ở profile performance hoặc không cắm sạc, đếm `turbo_mismatch`; biên ε và trạng thái xung; cách trình bày HS1, AC lỏng, mô phỏng theo từng ô).

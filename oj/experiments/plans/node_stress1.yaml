@@ -8,7 +8,7 @@
 id: node-stress-1
 seed: 19
 note: fan=on
-submissions: ["s*_cpp_*", "xc_cpp_*", "canary_*"]
+submissions: ["s*_cpp_*", "xc_cpp_*", "xh_cpp_*", "xb_cpp_*", "canary_*"]
 segments: [node_p, node_e, node_e, node_p, node_e, node_p, node_p, node_e]   # ABBA BAAB
 reps: 4                       # 16 runs per (submission, test) per node
 cool: {to: 60, min: 30, max: 300}
