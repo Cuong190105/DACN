@@ -750,3 +750,42 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - HS1 đạt và HS3, HS4 đạt: dùng ngưỡng r_min, dung lượng theo G_fixed.
     - HS4 không đạt, hoặc G_fixed dưới 1,1: dùng sàng lọc, hoặc nhóm node đồng nhất.
   - Điểm 5, 6, 7 của phản biện đã có ở các bổ sung trước (ghi `l2_peers_busy`, chặn khi không ở profile performance hoặc không cắm sạc, đếm `turbo_mismatch`; biên ε và trạng thái xung; cách trình bày HS1, AC lỏng, mô phỏng theo từng ô).
+- **Lượt chạy bị hủy (10/12, khoảng 16:53):** lượt `node-stress-1` bị hủy nhầm sau 10 lần chạy, tất cả trên node_p (đoạn 1). Turbo đã được runner khôi phục. 10 lần chạy này giữ nguyên trong DB (append-only) nhưng không dùng cho phân tích; thời gian của chúng không được xem. Chạy lại với **id `node-stress-2`**: cùng plan, seed, giả thuyết và script. Lệnh phân tích đổi thành `analyze_stress.py node-stress-2`. Log của lần thử chạy lại (chỉ có lỗi "already has 10 runs") nằm ở `oj-lab/node/node-stress-1_aborted.log`.
+- **Kết quả `node-stress-2` (10/12, xong khoảng 18:30; toàn văn `oj-lab/node/node-stress-2_analysis.txt`):**
+  - Chất lượng dữ liệu: 23 ô, 736 lần chạy. Không lần nào lỗi, bị loại vì nguồn điện hay bị cờ `turbo_mismatch`. Nhân chung L2 bận nhiều nhất 0,039; không lần nào vượt 0,10, nên phân tích độ nhạy trùng hệ phân tích chính. k = 1,651 (compute 1,411, memory 1,932), khớp node-pe-2/3 (1,644/1,647).
+  - **Giả thuyết (thống kê đã đăng ký):**
+    - HS1 đạt: s1/t1 có (E/P)/k = 0,677 < 0,80, là ô t1 duy nhất vi phạm (s2–s5 t1: 0,88 / 0,90 / 0,86 / 0,95). Không ô t2 nào vi phạm.
+    - HS2 đạt: mis(một phía) − mis(sàn) = +0,50 trên s1/t1, toàn bộ là AC lỏng (len1 = 0,50). Các ô giữ lại cũng vi phạm (chỉ mô tả): xh/t1 0,70 (mis +0,50), xh/t3 0,75 (+0,159).
+    - HS3 đạt: mis(sửa) − mis(sàn) lớn nhất trên 10 ô s là 0.
+    - HS4 đạt: bằng 0 trên 5 ô giữ lại.
+  - **Phát hiện mô tả, ghi sau khi thấy dữ liệu, đi ngược ý nghĩa của HS3:**
+    - r_min đã đăng ký là 1,150 (xc/t1). Thêm xb hay xh cũng không đổi.
+    - Nhưng s1/t1 có E/P = 1,1175 (bootstrap 95% [1,1175; 1,1178]), thấp hơn r_min 2,8%, vượt xa nhiễu (ε = 0,006). Vậy E/P nhỏ nhất của bộ canary không phải cận dưới cho chương trình khác.
+    - HS3 vẫn đạt chỉ vì các điểm lưới TL đã đăng ký (r ∈ {0,90; 0,95; 1,05; 1,10}) đều cách cost từ 5% trở lên. Trên s1/t1, quy tắc sửa cho AC lỏng khi TL_P ∈ (0,972; 1)·cost_P, khoảng này rơi giữa hai điểm lưới.
+    - Biên ε = 0,6% không phủ được 2,8%. xh/t1 (giữ lại) có E/P 1,1519, chỉ cao hơn r_min 0,17%.
+    - Xử lý: giữ nguyên ngưỡng và kết luận đã đăng ký. Không trình bày quy tắc sửa là "đã chứng minh an toàn". Không chọn biên mới từ số liệu này; muốn có biên mới phải đăng ký và đo đợt mới.
+  - **xc so với kỳ vọng ghi trước (kỳ vọng tính theo E/P; bảng của script in kỳ vọng cạnh cột /k, cần đọc theo E/P):**
+    | Kích thước | Kỳ vọng | Đo | Đánh giá |
+    |---|---|---|---|
+    | 16 KB | ≈ 0,85 | 1,150 | sai |
+    | 40 KB | rất lớn | 2,168 | đúng (cao nhất dãy) |
+    | 512 KB | ≈ 1,6 | 2,279 | sai |
+    | 1,6 MB | < 1 | 1,333 | sai về mức, đúng chiều (đáy giữa L2 và L3) |
+    | 6 MB | > 1,4 | 1,686 | đúng |
+    | 64 MB | > 1,4 | 1,927 | đúng |
+    - Hình dạng khớp các biên cache: đỉnh ở 40 KB (P trúng L1D 48K, E rơi xuống L2), đáy ở 1,6 MB (P xuống L3, E trúng L2 2 MB). Mức tuyệt đối ở L1 và giữa hai L2 thì kém lợi cho E hơn ước lượng chỉ tính chu kỳ. Nguyên nhân chưa đo.
+    - xh (giữ lại): 24 KB 1,152; 1,0 MB 1,797; 1,9 MB 1,243. 1,9 MB thấp hơn xc 1,6 MB, đúng nhận định C/W đã ghi trước.
+    - xb (rẽ nhánh): 1,453 / 1,392 (/k 0,88 / 0,84). Không vi phạm ở δ = 0,20.
+  - **Chi phí:** f tính ở TL thực tế trên node-pe-2 + node-pe-3.
+    | Quy tắc | f (pe-2 / pe-3) | G i5-1240P | G i9-13900H | G i7-12700 |
+    |---|---|---|---|---|
+    | Một phía | 0,392 (0,340 / 0,444) | 1,61 | 1,41 | 1,15 |
+    | Sửa (r_min) | 0,495 (0,389 / 0,601) | 1,51 | 1,34 | 1,13 |
+    | Sàng lọc (f ≈ 0,59) | | 1,41 | 1,27 | 1,10 |
+    - r_min thực tế (1,15) cao hơn nhiều mức 0,85 đã lo ở bổ sung 2, nên neo (tỉ lệ ô cũ có E/P < 2·r_min) là 0,93 / 0,87 / 0,90.
+  - **Kết luận theo cách đọc đã đăng ký:** HS1, HS3, HS4 đạt và G_fixed = 1,51 ≥ 1,1, nên báo cáo sửa (D): canary độ trễ thành bắt buộc, ngưỡng chốt AC là r_min·TL_P.
+  - **Hạn chế bắt buộc ghi kèm:**
+    - Quy tắc một phía bị bác: AC lỏng 50% trên ô vi phạm, gặp cả ở bài thường (s1, automaton 15 KB nằm trong L1).
+    - Quy tắc r_min chỉ đạt ở độ phân giải lưới TL 5%, vì có bài nằm dưới r_min 2,8%.
+    - Chỉ quy tắc sàng lọc an toàn theo cấu tạo cho chấm đạt/không đạt, đổi lại G thấp hơn khoảng 0,10 trên i5-1240P.
+    - Kết quả trên một máy, một kiểu E-core.

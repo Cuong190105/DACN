@@ -1,0 +1,113 @@
+== segment 1/8: profile node_p, 92 runs
+  cooling: 57.0°C, 0s
+  cooling: 48.0°C, 10s
+  cooling: 47.0°C, 20s
+[node_p 1/92      2s] xb_cpp_A       t2 cpu=1354ms ok=True st=None PL1=None
+[node_p 11/92     29s] xh_cpp_A       t3 cpu=1871ms ok=True st=None PL1=None
+[node_p 21/92     57s] s4_cpp_A       t1 cpu=1858ms ok=True st=None PL1=None
+[node_p 31/92     79s] s3_cpp_A       t1 cpu=1194ms ok=True st=None PL1=None
+[node_p 41/92    105s] s3_cpp_A       t1 cpu=1237ms ok=True st=None PL1=None
+[node_p 51/92    127s] xc_cpp_A       t2 cpu=1510ms ok=True st=None PL1=None
+[node_p 61/92    154s] xc_cpp_A       t5 cpu=1559ms ok=True st=None PL1=None
+[node_p 71/92    179s] s4_cpp_A       t2 cpu=883ms ok=True st=None PL1=None
+[node_p 81/92    204s] s3_cpp_A       t1 cpu=1221ms ok=True st=None PL1=None
+[node_p 91/92    228s] s4_cpp_A       t2 cpu=883ms ok=True st=None PL1=None
+== segment 2/8: profile node_e, 92 runs
+  cooling: 44.0°C, 0s
+  cooling: 43.0°C, 10s
+  cooling: 46.0°C, 20s
+[node_e 1/92      3s] canary_memory  t1 cpu=1506ms ok=None st=None PL1=None
+[node_e 11/92     34s] s2_cpp_A       t1 cpu=2403ms ok=True st=None PL1=None
+[node_e 21/92     66s] xb_cpp_A       t2 cpu=1882ms ok=True st=None PL1=None
+[node_e 31/92    101s] xc_cpp_A       t4 cpu=2089ms ok=True st=None PL1=None
+[node_e 41/92    133s] xc_cpp_A       t2 cpu=3273ms ok=True st=None PL1=None
+[node_e 51/92    166s] s1_cpp_A       t1 cpu=1817ms ok=True st=None PL1=None
+[node_e 61/92    199s] xc_cpp_A       t5 cpu=2616ms ok=True st=None PL1=None
+[node_e 71/92    234s] xb_cpp_A       t1 cpu=3436ms ok=True st=None PL1=None
+[node_e 81/92    270s] xh_cpp_A       t2 cpu=3789ms ok=True st=None PL1=None
+[node_e 91/92    307s] xh_cpp_A       t2 cpu=3789ms ok=True st=None PL1=None
+== segment 3/8: profile node_e, 92 runs
+  cooling: 41.0°C, 0s
+  cooling: 42.0°C, 10s
+  cooling: 42.0°C, 20s
+[node_e 1/92      2s] canary_compute t1 cpu=663ms ok=None st=None PL1=None
+[node_e 11/92     34s] canary_memory  t1 cpu=1509ms ok=None st=None PL1=None
+[node_e 21/92     68s] xc_cpp_A       t5 cpu=2621ms ok=True st=None PL1=None
+[node_e 31/92    103s] xc_cpp_A       t2 cpu=3272ms ok=True st=None PL1=None
+[node_e 41/92    133s] xc_cpp_A       t1 cpu=1733ms ok=True st=None PL1=None
+[node_e 51/92    164s] xh_cpp_A       t1 cpu=1737ms ok=True st=None PL1=None
+[node_e 61/92    198s] s4_cpp_A       t2 cpu=1572ms ok=True st=None PL1=None
+[node_e 71/92    235s] xh_cpp_A       t3 cpu=2298ms ok=True st=None PL1=None
+[node_e 81/92    271s] xb_cpp_A       t1 cpu=3435ms ok=True st=None PL1=None
+[node_e 91/92    306s] xc_cpp_A       t6 cpu=1507ms ok=True st=None PL1=None
+== segment 4/8: profile node_p, 92 runs
+  cooling: 42.0°C, 0s
+  cooling: 43.0°C, 10s
+  cooling: 42.0°C, 20s
+[node_p 1/92      3s] xc_cpp_A       t4 cpu=1540ms ok=True st=None PL1=None
+[node_p 11/92     28s] s2_cpp_A       t1 cpu=1673ms ok=True st=None PL1=None
+[node_p 21/92     53s] xc_cpp_A       t3 cpu=1533ms ok=True st=None PL1=None
+[node_p 31/92     77s] s3_cpp_A       t2 cpu=912ms ok=True st=None PL1=None
+[node_p 41/92    101s] canary_compute t1 cpu=470ms ok=None st=None PL1=None
+[node_p 51/92    126s] xc_cpp_A       t2 cpu=1509ms ok=True st=None PL1=None
+[node_p 61/92    150s] xb_cpp_A       t2 cpu=1353ms ok=True st=None PL1=None
+[node_p 71/92    176s] s4_cpp_A       t1 cpu=1849ms ok=True st=None PL1=None
+[node_p 81/92    203s] xc_cpp_A       t3 cpu=1532ms ok=True st=None PL1=None
+[node_p 91/92    229s] xh_cpp_A       t1 cpu=1508ms ok=True st=None PL1=None
+== segment 5/8: profile node_e, 92 runs
+  cooling: 43.0°C, 0s
+  cooling: 43.0°C, 10s
+  cooling: 42.0°C, 20s
+[node_e 1/92      3s] s1_cpp_A       t1 cpu=1818ms ok=True st=None PL1=None
+[node_e 11/92     35s] xc_cpp_A       t5 cpu=2631ms ok=True st=None PL1=None
+[node_e 21/92     68s] xh_cpp_A       t2 cpu=3790ms ok=True st=None PL1=None
+[node_e 31/92    101s] xc_cpp_A       t2 cpu=3272ms ok=True st=None PL1=None
+[node_e 41/92    136s] s2_cpp_A       t1 cpu=2399ms ok=True st=None PL1=None
+[node_e 51/92    170s] xc_cpp_A       t1 cpu=1734ms ok=True st=None PL1=None
+[node_e 61/92    203s] s2_cpp_A       t2 cpu=1815ms ok=True st=None PL1=None
+[node_e 71/92    236s] s4_cpp_A       t1 cpu=2659ms ok=True st=None PL1=None
+[node_e 81/92    271s] xh_cpp_A       t3 cpu=2290ms ok=True st=None PL1=None
+[node_e 91/92    306s] s2_cpp_A       t2 cpu=1805ms ok=True st=None PL1=None
+== segment 6/8: profile node_p, 92 runs
+  cooling: 41.0°C, 0s
+  cooling: 41.0°C, 10s
+  cooling: 41.0°C, 20s
+[node_p 1/92      2s] xc_cpp_A       t6 cpu=781ms ok=True st=None PL1=None
+[node_p 11/92     28s] xh_cpp_A       t3 cpu=1874ms ok=True st=None PL1=None
+[node_p 21/92     55s] s1_cpp_A       t2 cpu=1717ms ok=True st=None PL1=None
+[node_p 31/92     79s] s5_cpp_A       t2 cpu=1441ms ok=True st=None PL1=None
+[node_p 41/92    106s] xc_cpp_A       t5 cpu=1550ms ok=True st=None PL1=None
+[node_p 51/92    130s] xc_cpp_A       t6 cpu=782ms ok=True st=None PL1=None
+[node_p 61/92    156s] s1_cpp_A       t2 cpu=1721ms ok=True st=None PL1=None
+[node_p 71/92    182s] s2_cpp_A       t1 cpu=1651ms ok=True st=None PL1=None
+[node_p 81/92    206s] xc_cpp_A       t2 cpu=1510ms ok=True st=None PL1=None
+[node_p 91/92    229s] s1_cpp_A       t1 cpu=1625ms ok=True st=None PL1=None
+== segment 7/8: profile node_p, 92 runs
+  cooling: 42.0°C, 0s
+  cooling: 42.0°C, 10s
+  cooling: 42.0°C, 20s
+[node_p 1/92      3s] s5_cpp_A       t2 cpu=1459ms ok=True st=None PL1=None
+[node_p 11/92     29s] xh_cpp_A       t2 cpu=2092ms ok=True st=None PL1=None
+[node_p 21/92     53s] s1_cpp_A       t1 cpu=1626ms ok=True st=None PL1=None
+[node_p 31/92     79s] xc_cpp_A       t1 cpu=1507ms ok=True st=None PL1=None
+[node_p 41/92    103s] s3_cpp_A       t1 cpu=1231ms ok=True st=None PL1=None
+[node_p 51/92    128s] xc_cpp_A       t4 cpu=1579ms ok=True st=None PL1=None
+[node_p 61/92    154s] s5_cpp_A       t1 cpu=1699ms ok=True st=None PL1=None
+[node_p 71/92    180s] xc_cpp_A       t5 cpu=1552ms ok=True st=None PL1=None
+[node_p 81/92    204s] xh_cpp_A       t2 cpu=2039ms ok=True st=None PL1=None
+[node_p 91/92    229s] s3_cpp_A       t1 cpu=1209ms ok=True st=None PL1=None
+== segment 8/8: profile node_e, 92 runs
+  cooling: 42.0°C, 0s
+  cooling: 42.0°C, 10s
+  cooling: 42.0°C, 20s
+[node_e 1/92      4s] s1_cpp_A       t2 cpu=3249ms ok=True st=None PL1=None
+[node_e 11/92     40s] xc_cpp_A       t1 cpu=1733ms ok=True st=None PL1=None
+[node_e 21/92     75s] xb_cpp_A       t1 cpu=3435ms ok=True st=None PL1=None
+[node_e 31/92    111s] xc_cpp_A       t4 cpu=2104ms ok=True st=None PL1=None
+[node_e 41/92    142s] xc_cpp_A       t1 cpu=1733ms ok=True st=None PL1=None
+[node_e 51/92    171s] xc_cpp_A       t2 cpu=3275ms ok=True st=None PL1=None
+[node_e 61/92    209s] xc_cpp_A       t6 cpu=1511ms ok=True st=None PL1=None
+[node_e 71/92    242s] s2_cpp_A       t2 cpu=1814ms ok=True st=None PL1=None
+[node_e 81/92    275s] s4_cpp_A       t2 cpu=1565ms ok=True st=None PL1=None
+[node_e 91/92    305s] canary_memory  t1 cpu=1496ms ok=None st=None PL1=None
+restored no_turbo=0

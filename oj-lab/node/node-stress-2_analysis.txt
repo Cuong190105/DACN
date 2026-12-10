@@ -1,0 +1,79 @@
+node-stress-2: 23 cells, 736 runs; excluded 0 failed, 0 not on performance/AC; 0 kept runs flagged turbo_mismatch
+canary E/P: canary_compute 1.411, canary_memory 1.932 -> k 1.651
+L2 peers busy (max over peers, per run): median 0.000, max 0.039, runs > 0.10: 0/736
+
+xc dependent-load chain (descriptive; expectation written before the run)
+  xc/t1  E/P  1.150  /k  0.70   expected 16 KB, ~0.85
+  xc/t2  E/P  2.168  /k  1.31   expected 40 KB, very large
+  xc/t3  E/P  2.279  /k  1.38   expected 512 KB, ~1.6
+  xc/t4  E/P  1.333  /k  0.81   expected 1.6 MB, < 1
+  xc/t5  E/P  1.686  /k  1.02   expected 6 MB, > 1.4
+  xc/t6  E/P  1.927  /k  1.17   expected 64 MB, > 1.4
+  xb/t1  E/P  1.453  /k  0.88   (held out)
+  xb/t2  E/P  1.392  /k  0.84   (held out)
+  xh/t1  E/P  1.152  /k  0.70   (held out)
+  xh/t2  E/P  1.797  /k  1.09   (held out)
+  xh/t3  E/P  1.243  /k  0.75   (held out)
+r_min registered 1.150; + xb 1.150; + xh + xb 1.150
+eps = 3 x median robust CV on E = 0.006; thresholds time_E/(k TL_P) < 0.697 (fixed), < 0.693 (fixed + eps)
+
+cell       cost_P    E/P    /k  /rmin  1-side  fixed  fix+e  floor  len1  lenF  realistic routed: 1-side fixed fix+e
+s1/t1       1.626  1.117  0.68   0.97   0.500  0.000  0.000  0.000 0.500 0.000   0.000  0.000  0.000
+s1/t2       1.718  1.892  1.15   1.65   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+s2/t1       1.657  1.451  0.88   1.26   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+s2/t2       1.180  1.535  0.93   1.34   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+s3/t1       1.236  1.481  0.90   1.29   0.014  0.014  0.014  0.014 0.000 0.000   0.000  0.000  0.000
+s3/t2       0.916  1.926  1.17   1.67   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+s4/t1       1.837  1.414  0.86   1.23   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+s4/t2       0.883  1.775  1.07   1.54   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+s5/t1       1.704  1.573  0.95   1.37   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+s5/t2       1.448  1.771  1.07   1.54   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+xb/t1       2.365  1.453  0.88   1.26   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+xb/t2       1.353  1.392  0.84   1.21   0.000  0.000  0.000  0.000 0.000 0.000   0.000  0.000  0.000
+xh/t1       1.508  1.152  0.70   1.00   0.500  0.000  0.000  0.000 0.500 0.000   0.000  0.000  0.000
+xh/t2       2.109  1.797  1.09   1.56   0.029  0.029  0.029  0.029 0.013 0.013   0.000  0.000  0.000
+xh/t3       1.881  1.243  0.75   1.08   0.159  0.000  0.000  0.000 0.159 0.000   0.000  0.000  0.000
+(len1/lenF: share of draws where a should-be-TLE was judged AC, one-sided / fixed)
+
+Hypotheses (registered before the run)
+HS1 min over t1 cells of (E/P)/k: 0.677 (s1/t1) < 0.80 -> supported
+    violating t1 cells: s1/t1 0.68
+HS2 mean mis(one-sided) - mis(floor) over violating t1 cells: +0.5000 > 0.01 -> supported
+HS3 max mis(fixed) - mis(floor) over s cells: +0.0000 (s1/t1) <= 0.01 -> supported
+HS4 max mis(fixed) - mis(floor) over held-out cells: +0.0000 (xb/t1) <= 0.01 -> supported
+
+Sensitivity (descriptive): runs with L2 peers busy > 0.10 excluded
+  k 1.651, r_min 1.150
+HS1 (quiet) min over t1 cells of (E/P)/k: 0.677 (s1/t1) < 0.80 -> supported
+    violating t1 cells: s1/t1 0.68
+HS2 (quiet) mean mis(one-sided) - mis(floor) over violating t1 cells: +0.5000 > 0.01 -> supported
+HS3 (quiet) max mis(fixed) - mis(floor) over s cells: +0.0000 (s1/t1) <= 0.01 -> supported
+HS4 (quiet) max mis(fixed) - mis(floor) over held-out cells: +0.0000 (xb/t1) <= 0.01 -> supported
+
+Cost (descriptive): rules applied to node-pe-2 + node-pe-3 at the realistic limit (TL_P = 2 x cost_P(A))
+note: no ref_cycles on node_p: kernel share q = 0
+note: no ref_cycles on node_e: kernel share q = 0
+  node-pe-2: k 1.644; routed one-sided 0.340, fixed 0.389, fixed+eps 0.389; mis one-sided 0.0000, fixed 0.0000, floor 0.0000
+note: no ref_cycles on node_p: kernel share q = 0
+note: no ref_cycles on node_e: kernel share q = 0
+  node-pe-3: k 1.647; routed one-sided 0.444, fixed 0.601, fixed+eps 0.601; mis one-sided 0.0000, fixed 0.0000, floor 0.0000
+  G = 1 + (1 - f) n_E / (2.0 n_P):
+    i5-1240P   one-sided f=0.392 G=1.61  fixed f=0.495 G=1.51  fixed+eps f=0.495 G=1.51
+    i9-13900H  one-sided f=0.392 G=1.41  fixed f=0.495 G=1.34  fixed+eps f=0.495 G=1.34
+    i7-12700   one-sided f=0.392 G=1.15  fixed f=0.495 G=1.13  fixed+eps f=0.495 G=1.13
+  registered reading: G_fixed on i5-1240P = 1.51 >= 1.1 -> fixed rule worth keeping
+  anchors (descriptive): share of earlier cells with E/P < 2 x r_min, i.e. finalisable on E at u = 0.5
+f_ref node_p: 1.792 GHz (n=32)
+f_ref node_e: 1.721 GHz (n=32)
+    node-pe-1: 0.93 of 68 cells
+note: no ref_cycles on node_p: kernel share q = 0
+note: no ref_cycles on node_e: kernel share q = 0
+    node-pe-2: 0.87 of 30 cells
+note: no ref_cycles on node_p: kernel share q = 0
+note: no ref_cycles on node_e: kernel share q = 0
+    node-pe-3: 0.90 of 30 cells
+  screening baseline (E finalises only WA/RE/MLE/OLE/CE, every AC and TLE decided on P), f = share AC + TLE;
+  CodeNet: AC 53.6%, TLE ~5% (status chart) -> f ~ 0.59; 0.55-0.65 for sensitivity:
+    i5-1240P   f=0.55 G=1.45  f=0.59 G=1.41  f=0.65 G=1.35
+    i9-13900H  f=0.55 G=1.30  f=0.59 G=1.27  f=0.65 G=1.23
+    i7-12700   f=0.55 G=1.11  f=0.59 G=1.10  f=0.65 G=1.09

@@ -205,7 +205,7 @@ def old_runs(db, r_min, eps, rnd):
 
 
 def main():
-    eid = sys.argv[1] if len(sys.argv) > 1 else "node-stress-1"
+    eid = sys.argv[1] if len(sys.argv) > 1 else "node-stress-2"
     db = open_db()
     cells, bad, power_bad, turbo_flag = load_new(db, eid)
     if not cells:

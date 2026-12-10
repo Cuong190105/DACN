@@ -4,8 +4,8 @@
 # Prepare (once):  bash ../oj-lab/sset/build.sh && bash scripts/register_sset.sh
 # Check (no sudo): .venv/bin/python -m oj experiment run experiments/plans/node_stress1.yaml --check
 # Run:             sudo -E .venv/bin/python -m oj experiment run experiments/plans/node_stress1.yaml
-# Analyse:         .venv/bin/python ../oj-lab/node/analyze_stress.py node-stress-1
-id: node-stress-1
+# Analyse:         .venv/bin/python ../oj-lab/node/analyze_stress.py node-stress-2
+id: node-stress-2
 seed: 19
 note: fan=on
 submissions: ["s*_cpp_*", "xc_cpp_*", "xh_cpp_*", "xb_cpp_*", "canary_*"]
