@@ -1,0 +1,9 @@
+# Stress set (oj_context.md 15.14, node-stress-1). Tests are symlinks to oj-lab/sset/tests (gen.py).
+# TL is nominal: the node experiment sets limits relative to measured medians.
+name: Union-find one array (stress)
+tl_ms: 20000
+ml_kb: 1048576
+checker: tokens
+tests:
+  - {idx: t1, input: tests/t1.in, answer: tests/t1.out}
+  - {idx: t2, input: tests/t2.in, answer: tests/t2.out}

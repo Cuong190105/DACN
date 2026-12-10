@@ -1,0 +1,15 @@
+# Node experiment, stress test of the one-sided rule's precondition (contribution D, oj_context.md 15.14): programs
+# whose time is dominated by dependent loads inside L1 or between the two L2 sizes (P 1.25 MB, E 2 MB), where the
+# E-core is expected to be relatively fast. Tests HS1-HS3, fixed before this run. Keep CPU 3 and CPU 13-15 idle.
+# Prepare (once):  bash ../oj-lab/sset/build.sh && bash scripts/register_sset.sh
+# Check (no sudo): .venv/bin/python -m oj experiment run experiments/plans/node_stress1.yaml --check
+# Run:             sudo -E .venv/bin/python -m oj experiment run experiments/plans/node_stress1.yaml
+# Analyse:         .venv/bin/python ../oj-lab/node/analyze_stress.py node-stress-1
+id: node-stress-1
+seed: 19
+note: fan=on
+submissions: ["s*_cpp_*", "xc_cpp_*", "canary_*"]
+segments: [node_p, node_e, node_e, node_p, node_e, node_p, node_p, node_e]   # ABBA BAAB
+reps: 4                       # 16 runs per (submission, test) per node
+cool: {to: 60, min: 30, max: 300}
+policies: [cpu_fixed]

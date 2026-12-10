@@ -611,3 +611,82 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - Lần chạy thử trước đó trên DB tạm (cũng turbo bật): cùng bài này bị TLE trên cả E (1496 ms) và P (1081 ms). Đây là một bài sát ngưỡng thật, verdict đổi giữa các lần chạy khi turbo bật. Quy tắc định tuyến xử lý đúng ở cả hai lần.
   - `oj status` nay hiện loại node, job gốc và worker của từng job.
   - Ghi chú: job 3 vẫn lưu verdict tạm (AC) của E; thí sinh và bảng điểm dùng job mới nhất, tức là job của P.
+
+### 15.13 Rà soát điểm mới, bỏ hướng trùng, đăng ký giả thuyết chấm song song (10/12/2026, Claude Code)
+- **Rà soát tiền lệ** (tra cứu 08–10/12; nguồn đọc qua tóm tắt hoặc trang công bố, chưa đọc toàn văn):
+
+  | Kết quả của đề tài | Tiền lệ gần nhất | Đánh giá |
+  |---|---|---|
+  | Tắt turbo, chấm 1 lần (H1, H7) | IOI 2025 (trang grading environment: tắt Turbo Boost, HT, CPU scaling), DOMjudge | Đã có; chỉ định lượng |
+  | Chấm lại thích ứng theo CV (H9) | Mareš 2011 (đo lại khi gần TL) | Đã có; kết quả âm |
+  | T_norm (H6, C1–C4, D1–D3) | Stall time, leading loads (Su 2014), CRIT+BW (Miftakhutdinov 2012) | Áp dụng mô hình có sẵn; kết quả âm |
+  | Hệ số theo loại tải từ bộ đếm (M3, HN4) | PIE (Van Craeynest và cộng sự, ISCA 2012), Intel Thread Director | Cùng họ; không tốt hơn hệ số theo ngôn ngữ |
+  | Nhiễu chéo PL1 giữa các bài liên tiếp; chấm lại theo cờ MSR 0x64F (H8, C5, D4) | Không tìm thấy | Mới; chỉ đáng kể trên máy PL1 thấp (laptop 15 W; i7-12700 PL1 mặc định 65 W, i7-12700K 125 W) |
+  | Một hệ số không chuyển được TL giữa hai vi kiến trúc; quy tắc một phía về node tham chiếu | Mareš 2011 (cùng máy); máy đồng nhất (DOMjudge, Dietrich & Kostka) | Mới; đóng góp chính. IOI 2025 chấm trên i9-13900H (6P + 8E), tài liệu không nói cách xử lý nhân E |
+  | Chấm song song nhiều worker trên một máy | Mareš 2011 (+20% khi chấm song song), Bubble-Up (Mars và cộng sự, MICRO 2011), giai thoại Codeforces "bài TLE được chạy lại ở chế độ độc quyền" (bình luận người dùng, chưa xác minh), DigitalOcean 10–30% (giai thoại) | Hiện tượng đã biết; chưa thấy ai đo theo verdict và loại tải trên máy lai cố định xung nhịp, hay kiểm định quy tắc chạy lại nào và chi phí |
+
+- **Bỏ hai hướng đề xuất ngày 08/12:**
+  - "Hệ số riêng từng bài từ bộ đếm, trộn hai canary theo tỉ lệ chờ bộ nhớ": trùng với M3 đã kiểm định ở node-pe-1 (HN4 so với M2 và HN5 không đạt), và cùng họ với PIE.
+  - "Coi TLE rất xa ngưỡng trên node chậm là kết quả cuối": để biết TLE xa ngưỡng, E phải chạy tới c·TL_E với c ≥ max (E/P)/k ≈ 3, tức tới khoảng 3·k ≈ 5 TL_P, trong khi chấm lại trên P chỉ tốn khoảng 1 TL_P. Không có lợi.
+- **Ước lượng dung lượng khi thêm worker nhân E** (mô tả, tính từ số đã đo, chưa đo trực tiếp): G = 1 + (1 − f)·n_E / (k_eff·n_P), f = tỉ lệ chuyển sang P (0,31–0,44 ở TL = 2 × chi phí A), k_eff = trung bình E/P theo bài nộp (node-pe-2 1,99; node-pe-3 2,02; dùng 2,0). Giả định: mỗi nhân P một worker (SMT tắt như IOI), lần chấm lại tốn như một lần chấm, chạy song song không làm chậm (giả định này là HM1 dưới đây).
+  - i5-1240P (4P, 8E): 1,56–1,69× (không định tuyến 2,00×, nhưng không công bằng).
+  - i9-13900H (6P, 8E): 1,37–1,46× (1,67×).
+  - i7-12700 (8P, 4E): 1,14–1,17× (1,25×).
+- **Giả thuyết đăng ký trước cho `node-mc-1`** (10/12, trước khi viết code và trước khi có dữ liệu):
+  - **Thiết lập:** đo trên box 1 (CPU 2, nhân P), tắt turbo (profile như `node_p`). Ba điều kiện:
+    - Q: máy rảnh (như các đợt trước);
+    - LP: 3 worker tải trên CPU 0, 4, 6 (mỗi nhân P vật lý một worker; CPU 1, 3, 5, 7 là luồng SMT anh em, để trống);
+    - LA: LP + 8 worker tải trên CPU 8–15.
+  - Worker tải chạy liên tục các bài nộp chọn ngẫu nhiên từ cùng bộ chương trình (như dòng bài nộp trong kỳ thi), bắt đầu 20 s trước khi đo và chạy suốt đoạn; kết quả của worker tải không vào phân tích verdict, chỉ ghi số lần chạy để tính thông lượng.
+  - Thứ tự đoạn Q LP LA LA LP Q Q LP LA LA LP Q, mỗi đoạn 4 lần → 16 lần chạy mỗi ô mỗi điều kiện. Đợi nguội trước mỗi đoạn như cũ (tới 60 °C).
+  - Bộ chương trình: cset + dset (36 bài nộp, Python chỉ t1) + 2 canary, seed 17. Hai bộ này đã dùng cho câu hỏi P/E nhưng chưa dùng cho câu hỏi chạy song song.
+  - Ghi cờ PL1 (MSR 0x64F) mỗi lần chạy; lần chạy có PL1 ở ≥ 50% mẫu tính là "có PL1".
+  - **HM1 (chậm khi chạy song song):** median theo ô của median(t_LA)/median(t_Q) ≥ 1,03, chỉ dùng các lần chạy không có PL1. Nếu hơn một nửa số lần chạy ở LA có PL1, HM1 tính trên LP và ghi rõ là máy bị giới hạn công suất.
+  - **HM2 (không đều theo loại tải):** SD theo ô của ln(t_LA/t_Q) > 0,05, và tương quan giữa ln(t_LA/t_Q) với s_Q = stalls_l3/cycles (đo ở Q) có r > 0,5.
+  - **HM3 (ảnh hưởng verdict):** TL đặt theo Q (TL = r × cost_Q(s), r ∈ {0,90; 0,95; 1,05; 1,10}; mô phỏng một lần chấm như worker, dừng ở TLE đầu tiên): mis(LA) − sàn(Q) > 0,05.
+  - **HM4 (quy tắc một phía với chế độ độc quyền):** verdict ở LA chỉ là kết quả cuối khi AC và mọi test dưới 0,8 × TL (δ = 0,20 như (D)); còn lại chấm lại ở Q. mis(một phía) − sàn(Q) ≤ 0,01.
+  - **Mô tả (không phải giả thuyết):** tỉ lệ phải chạy lại ở TL thực tế (2 × chi phí A); thông lượng tương đối G_mc = 1 / (σ/K + f) so với một worker chạy riêng (σ = median mức chậm, K = số worker, f = tỉ lệ chạy lại độc quyền; mỗi lần chạy lại độc quyền chiếm cả máy).
+  - **Diễn giải định trước:** nếu HM1–HM3 không đạt, kết luận là với máy chấm cố định xung nhịp, chạy nhiều worker trên một máy không làm verdict kém nhất quán; đây cũng là kết quả dùng được cho người vận hành.
+  - **Việc cần làm:**
+    1. Thêm `box10.cpus = 8` … `box17.cpus = 15` vào `/usr/local/etc/isolate` (sudo).
+    2. `oj/experiments/load.py` (worker tải) và trường `load` trong profile; `run.py` bật/tắt tải theo đoạn và ghi `load` vào `extra`.
+    3. Profile `node_p_lp`, `node_p_la`; plan `experiments/plans/node_mc1.yaml`.
+    4. `oj-lab/node/analyze_mc1.py`, viết và commit trước khi chạy.
+    5. `--check`, rồi chạy bằng sudo (ước lượng 2,5–3 giờ).
+    6. Phân tích, cập nhật báo cáo.
+- **Quyết định của người dùng (10/12, sau khi tra thêm):**
+  - `node-mc-1` **không chạy như một đóng góp**. Chạy song song làm lệch verdict và cách chạy lại khi máy rảnh đã được biết trong thực tế: issue #88 của judge qhhoj ("contest-time TLEs pass when rejudged on a quiet judge", đề xuất không chạy nhiều worker hơn số nhân vật lý); CMS khuyến nghị mỗi worker một máy; Mareš 2011. HM1–HM4 ở trên bị huỷ. Giả định "chạy song song không làm chậm" của ước lượng dung lượng chỉ ghi ở phần hạn chế; nếu đo thì chỉ là kiểm tra trên máy này.
+  - **Quy tắc trình bày:** giả thuyết đã có tiền lệ không trình bày như giả thuyết; tiêu chí áp dụng như nhau cho giả thuyết đạt và không đạt. Giữ số đo khi nó phụ thuộc máy hoặc được dùng cho kết luận khác (đường cơ sở). Báo cáo có một dòng công khai danh sách các giả thuyết bị bỏ nhãn; kết quả đầy đủ vẫn ở mục 15 và git.
+  - **Còn là giả thuyết trong báo cáo:** H8, C5, D4 (chấm lại theo cờ PL1); H2' (PL1 ảnh hưởng mọi ngôn ngữ); phần Java/Python của H3'; HN3, HT1, HT2, HC1, HC2, HA1–HA3 (đóng góp D).
+  - **Chỉ giữ số đo (bỏ nhãn):** H1, H7 (đường cơ sở turbo), HN1 (E/P không đều). **Một đoạn, không bảng:** T_norm (H4', H6, C1–C4, D1–D3; sai số 1–3% khớp LL-MAB 2,7%), M3 (HN4, HN5). **Bỏ:** H5, H9, HC3.
+  - Báo cáo sắp lại: §6 "Đường cơ sở trên máy đo"; §8 còn một đoạn; bỏ §11 cũ; Khuyến nghị §11, Hạn chế §12, Tài liệu §13; bỏ khuyến nghị về giãn cách.
+
+### 15.14 Thử phá điều kiện an toàn của định tuyến một phía: đăng ký node-stress-1 (10/12/2026, Claude Code)
+- **Vì sao:** quy tắc một phía (15.12) chỉ an toàn khi mọi chương trình có (E/P)/k ≥ 1 − δ = 0,80. k lấy từ hai canary: tính toán trong thanh ghi (E/P 1,41) và chuỗi nạp phụ thuộc 64 MB ở DRAM (1,92). Chưa canary nào có chuỗi nạp phụ thuộc nằm trong L1 hoặc trong khoảng giữa hai L2.
+- **Cơ sở (số liệu công khai và số đọc trên máy, không phải giả thuyết):**
+  - L1D Gracemont 3 chu kỳ, Golden Cove 5 chu kỳ (Chips and Cheese: dù xung thấp hơn, E vẫn trả dữ liệu nhanh hơn). L2 Gracemont 2 MB, 17 chu kỳ, dùng chung 4 nhân.
+  - Đọc trên máy: CPU 2 có L1D 48K, L1i 32K, L2 1280K (chung với CPU 3); CPU 12 có L1D 32K, L1i 64K, L2 2048K (chung CPU 12–15); L3 12 MB. Xung cơ sở P 1,7 GHz, E 1,2 GHz; tỉ lệ 1,417 khớp E/P canary tính toán.
+  - Tốc độ lõi lớn/nhỏ phụ thuộc loại tải (PIE, ISCA 2012). Không tìm thấy công trình nào xét hệ quả cho việc quy đổi TL giữa lõi hoặc máy trong máy chấm (tra 10/12).
+- **Công khai những gì đã thấy trước khi thiết kế:** c3_java_B (node-pe-2) có (E/P)/k = 0,81, bài thấp nhất đến nay; d1_cpp_A (DSU hai mảng, 3,2 MB) có E/P 2,38. Vì vậy s3 cố ý dùng một mảng 1,6 MB để rơi vào khoảng giữa hai L2. Chưa chạy chương trình nào dưới đây trên E.
+- **Chương trình** (`oj-lab/sset`, chỉ C++, dữ liệu sinh trong chương trình từ tham số; đã đối chiếu với lời giải vét cạn Python trên dữ liệu nhỏ, khớp hết). Đáp án test là đầu ra của chính chương trình. t1 là test kiểm giả thuyết, t2 là đối chứng ở mức cache khác:
+  - s1 Aho–Corasick (bảng chuyển đầy đủ, bảng chữ 4): t1 automaton ≈ 750 nút ≈ 15 KB (nằm trong L1 của cả hai); t2 ≈ 11.260 nút ≈ 220 KB (nằm trong L2 của cả hai).
+  - s2 trie nhị phân, XOR lớn nhất: t1 n = 10^4, trie ≈ 1,39 MB (khoảng giữa hai L2); t2 n = 6·10^4, ≈ 7,1 MB (L3).
+  - s3 DSU một mảng (par < 0 là gốc), nén đường đệ quy, hợp theo kích thước: t1 n = 4·10^5 (1,6 MB); t2 n = 4·10^6 (16 MB).
+  - s4 kế tiếp thứ k trong hoán vị ngẫu nhiên, đi từng bước (lời giải vét cạn): t1 n = 4·10^5; t2 n = 4·10^6.
+  - s5 Fenwick tìm phần tử thứ k (nhánh phụ thuộc dữ liệu ở mỗi tầng), lấy ra rồi chèn ngẫu nhiên: t1 n = 4·10^5; t2 n = 4·10^6.
+  - xc chuỗi nạp phụ thuộc (vi đo, không phải giả thuyết; cũng là canary độ trễ): 16 KB, 40 KB, 512 KB, 1,6 MB, 6 MB, 64 MB.
+- **Số vòng lặp:** chọn bằng một lần chạy trên CPU 2 (turbo như đang đặt, không sudo, không chạy trên E) sao cho mỗi test mất 0,3–1,2 s; chỉ được đổi số vòng lặp (N, q, m, S), không đổi kích thước cấu trúc.
+- **Kỳ vọng ghi trước cho xc (không phải giả thuyết):** 16 KB: E/P ≈ (3/1,2)/(5/1,7) ≈ 0,85; 40 KB: E/P rất lớn (P trúng L1, E xuống L2); 512 KB: ≈ 1,6; 1,6 MB: < 1 (P xuống L3, E trúng L2); 6 MB và 64 MB: > 1,4.
+- **Đợt chạy `node-stress-1`:** `experiments/plans/node_stress1.yaml`, seed 19, bài nộp `s*_cpp_*`, `xc_cpp_*`, `canary_*`; đoạn ABBA BAAB như node-pe-3, 4 lần mỗi đoạn (16 lần chạy mỗi ô mỗi node); đợi nguội như cũ. Để trống CPU 3 (SMT cùng nhân với CPU 2) và CPU 13–15 (chung L2 với CPU 12); ghi trạng thái quạt.
+- **Định nghĩa:** ô = (bài nộp, test); E/P của ô = median cpu_E / median cpu_P; k = trung bình hình học E/P của canary_compute và canary_memory trong cùng đợt (không kẹp). Mô phỏng như `analyze_confirm_node3.py`: TL_P = r × cost_P(ô), r ∈ {0,90; 0,95; 1,05; 1,10}, 2000 lần rút, mỗi lần một lần chấm trên E (TL_E = k·TL_P) và một trên P; sàn = mis của P.
+- **Giả thuyết (ghi trước khi đo thời gian lần nào):**
+  - **HS1 (điều kiện an toàn bị vi phạm):** ít nhất một trong 5 ô t1 của s1–s5 có (E/P)/k < 0,80. Báo cáo cả 10 ô s.
+  - **HS2 (vi phạm gây verdict sai):** trung bình trên các ô vi phạm của mis(một phía, δ = 0,20) − mis(sàn) > 0,01. Không kiểm nếu HS1 không đạt.
+  - **HS3 (cách sửa đủ an toàn):** quy tắc sửa: trên E chỉ chốt AC khi mọi test có time_E < r_min · TL_P, với r_min = E/P nhỏ nhất của bộ canary mở rộng {canary_compute, canary_memory, 6 test của xc}; còn lại chấm lại trên P. Với mọi ô trong 10 ô s: mis(sửa) − mis(sàn) ≤ 0,01.
+- **Mô tả (không phải giả thuyết):** đường E/P theo kích thước của xc; tỉ lệ phải chuyển ở TL thực tế (TL_P = 2 × cost_P) theo quy tắc cũ và quy tắc sửa; áp ngưỡng sửa (tỉ lệ r_min/k) lên dữ liệu node-pe-2 và node-pe-3 để ước lượng mất bao nhiêu công suất.
+- **Diễn giải định trước:** HS1 không đạt nghĩa là quy tắc một phía chịu được phép thử có chủ đích (kết quả trên một máy, một kiểu E-core). HS1 đạt thì báo cáo phải sửa (D): canary độ trễ thành bắt buộc, ngưỡng chốt AC là r_min · TL_P, kèm chi phí công suất. Số đo xc chỉ là số đo phụ thuộc máy.
+- **Lệnh:** `bash oj-lab/sset/build.sh`; `bash oj/scripts/register_sset.sh`; trong `oj/`: `.venv/bin/python -m oj experiment run experiments/plans/node_stress1.yaml --check`, rồi `sudo -E .venv/bin/python -m oj experiment run experiments/plans/node_stress1.yaml`; phân tích `.venv/bin/python ../oj-lab/node/analyze_stress.py node-stress-1` (viết trước khi chạy).
+- **Ghi chú sau khi đăng ký (10/12, trước đợt đo):**
+  - Sau khi ghi bản đăng ký và chốt số vòng lặp, `--check` đã chạy mỗi test một lần trên cả P và E với turbo đang bật (bước kiểm tra chuẩn, mọi test `correct=True`). Dòng "chưa chạy trên E" ở trên chỉ đúng tới trước bước này. Giả thuyết, kích thước và số vòng lặp không đổi sau đó; số liệu `--check` không dùng cho phân tích.
+  - Làm rõ HS2: "các ô vi phạm" là các ô t1 của s1–s5 có (E/P)/k < 0,80 (cùng tập với HS1). Ô t2 vi phạm, nếu có, chỉ báo cáo mô tả.
+  - Quy tắc sửa trong mô phỏng: chốt trên E khi không TLE và time_E/(k·TL_P) < min(1, r_min/k), tức là time_E < r_min·TL_P. Áp lên node-pe-2/3 dùng r_min của đợt này với k của từng đợt cũ (cùng máy).

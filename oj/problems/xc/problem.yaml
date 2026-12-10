@@ -1,0 +1,13 @@
+# Stress set (oj_context.md 15.14, node-stress-1). Tests are symlinks to oj-lab/sset/tests (gen.py).
+# TL is nominal: the node experiment sets limits relative to measured medians.
+name: Dependent-load chain (stress)
+tl_ms: 20000
+ml_kb: 1048576
+checker: tokens
+tests:
+  - {idx: t1, input: tests/t1.in, answer: tests/t1.out}
+  - {idx: t2, input: tests/t2.in, answer: tests/t2.out}
+  - {idx: t3, input: tests/t3.in, answer: tests/t3.out}
+  - {idx: t4, input: tests/t4.in, answer: tests/t4.out}
+  - {idx: t5, input: tests/t5.in, answer: tests/t5.out}
+  - {idx: t6, input: tests/t6.in, answer: tests/t6.out}
