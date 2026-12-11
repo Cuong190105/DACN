@@ -1,0 +1,78 @@
+# node-pe-1 (exploration data) through analyze_confirm_node.py, re-run 11/12/2026 (read-only on oj/data/oj.sqlite):
+#   python3 analyze_confirm_node.py node-pe-1
+# Descriptive only. One judgement per submission (its tests in order, stop at the first TLE); TL factor k = 1.646,
+# inside the system range [0.4, 2.5], so not clamped.
+# The registered HN3 figure in node-pe-1_analysis.txt (M1 0.4446) is per cell with the factor clamped at 1.5, as
+# registered then; the report's 0.361 (none) comes from this file. The HC1-HC3 lines at the end were registered for
+# node-pe-2 and fixed FROM node-pe-1: on node-pe-1 they are not a test (see node-pe-2_confirm.txt for the test).
+
+f_ref node_p: 1.792 GHz (n=32)
+f_ref node_e: 1.721 GHz (n=32)
+node-pe-1: 36 submissions, 70 cells, 2240 runs, 0 bad runs excluded
+canary E/P: canary_compute 1.409, canary_memory 1.924 -> k 1.646 (used 1.646)
+
+submission    cost_P    E/P    none  route  floor routed
+e1_cpp_A       0.484  1.355   0.500  0.000  0.000   1.00
+e1_cpp_B       0.786  1.510   0.250  0.000  0.000   1.00
+e1_java_A      0.825  1.572   0.000  0.000  0.000   1.00
+e1_java_B      1.152  1.719   0.015  0.000  0.000   1.00
+e1_py_A        3.140  1.910   0.500  0.000  0.000   0.97
+e1_py_B        3.726  1.938   0.500  0.000  0.000   0.78
+e2_cpp_A       0.756  1.915   0.500  0.325  0.325   1.00
+e2_cpp_B       1.483  2.183   0.500  0.000  0.000   0.50
+e2_java_A      0.913  2.130   0.500  0.077  0.077   0.50
+e2_java_B      2.460  2.788   0.500  0.500  0.078   0.00
+e2_py_A        3.149  1.888   0.500  0.000  0.000   0.98
+e2_py_B        2.407  1.895   0.500  0.000  0.000   1.00
+e3_cpp_A       0.227  1.982   0.500  0.000  0.000   0.75
+e3_cpp_B       2.157  2.232   0.500  0.016  0.000   0.50
+e3_java_A      0.560  1.895   0.500  0.000  0.000   1.00
+e3_java_B      2.900  1.969   0.470  0.000  0.000   0.80
+e3_py_A        0.459  1.894   0.500  0.000  0.000   1.00
+e3_py_B        5.126  2.874   0.500  0.500  0.000   0.00
+p1_cpp_A       0.349  1.716   0.000  0.000  0.000   1.00
+p1_cpp_B       1.281  1.908   0.500  0.000  0.000   1.00
+p1_java_A      0.412  1.835   0.500  0.000  0.000   1.00
+p1_java_B      1.329  1.974   0.500  0.030  0.030   0.75
+p1_py_A        1.377  1.717   0.093  0.000  0.000   1.00
+p1_py_B        2.327  1.850   0.500  0.000  0.000   1.00
+p2_cpp_A       0.414  1.611   0.000  0.000  0.000   1.00
+p2_cpp_B       0.483  1.669   0.000  0.000  0.000   1.00
+p2_java_A      1.320  1.350   0.486  0.029  0.029   1.00
+p2_java_B      0.871  1.823   0.342  0.015  0.015   1.00
+p2_py_A        1.861  1.806   0.309  0.000  0.000   1.00
+p2_py_B        4.191  2.150   0.500  0.042  0.000   0.74
+p3_cpp_A       0.512  1.733   0.202  0.000  0.000   1.00
+p3_cpp_B       0.804  1.741   0.250  0.016  0.016   1.00
+p3_java_A      1.058  1.366   0.470  0.000  0.000   1.00
+p3_java_B      0.943  1.613   0.000  0.000  0.000   1.00
+p3_py_A        1.027  1.728   0.108  0.000  0.000   1.00
+p3_py_B        3.612  2.471   0.500  0.378  0.000   0.62
+mean: none 0.3610  route 0.0536  floor 0.0159  routed 0.86  old clamp 0.4419
+mis by band: 0.00 0.3610  0.10 0.1754  0.20 0.0924  0.30 0.0536  0.40 0.0415
+|ln(E/P / k)| median 14.1%, max 55.7%, share within ln(1.3) 0.83
+
+Pairs (problem, language): rho = cost(B) / cost(A)
+  e1_cpp   rho_P  1.624 rho_E  1.809 ln(rho_E/rho_P) +0.108 B slows more
+  e1_java  rho_P  1.397 rho_E  1.528 ln(rho_E/rho_P) +0.089 B slows more
+  e1_py    rho_P  1.187 rho_E  1.204 ln(rho_E/rho_P) +0.015 B slows more
+  e2_cpp   rho_P  1.962 rho_E  2.236 ln(rho_E/rho_P) +0.131 B slows more
+  e2_java  rho_P  2.692 rho_E  3.523 ln(rho_E/rho_P) +0.269 B slows more
+  e2_py    rho_P  0.764 rho_E  0.767 ln(rho_E/rho_P) +0.004 B slows more
+  e3_cpp   rho_P  9.500 rho_E 10.698 ln(rho_E/rho_P) +0.119 B slows more
+  e3_java  rho_P  5.174 rho_E  5.376 ln(rho_E/rho_P) +0.038 B slows more
+  e3_py    rho_P 11.168 rho_E 16.946 ln(rho_E/rho_P) +0.417 B slows more
+  p1_cpp   rho_P  3.677 rho_E  4.089 ln(rho_E/rho_P) +0.106 B slows more
+  p1_java  rho_P  3.223 rho_E  3.466 ln(rho_E/rho_P) +0.073 B slows more
+  p1_py    rho_P  1.689 rho_E  1.819 ln(rho_E/rho_P) +0.074 B slows more
+  p2_cpp   rho_P  1.167 rho_E  1.208 ln(rho_E/rho_P) +0.035 B slows more
+  p2_java  rho_P  0.660 rho_E  0.891 ln(rho_E/rho_P) +0.300 B slows more
+  p2_py    rho_P  2.252 rho_E  2.681 ln(rho_E/rho_P) +0.174 B slows more
+  p3_cpp   rho_P  1.569 rho_E  1.576 ln(rho_E/rho_P) +0.004 B slows more
+  p3_java  rho_P  0.892 rho_E  1.053 ln(rho_E/rho_P) +0.166 B slows more
+  p3_py    rho_P  3.518 rho_E  5.030 ln(rho_E/rho_P) +0.358 B slows more
+
+Hypotheses (registered before the run)
+HC1 mis(none) - mis(route): +0.3074 [+0.2406, +0.3744] -> supported
+HC2 mis(route) - mis(floor): 0.0377 <= 0.05 -> supported
+HC3 B slows more on E than A: 18/18, one-sided sign test p = 0.0000 -> supported

@@ -1,6 +1,7 @@
 # oj: OJ tối thiểu kiêm nền tảng thí nghiệm chấm điểm công bằng
 
-Triển khai theo `../oj_architecture.md` (giai đoạn P1–P3, cùng phiên bản đầu của `adaptive`).
+Triển khai theo `../oj_architecture.md`: P1–P3, rồi trên nhánh `oj-contest` thêm chế độ contest, web/API, sức khoẻ máy chấm
+và định tuyến giữa các loại node. Ghi chú trạng thái 11/12 ở đầu tệp đó nêu những điểm đã khác thiết kế.
 Python 3.11+, PyYAML, isolate v2, perf. Không cần cài đặt: chạy bằng `python3 -m oj ...` từ thư mục này
 (hoặc `pip install -e .` để có lệnh `oj`).
 
@@ -81,6 +82,7 @@ python3 -m oj limits set p1 java 1500 ; python3 -m oj limits clear p1 [java]
 - `compute`: mỗi lời giải tham chiếu chạy `--reps` lần trên mọi test với profile chấm; chi phí = median CPU ở test chậm nhất. TL = lời giải đúng chậm nhất × `mult`, nhưng ≥ ×(1 + margin) và ≤ lời giải TLE nhanh nhất / (1 + margin); không tách được thì ưu tiên lời giải đúng và cảnh báo. TL lưu theo đơn vị worker tham chiếu (chia cho hệ số TL của worker đo). Các lần chạy được lưu như một thí nghiệm `limits-<bài>-<thời điểm>`.
 - Mỗi lần chạy ghi `node_id` (`host:boxN`) và TL đã dùng (`extra.tl_ms`, `tl_source`), để so sánh giữa các node và replay đúng ngưỡng.
 - Môi trường chạy tất định hơn: `PYTHONHASHSEED=0` trong box; Java `-Xms = -Xmx`, `-XX:+UseSerialGC`, `-XX:-UsePerfData` (chưa bật chỉ-C1 vì làm chậm vòng lặp nóng).
+- **Heap Java:** đỉnh bộ nhớ cgroup của JVM đi theo heap được cấp, không theo dữ liệu sống (đo 11/12 trong isolate: chương trình tạo rác, dữ liệu sống ~0,3 MB, đỉnh 226 MB với heap 768 MB, 139 MB với 448 MB, 70 MB với 192 MB). Profile nghiên cứu giữ heap cố định 768 MB như mọi thí nghiệm (`heap_mb`). Profile `contest` và `contest_turbo` (`heap_from_ml`) cấp heap = giới hạn bộ nhớ − `heap_reserve_mb` (64 MB). Chương trình hết heap (`java.lang.OutOfMemoryError`) bị **MLE**, không phải RE.
 
 ## Web và API
 ```bash
@@ -131,21 +133,34 @@ python3 -m oj contest rejudge demo --borderline 0.05 --policy adaptive:margin=0.
 python3 -m oj contest rejudge demo --suspect
 ```
 - **Canary** (`oj/worker/canary_src/`): `compute` (tính toán thuần, nhạy với xung nhịp) và `memory` (truy cập ngẫu nhiên 64 MB, phụ thuộc độ trễ RAM). Chạy trong chính box của worker, so với mốc của worker đó (`host:boxN`). Ngưỡng ±max(5%, 5 × rMAD của mốc). Một canary lệch được chạy lại ngay; lệch hai lần liên tiếp thì worker **tự cách ly**: không nhận job, đánh dấu `suspect` các job nó chấm từ lần kiểm tra tốt gần nhất, ghi sự kiện kèm trạng thái máy (profile điện, sạc, turbo, tải, nhiệt độ), kiểm tra lại mỗi 30 s và tự hoạt động lại khi canary về mức chuẩn.
-- **Hiệu chỉnh TL theo worker:** TL × (trung bình nhân của tỉ lệ canary so với worker tham chiếu), kẹp trong [0.67, 1.5]; thời gian chấm thực tế lưu trong `evaluations.tl_s` và `runs.extra.tl_scale`. Có cảnh báo khi hai canary lệch nhau quá 10% hoặc hệ số > 15%: chương trình tính toán và chương trình chờ RAM đổi tốc độ khác nhau giữa các máy (pilot H4), nên cách đúng là dùng máy chấm giống hệt nhau; hệ số chỉ để bù chênh lệch nhỏ.
+- **Hiệu chỉnh TL theo worker:** TL × (trung bình nhân của tỉ lệ canary so với worker tham chiếu), kẹp trong [0.4, 2.5] (trước là [0.67, 1.5]; ở node-pe-1 việc kẹp làm tỉ lệ sai tăng từ 0,347 lên 0,445); thời gian chấm thực tế lưu trong `evaluations.tl_s` và `runs.extra.tl_scale`. Có cảnh báo khi hai canary lệch nhau quá 10% hoặc hệ số > 15%: chương trình tính toán và chương trình chờ RAM đổi tốc độ khác nhau giữa các máy (pilot H4), nên cách đúng là dùng máy chấm giống hệt nhau; hệ số chỉ để bù chênh lệch nhỏ. Máy khác loại (nhân P/E): dùng định tuyến (mục sau).
 - **Bài sát ngưỡng:** `borderline` dựa trên ngưỡng thực đã áp dụng và các lần chạy đã dùng; nên chấm lại bằng `adaptive` (nhiều lần chạy, dừng theo kiểm định) thay vì chấm thêm một lần.
-- **`pl1_rerun`** (máy không tắt được turbo, profile `contest_turbo`, cần MSR qua root hoặc `oj hwd`): TLE xảy ra khi PL1 bật ≥ 50% thời gian → nghỉ 30 s rồi chạy lại một lần, lần sau quyết định. Theo dữ liệu bốn đợt đo: TLE oan từ 67–83% xuống 3–8%, dưới 2 lần chạy trung bình.
+- **`pl1_rerun`** (máy không tắt được turbo, profile `contest_turbo`, cần MSR qua root hoặc `oj hwd`): TLE xảy ra khi PL1 bật ≥ 50% thời gian → nghỉ 30 s rồi chạy lại một lần, lần sau quyết định. Mô phỏng trên dữ liệu đã ghi của pilot (thăm dò) và ba đợt xác nhận: TLE oan từ 67–83% xuống 3–8%, dưới 2 lần chạy trung bình. Trong mô phỏng, lần chạy lại lấy từ các lần đo sau ≥ 120 s nghỉ (đầu mỗi đoạn). Thời gian chờ 30 s (cỡ τ = 28 s của PL1) **chưa được kiểm chứng**. Worker ngủ ngay trong job nên giữ cả box trong lúc chờ; muốn giữ thông lượng thì nên xếp lại test vào hàng đợi với thời điểm sớm nhất được chạy (chưa làm).
 - Thử trên máy (04/12): mốc box 1 = 174 ms / 490 ms (rMAD 0,9%). Chạy 10 vòng lặp bận trên CPU 4–13 → canary ×1,63 → cách ly. Máy chuyển sang chạy pin và profile tự đổi `performance` → `balanced` → canary ×1,98 → cách ly, sự kiện ghi `platform_profile: balanced, ac_online: 0`.
+
+## Nhiều loại node: định tuyến về node tham chiếu
+Lý do (`oj_context.md` 15.10–15.14, báo cáo §10): không hệ số đơn nào (canary, theo ngôn ngữ, theo loại tải) chuyển TL đủ chính xác giữa nhân P và nhân E, và một chương trình có thể chạy nhanh tương đối trên node chậm (node-stress-2).
+```bash
+python3 -m oj worker --box 1 --cpu 2 --node-class P --reference-class P     # node tham chiếu (TL đặt trên loại này)
+python3 -m oj worker --box 3 --cpu 12 --node-class E --reference-class P    # node khác loại
+```
+- **`--route-rule screen` (mặc định):** node khác loại chỉ chốt WA/RE/MLE/OLE/CE; mọi AC và TLE được chấm lại trên node tham chiếu. Job mới cho node tham chiếu (ưu tiên +1, `parent_job` trỏ về job cũ) được thêm **trong cùng giao dịch** với việc kết thúc job cũ: thí sinh thấy PENDING chứ không thấy verdict sơ bộ, và worker đã mất lease không chuyển job lần nữa. Giả định: đầu ra không phụ thuộc tốc độ chạy (chương trình tự đọc đồng hồ là ngoại lệ, chưa xử lý). Với Java, đỉnh bộ nhớ dao động giữa các lần chạy, nên MLE sát giới hạn chốt trên node khác loại có thể không lặp lại trên node tham chiếu.
+- `--route-rule margin` (`--route-margin`): dải một phía của các đợt node-pe, **không an toàn** (node-stress-2), chỉ để tái lập các đợt đó; worker in cảnh báo.
+- **CE do hết thời gian dịch** (30 s CPU) phụ thuộc tốc độ node: không bao giờ chốt trên node khác loại, và bản dịch đó không được dùng lại (`builds.timed_out`); node tham chiếu dịch lại.
+- **Bản dịch dùng chung** qua DB và thư mục build. Bản dịch chỉ được dùng lại khi thư mục và mọi tệp kết quả có trên máy đang chấm (máy khác cùng đường dẫn có thể chỉ còn thư mục rỗng sau một lần dịch lỗi).
+- **`--route-defer`** (mặc định 2 s): node khác loại chỉ nhận job mới sau khi job đã chờ chừng đó, để node tham chiếu đang rảnh nhận trước (một AC chấm ở node khác loại phải chấm lại ở node tham chiếu). Job dành cho chính loại node đó và job hết lease được nhận ngay.
+- Không có worker tham chiếu nào chạy thì job đã chuyển phải chờ; `oj status` hiện số job đã chuyển theo loại node.
 
 ## Bảo mật sandbox
 - **Compile trong isolate** (box riêng), có giới hạn bộ nhớ (`compile_mem_kb`: C++ 1 GB, Java 2 GB), số tiến trình, 30 s CPU / 60 s wall, kích thước file 256 MB. `#include "/etc/passwd"` không đọc được file của máy chấm; `#include "/dev/zero"` bị cgroup kill.
-- **Không truyền biến môi trường của worker** vào box (bỏ `--full-env`): chỉ có `PATH`, `HOME=/tmp`, `LANG=C.UTF-8`. Chỉ mount thêm `/etc/alternatives` (chỉ chứa symlink của toolchain) và `/sys` khi bật perf.
+- **Không truyền biến môi trường của worker** vào box (bỏ `--full-env`): chỉ có `PATH`, `HOME=/tmp`, `LANG=C.UTF-8`, `PYTHONHASHSEED=0`. Chỉ mount thêm `/etc/alternatives` (chỉ chứa symlink của toolchain) và `/sys` khi bật perf.
 - **Giới hạn output** (`ol_kb` trong `problem.yaml`, mặc định 64 MB) bằng `--fsize`; stdout được đọc lại có giới hạn. Vượt giới hạn → verdict **OLE** (nhận cả SIGXFSZ của C++ và lỗi EFBIG của Python, vì CPython bỏ qua SIGXFSZ).
 - Mạng: tắt (mặc định của isolate, có test kiểm tra).
 - **Worker không cần root:** `oj hwd` là daemon chạy bằng root, chỉ trả lời hai câu hỏi đọc (MSR 0x64F của một CPU, năng lượng RAPL) qua Unix socket (0660, nhóm `oj`). Xem `scripts/oj-hwd.service`. Không có daemon thì sampler bỏ qua các số đo đó.
 
 ## Kiểm thử
 ```bash
-python3 -m unittest discover -s tests      # 87 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
+python3 -m unittest discover -s tests      # 127 test (chạy bằng .venv/bin/python để có test web); test_isolate.py dùng isolate thật (box 150/151/250/251), tự bỏ qua nếu không có
 # cùng bộ test trên PostgreSQL (mỗi test một database mới, xoá khi xong):
 podman run -d --name oj-pg-test -e POSTGRES_USER=oj -e POSTGRES_PASSWORD=ojtest -p 127.0.0.1:55432:5432 docker.io/library/postgres:17-alpine
 OJ_TEST_PG=postgresql://oj:ojtest@127.0.0.1:55432/oj .venv/bin/python -m unittest discover -s tests
@@ -158,15 +173,16 @@ OJ_TEST_PG=postgresql://oj:ojtest@127.0.0.1:55432/oj .venv/bin/python -m unittes
 | `cpu_lang_mult` | CPU ≤ TL × `tl_mult` của ngôn ngữ (`languages.yaml`) | |
 | `virtual_time` | instructions (hoặc cycles) ≤ TL × `rate` | `measure`, `rate` (bắt buộc khi `tl_mode=abs`) |
 | `best_of_k`, `median_of_k` | min hoặc median của k lần | `k`, `measure` |
+| `pl1_rerun` | 1 lần; TLE khi PL1 bật ≥ `pl1_min` thời gian lấy mẫu thì nghỉ `wait_s` rồi chạy lại một lần, lần sau quyết định | `pl1_min` (0.5), `wait_s` (30), `measure`, `lang_mult` |
 | `adaptive` | 1 lần nếu xa ngưỡng (±`margin`); gần ngưỡng thì chạy thêm, dừng khi P(median ≤ ngưỡng) ≥ 1−`eps` hoặc ≤ `eps` (kiểm định dấu, prior đều); hết `max_runs` thì lấy đa số | `margin`, `eps`, `max_runs`, `discard_dirty` (bỏ các lần có PL1 > `pl1_max` hoặc "% running" < 99) |
 
 Mọi chính sách đều nhận `tl_mode=rel, r=...`: ngưỡng = r × median của chính bài đó ở profile tham chiếu (cách mô phỏng bài sát ngưỡng của pilot).
 
 ## Replay
-Với mỗi (bài nộp, test, profile), các lần chạy được duyệt theo thứ tự đã ghi. Chính sách lấy dần lần chạy cho tới khi ra quyết định; mỗi quyết định là một **trial**, và trial sau bắt đầu từ lần chạy chưa dùng. Vì vậy các trial không chồng lên nhau, và chính sách k lần cho khoảng n/k trial. `analyze` tính ρ = 2p(1−p), tỉ lệ phán sai so với oracle (r < 0.98: phải TLE, r > 1.02: phải AC; dải ±`--band` bị loại), CI bootstrap theo ca, và chênh lệch giữa các ngôn ngữ.
+Với mỗi (bài nộp, test, profile), các lần chạy được duyệt theo thứ tự đã ghi. Chính sách lấy dần lần chạy cho tới khi ra quyết định; mỗi quyết định là một **trial**, và trial sau bắt đầu từ lần chạy chưa dùng. Vì vậy các trial không chồng lên nhau, và chính sách k lần cho khoảng n/k trial. `analyze` tính ρ = 2p(1−p), tỉ lệ phán sai so với oracle (r < 0.98: phải TLE, r > 1.02: phải AC; dải ±`--band` bị loại), CI bootstrap theo bài nộp (mọi test của một bài nộp được lấy mẫu lại cùng nhau; `summarize` vẫn trả thêm CI theo từng ca), và chênh lệch giữa các ngôn ngữ.
 
 ## Chưa làm (theo lộ trình)
-- `lang_calibrated` (P5): hệ số theo ngôn ngữ, hoặc theo loại tải (pilot H4), chọn từ dữ liệu.
+- `lang_calibrated` (P5): hệ số theo ngôn ngữ chọn từ dữ liệu. Hệ số node theo loại tải đã bị bác bằng thí nghiệm (node-pe-1), nên giữa các loại node dùng định tuyến thay cho hệ số.
 - Oracle ở chế độ `abs` hiện dùng median CPU của profile tham chiếu; quy đổi giữa các cấu hình (§7 của kiến trúc) chưa có.
 - `measure/cgroup.py`: chưa cần, vì `cg-mem` lấy từ meta của isolate.
 - Phiên bản hoá bài toán (hash của test) để chấm lại tái hiện được, và phân phối `problems/` tới các máy chấm (hiện phải sao chép tay).

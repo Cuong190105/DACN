@@ -15,7 +15,7 @@ from ..config import DATA, profile as load_profile
 from ..core.limits import resolve as resolve_tl
 from ..core.models import JudgeContext, Limits, Problem, RunRecord, RunSpec, Submission, TestCase
 from ..core.problems import check_output, load_problem
-from ..lang.registry import compile_source, load_languages
+from ..lang.registry import compile_source, fill_run_cmd, load_languages
 from ..measure.hwstate import Sampler, busy_between, cpu_ticks, hw_state, l2_peers
 from ..sandbox.base import get_backend
 from ..store.db import Store
@@ -36,10 +36,14 @@ SANDBOX_TIME_PAD_S = 1.0
 #   one-sided rule judged a should-be TLE as AC in half the draws. A threshold from latency canaries (r_min) passed
 #   the registered test but one program sat 2.8% below it. Kept as route rule 'margin' to reproduce node-pe-1..3.
 # screen (default): this node settles only the rejections that do not depend on time (WA, RE, MLE, OLE, CE); every
-#   AC and TLE is decided on the reference. Right whatever the program's own speed ratio. Pass/fail (ICPC) only:
+#   AC and TLE is decided on the reference. Right whatever the program's own speed ratio, as long as its output does
+#   not depend on its own speed (not so for a program that reads the clock, e.g. stops a search near the TL: on a
+#   slower node it may print a WA where the reference gives AC). Pass/fail (ICPC) only:
 #   with several errors any of them may be the judgment (ICPC WF 2024 Judging Notes, item 3), so a WA found here
 #   stands even if the reference would have stopped at an earlier TLE. Partial scoring per test would need every
 #   test on the reference.
+# Under every rule, a CE from a compile that hit its time limit is not settled off the reference: compile time
+#   depends on the node too, and the TL scale does not cover it. The reference compiles again (ensure_build).
 ROUTE_MARGIN = 0.30
 ROUTE_MARGIN_ONE_SIDED = 0.20
 ROUTE_RULES = ("screen", "margin")
@@ -78,9 +82,22 @@ def compile_box_for(prof: dict) -> int | None:
     return int(prof.get("compile_box", int(prof.get("box", 1)) + 100))
 
 
+def build_usable(b: dict | None) -> bool:
+    """Whether this worker can reuse a stored build. Not a compile that hit its time limit (it depends on the node's
+    speed and load). Its directory must exist here and, for a good build, every artifact too: workers on several
+    machines share the database, and a machine whose own compile failed keeps an empty directory at the same path
+    after another machine stored the good build."""
+    if not b or b.get("timed_out") or not Path(b["build_dir"]).exists():
+        return False
+    return not b["ok"] or (bool(b["files"]) and all(Path(p).exists() for p in b["files"].values()))
+
+
 def ensure_build(store: Store, sub: Submission, langs, compile_box: int | None = None) -> dict:
+    """The submission's build: compiled once, then reused by every worker that shares the database and the build
+    directory (build_usable). A compile that hit its time limit is never reused, so a worker that needs the build
+    (the reference, after a non-reference node routed that CE) compiles again."""
     b = store.build(sub.id)
-    if b and Path(b["build_dir"]).exists():
+    if build_usable(b):
         return b
     src = Path(sub.source_path)
     if not src.exists():        # submitted through another machine (path is theirs): the DB has the text
@@ -94,8 +111,16 @@ def ensure_build(store: Store, sub: Submission, langs, compile_box: int | None =
     lang = langs[sub.language_id]
     bdir = str(DATA / "builds" / sub.id)
     res = compile_source(lang, str(src), bdir, compile_box)
-    store.save_build(sub.id, res.ok, bdir, res.compile_s, res.log, res.files, list(res.cmd))
+    store.save_build(sub.id, res.ok, bdir, res.compile_s, res.log, res.files, list(res.cmd), timed_out=res.timed_out)
     return store.build(sub.id)
+
+
+def jvm_heap_mb(lang, problem: Problem, prof: dict) -> int | None:
+    """JVM heap for {heap_mb} in a run command (languages.yaml). Research profiles: the language's fixed heap_mb.
+    A profile with heap_from_ml (contest): the problem's memory limit minus heap_reserve_mb, at least 32 MB."""
+    if prof.get("heap_from_ml"):
+        return max(32, problem.ml_kb // 1024 - lang.heap_reserve_mb)
+    return lang.heap_mb
 
 
 class Runner:
@@ -107,12 +132,22 @@ class Runner:
         self.backend = get_backend(self.prof["backend"], self.prof)
         self.cpu = self.prof.get("cpu")
         self.perf = bool(self.prof.get("perf", True))
+        self.langs = load_languages()
         from .health import worker_key
         self.node_id = worker_key(self.prof)
 
+    def command(self, sub: Submission, problem: Problem, build: dict) -> tuple[tuple[str, ...], int | None]:
+        """The build's command with the JVM heap filled in, and that heap (None: the command has no {heap_mb})."""
+        cmd = tuple(build["cmd"])
+        if not any("{heap_mb}" in c for c in cmd):
+            return cmd, None
+        heap = jvm_heap_mb(self.langs[sub.language_id], problem, self.prof)
+        return fill_run_cmd(cmd, heap), heap
+
     def execute(self, sub: Submission, test: TestCase, problem: Problem, build: dict, limits: Limits, *,
                 rep: int, experiment_id=None, order_idx=0, seed=None, job_id=None, extra=None) -> RunRecord:
-        spec = RunSpec(sub.id, test.id, rep, tuple(build["cmd"]), dict(build["files"]), test.input_path or None,
+        cmd, heap = self.command(sub, problem, build)
+        spec = RunSpec(sub.id, test.id, rep, cmd, dict(build["files"]), test.input_path or None,
                        limits, self.prof["name"], self.backend.name)
         before = hw_state(self.cpu)
         exp_nt = self.prof.get("expect_no_turbo")
@@ -141,7 +176,8 @@ class Runner:
             output_sha1=hashlib.sha1(raw.stdout).hexdigest(), checker_ok=ok,
             hw_before=before, hw_after=smp.result,
             extra={**{k: v for k, v in x.items() if k not in ("cycles", "instructions", "task_clock_ms", "pct_running")},
-                   "stderr_head": raw.stderr_head, "flags": flags, "l2_peers_busy": peers_busy, **(extra or {})},
+                   "stderr_head": raw.stderr_head, "flags": flags, "l2_peers_busy": peers_busy,
+                   **({"heap_mb": heap} if heap else {}), **(extra or {})},
             node_id=self.node_id)
         self.store.add_run(rec, job_id=job_id)
         if self.prof.get("cooldown_s"):
@@ -167,7 +203,7 @@ def judge_submission(store: Store, sub_id: str, profile_name: str = "default", p
     build = ensure_build(store, sub, langs, compile_box_for(runner.prof))
     if not build["ok"]:
         log(f"{sub.id}: compile error\n{build['log'][-1500:]}")
-        return {"verdict": "CE", "tests": [], "compile_log": build["log"]}
+        return {"verdict": "CE", "tests": [], "compile_log": build["log"], "compile_timeout": bool(build.get("timed_out"))}
     policy = make_policy(policy_name, policy_params)
     # per-worker TL scale from canary calibration (oj.worker.health): a slower worker gets a proportionally larger TL
     scale = float(runner.prof.get("tl_scale", 1.0))
@@ -212,7 +248,10 @@ def borderline_tests(result: dict, margin: float, direction: str = "both") -> li
     >= (1 - margin) x TL. faster: every AC, and a TLE at <= (1 + margin) x TL. Any judged test counts, not only the
     failing one: a test passed by a hair here may fail on the reference.
     screen: the result's verdict decides, not each test: an AC or TLE is not settled here (its AC/TLE tests are
-    listed), any other verdict is."""
+    listed), any other verdict is.
+    Every direction: a CE from a compile that hit its time limit is not settled here (['compile timeout'])."""
+    if result.get("compile_timeout"):
+        return ["compile timeout"]
     if direction == "screen":
         if result.get("verdict") not in TIMING_VERDICTS:
             return []
@@ -268,7 +307,8 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
          overrides: dict | None = None, lease_s: float = 60, max_attempts: int = 3, health_profile: str = "contest",
          canary: bool = True, canary_every_jobs: int = 25, canary_interval_s: float = 300, tolerance: float = 0.05,
          scale_tl: bool = True, quarantine_poll_s: float = 30, node_class: str | None = None,
-         reference_class: str | None = None, route_margin: float | None = None, route_rule: str = "screen"):
+         reference_class: str | None = None, route_margin: float | None = None, route_rule: str = "screen",
+         route_defer_s: float = 2.0):
     """Process queued jobs. Several workers may share the database, each with its own box (and CPU):
     concurrency on one machine is itself a noise factor, so research runs keep one worker.
 
@@ -283,7 +323,10 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
     otherwise. A job for the
     reference class is queued first (the contestant sees PENDING, never the provisional verdict) and its result
     replaces this one. Without a reference worker running, such jobs wait. route_margin None: the default for the
-    direction (ROUTE_MARGIN_ONE_SIDED or ROUTE_MARGIN)."""
+    direction (ROUTE_MARGIN_ONE_SIDED or ROUTE_MARGIN). route_defer_s: a non-reference worker takes a new job without a
+    class only after it has waited this long, so an idle reference worker takes it first (an AC or TLE judged here is
+    judged again on the reference: both nodes' time, and a later verdict); jobs of its own class and jobs whose lease
+    expired are taken at once."""
     from .health import CanaryRunner, Health, baseline, reference, tl_scale, worker_key
     overrides = dict(overrides or {})
     wid = worker_id or default_worker_id(overrides.get("box"))
@@ -359,7 +402,8 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
                 health.event("resume", {"ratios": ratios})
                 log(f"worker {wid}: canary back to baseline {ratios}: resuming")
                 quarantined = False
-        job = store.claim_job(wid, lease_s, max_attempts, node_class=node_class)
+        job = store.claim_job(wid, lease_s, max_attempts, node_class=node_class,
+                              defer_s=route_defer_s if routing else 0.0)
         if job is None:
             if once:
                 return
@@ -378,13 +422,20 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
             except Exception as e:  # keep the worker alive; the job records the error
                 verdict, error, r = None, repr(e), {}
         near = borderline_tests(r, route_margin, route_dir) if routing and not hb.lost else []
-        if near:        # queued before this job finishes: the latest job is then the pending one, never this verdict
-            j2 = store.add_job(job["submission_id"], job["profile"], job["policy"],
-                               json.loads(job["policy_params_json"] or "{}"), user_id=job["user_id"],
-                               priority=job["priority"] + 1, node_class=reference_class, parent_job=job["id"])
-            log(f"job {job['id']}: {verdict} on {node_class} not settled here ({', '.join(near)}): "
-                f"job {j2} re-decides it on {reference_class}")
-        if hb.lost or not store.finish_job(job["id"], verdict=verdict, error=error, worker_id=wid):
+        if hb.lost:
+            done = False
+        elif near:      # one transaction: routed once, and the latest job is the pending one, never this verdict
+            j2 = store.finish_and_route(job["id"], verdict, error, wid, dict(
+                sid=job["submission_id"], profile=job["profile"], policy=job["policy"],
+                params=json.loads(job["policy_params_json"] or "{}"), user_id=job["user_id"],
+                priority=job["priority"] + 1, node_class=reference_class, parent_job=job["id"]))
+            done = j2 is not None
+            if done:
+                log(f"job {job['id']}: {verdict} on {node_class} not settled here ({', '.join(near)}): "
+                    f"job {j2} re-decides it on {reference_class}")
+        else:
+            done = store.finish_job(job["id"], verdict=verdict, error=error, worker_id=wid)
+        if not done:
             log(f"job {job['id']}: lease lost, result discarded (another worker owns it)")
         else:
             log(f"job {job['id']}: {verdict or 'ERROR ' + str(error)}")

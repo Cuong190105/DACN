@@ -20,7 +20,14 @@ languages:
     # Deterministic JVM (oj_architecture.md §5): heap fixed (-Xms = -Xmx: no resizing), SerialGC (no parallel GC
     # threads adding CPU time), no hsperfdata file. C1-only (-XX:TieredStopAtLevel=1) would cut instruction noise
     # further (2.4% -> 0.11% CV) but slows hot loops; left out of the contest default.
-    run_cmd: [java, -Xms768m, -Xmx768m, -Xss64m, -XX:+UseSerialGC, -XX:-UsePerfData, -cp, ., "{main}"]
+    # Heap: the cgroup memory peak of a JVM follows the heap it is given, not the program's live data (11/12, isolate,
+    # a program allocating garbage with ~0.3 MB live, 3 runs each: peak 225-226 MB at -Xmx768m, 138-139 MB at
+    # -Xmx448m, 70 MB at -Xmx192m). Research profiles use heap_mb (768: every experiment ran with it); profiles with
+    # heap_from_ml (contest) use memory limit - heap_reserve_mb, so a program whose data fits is not MLE because of the
+    # heap size; a program that runs out of that heap (java.lang.OutOfMemoryError) is MLE (verdict.base.hard_outcome).
+    run_cmd: [java, "-Xms{heap_mb}m", "-Xmx{heap_mb}m", -Xss64m, -XX:+UseSerialGC, -XX:-UsePerfData, -cp, ., "{main}"]
+    heap_mb: 768
+    heap_reserve_mb: 64         # headroom for metaspace, code cache, thread stacks (not measured separately)
     artifacts: ["*.class"]
     procs: 64
     mem_extra_kb: 1048576

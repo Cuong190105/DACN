@@ -20,8 +20,9 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from ..config import DB_PATH, PROBLEMS
+from ..config import DB_PATH, PROBLEMS, profile as load_profile
 from ..contest import service as cs
+from ..core.limits import resolve as resolve_tl
 from ..core.problems import load_problem
 from ..lang.registry import load_languages
 from ..store.db import Store
@@ -36,6 +37,16 @@ STATUS = {"no_contest": 404, "no_user": 404, "no_submission": 404, "no_problem":
           "not_registered": 403, "forbidden": 403, "user_disabled": 403,
           "not_started": 409, "ended": 409, "not_ended": 409, "user_exists": 409, "contest_exists": 409,
           "rate_limited": 429}
+
+
+def tl_text(tl: dict[str, int], langs: dict) -> str:
+    """'1000 ms' when every language has the same limit, else 'C++ 1000 ms, Java 2000 ms, Python 3000 ms'."""
+    by_ms: dict[int, list[str]] = {}
+    for k, ms in tl.items():
+        by_ms.setdefault(ms, []).append(langs[k].name)
+    if len(by_ms) <= 1:
+        return f"{next(iter(by_ms))} ms" if by_ms else ""
+    return ", ".join(f"{'/'.join(names)} {ms} ms" for ms, names in sorted(by_ms.items()))
 
 
 # ---- request models -------------------------------------------------------------------------------
@@ -155,13 +166,17 @@ def create_app(db_path: str | Path | None = None, cookie_secure: bool | None = N
         c = cs.contest(store, cid)
         now = time.time()
         started = now >= c.start_at or (u and u["role"] == "admin")
+        langs = {k: v for k, v in load_languages().items() if not c.languages or k in c.languages}
         probs = []
         if started:                                  # problems stay secret until the start
+            prof = load_profile(c.profile)
             for lab, pid in cs.problems(store, cid).items():
                 p = load_problem(pid)
-                probs.append({"label": lab, "id": pid, "name": p.name, "tl_ms": p.tl_ms, "ml_mb": p.ml_kb // 1024})
-        langs = load_languages()
-        allowed = [{"id": k, "name": v.name} for k, v in langs.items() if not c.languages or k in c.languages]
+                # the limit each language is judged with (lang_limits > problem.yaml > TL x tl_mult in contest profiles)
+                tl = {k: resolve_tl(store, p, lang, prof)[0] for k, lang in langs.items()}
+                probs.append({"label": lab, "id": pid, "name": p.name, "tl_ms": p.tl_ms, "lang_tl_ms": tl,
+                              "tl_text": tl_text(tl, langs), "ml_mb": p.ml_kb // 1024})
+        allowed = [{"id": k, "name": v.name} for k, v in langs.items()]
         return {"id": c.id, "title": c.title, "start_at": c.start_at, "end_at": c.end_at, "now": now,
                 "phase": c.phase(now), "freeze_s": c.freeze_s, "penalty_min": c.penalty_s / 60,
                 "problems": probs, "languages": allowed, "max_source_kb": c.max_source_kb,

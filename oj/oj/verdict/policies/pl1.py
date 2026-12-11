@@ -2,8 +2,12 @@
 sampled time) is rerun once after a pause, and the rerun decides.
 
 Evidence (oj_context.md §12-15): on a turbo machine under continuous load, PL1 slows every program by 9-15%;
-judged at TL = 1.05 x its PL1-free time, 67-83% of PL1 runs were wrongful TLEs; this rule brought that to
-3-8% with < 2 runs on average, in four independent data sets. Needs the hardware sampler (profile `sample: true`,
+judged at TL = 1.05 x its PL1-free time, 67-83% of PL1 runs were wrongful TLEs; replayed on stored runs, this rule
+brought that to 3-8% with < 2 runs on average, in the pilot (exploration) and three registered confirmations.
+In those replays the rerun was a run measured after >= 120 s of rest (the start of a segment). The wait used here
+(wait_s, default 30 s, about the PL1 window tau = 28 s) was not tested: whether 30 s is enough is open. The wait
+sleeps inside the job, holding the worker and its box; a deployment that needs the throughput should requeue the
+test with a not-before time instead (not implemented). Needs the hardware sampler (profile `sample: true`,
 MSR readable: root or oj hwd); without limit data it is the single-run policy."""
 from __future__ import annotations
 

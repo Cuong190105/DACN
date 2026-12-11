@@ -13,7 +13,7 @@ from dataclasses import replace
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from oj.core.models import Limits, RunSpec  # noqa: E402
-from oj.lang.registry import compile_source, load_languages  # noqa: E402
+from oj.lang.registry import compile_source, fill_run_cmd, load_languages  # noqa: E402
 from oj.verdict.base import hard_outcome  # noqa: E402
 from test_core import ctx, run  # noqa: E402
 
@@ -48,13 +48,14 @@ class Sandbox(unittest.TestCase):
         L = replace(self.langs[lang], **lang_over)
         return compile_source(L, src, os.path.join(self.tmp, uuid.uuid4().hex), COMPILE_BOX)
 
-    def exec(self, b, stdin=None, fsize_kb=65536, time_s=5.0, perf=False):
+    def exec(self, b, stdin=None, fsize_kb=65536, time_s=5.0, perf=False, heap_mb=768):
         sp = None
         if stdin is not None:
             sp = os.path.join(self.tmp, uuid.uuid4().hex)
             with open(sp, "w") as f:
                 f.write(stdin)
-        spec = RunSpec("s", "t", 0, b.cmd, b.files, sp, Limits(time_s, 2 * time_s + 2, 1048576 * 2, 64, fsize_kb),
+        spec = RunSpec("s", "t", 0, fill_run_cmd(b.cmd, heap_mb), b.files, sp,
+                       Limits(time_s, 2 * time_s + 2, 1048576 * 2, 64, fsize_kb),
                        "test", "isolate")
         return self.be.run(spec, perf)
 
@@ -71,6 +72,24 @@ class Sandbox(unittest.TestCase):
                 r = self.exec(b, "2 40\n")
                 self.assertEqual((r.sandbox_status, r.stdout.strip()), (None, b"42"), r.stderr_head)
 
+    def test_jvm_peak_follows_heap_and_out_of_heap_is_mle(self):
+        """languages.yaml: a JVM's cgroup peak follows the heap it is given, not the program's live data; a program
+        that runs out of its heap is MLE, not RE (the contest profile sizes the heap from the memory limit)."""
+        garbage = ("public class Main{public static void main(String[] a){Object[] ring=new Object[1000];"
+                   "for(int i=0;i<1000;i++)ring[i]=new int[64];long s=0;"
+                   "for(int i=0;i<20_000_000;i++){int[] x=new int[64];x[i&63]=i;ring[i%1000]=x;"
+                   "s+=((int[])ring[(i*7)%1000])[i&63];}System.out.println(s);}}\n")     # ~0.3 MB live
+        b = self.build("java", garbage)
+        big, small = (self.exec(b, heap_mb=h) for h in (768, 192))
+        self.assertEqual((big.exit_code, small.exit_code), (0, 0), (big.stderr_head, small.stderr_head))
+        self.assertLess(small.mem_peak_kb, 0.6 * big.mem_peak_kb, (small.mem_peak_kb, big.mem_peak_kb))
+        hog = ("public class Main{public static void main(String[] a){java.util.List<int[]> l=new java.util.ArrayList<>();"
+               "for(int i=0;i<200;i++)l.add(new int[1<<18]);System.out.println(l.size());}}\n")   # 200 MB live
+        r = self.exec(self.build("java", hog), heap_mb=64)
+        self.assertIn("java.lang.OutOfMemoryError", r.stderr_head)
+        self.assertEqual(hard_outcome(run(signal=r.signal, sandbox_status=r.sandbox_status, exit_code=r.exit_code,
+                                          mem_peak_kb=r.mem_peak_kb, extra={"stderr_head": r.stderr_head}), ctx()), "MLE")
+
     def test_include_of_host_file_fails(self):
         b = self.build("cpp", '#include "/etc/passwd"\nint main(){}\n')
         self.assertFalse(b.ok)
@@ -86,7 +105,16 @@ class Sandbox(unittest.TestCase):
     def test_compile_error_log_is_returned(self):
         b = self.build("cpp", "int main(){ return x; }\n")
         self.assertFalse(b.ok)
+        self.assertFalse(b.timed_out)
         self.assertIn("was not declared", b.log)
+
+    def test_compile_timeout_is_flagged(self):
+        src = os.path.join(self.tmp, f"{uuid.uuid4().hex}.cpp")
+        with open(src, "w") as f:
+            f.write("#include <bits/stdc++.h>\nint main(){}\n")       # ~0.6 s of CPU to compile
+        b = compile_source(self.langs["cpp"], src, os.path.join(self.tmp, uuid.uuid4().hex), COMPILE_BOX, timeout=0.1)
+        self.assertEqual((b.ok, b.timed_out), (False, True))
+        self.assertIn("timed out", b.log)
 
     # --- run ---------------------------------------------------------------------------------
     def test_worker_environment_does_not_leak(self):
@@ -173,7 +201,24 @@ class ContestJudge(unittest.TestCase):
     def test_compile_error(self):
         r = self.judge("int main(){ syntax error }\n")
         self.assertEqual(r["verdict"], "CE")
+        self.assertFalse(r["compile_timeout"])
         self.assertIn("error", r["compile_log"])
+
+    def test_compile_timeout_is_compiled_again(self):
+        from functools import partial
+        from oj.worker import worker as W
+        real = W.compile_source
+        W.compile_source = partial(real, timeout=0.1)       # a node too slow for this compile
+        try:
+            r = self.judge("#include <bits/stdc++.h>\nint main(){}\n")
+        finally:
+            W.compile_source = real
+        self.assertEqual((r["verdict"], r["compile_timeout"]), ("CE", True))
+        self.assertEqual(W.borderline_tests(r, None, "screen"), ["compile timeout"])
+        # the reference compiles again instead of reusing the failed build: the program compiles, prints nothing
+        r = W.judge_submission(self.store, self.created[-1], "contest", "cpu_fixed", {}, log=lambda *a: None,
+                               overrides=self.ov)
+        self.assertEqual(r["verdict"], "WA")
 
 
 if __name__ == "__main__":

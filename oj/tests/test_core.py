@@ -88,6 +88,25 @@ class TestPolicies(unittest.TestCase):
         self.assertEqual(self.decide("cpu_fixed", [run(3.0, sandbox_status="TO")])[0], "TLE")
         self.assertEqual(self.decide("median_of_k", [run(0.5, sandbox_status="SG")], k=3), ("RE", 1))
 
+    def test_jvm_out_of_heap_is_mle(self):
+        oom = 'Exception in thread "main" java.lang.OutOfMemoryError: Java heap space\n\tat Main.main(Main.java:5)\n'
+        self.assertEqual(self.decide("cpu_fixed", [run(0.5, sandbox_status="RE", exit_code=1,
+                                                       extra={"stderr_head": oom})], ctx(JAVA))[0], "MLE")
+        so = 'Exception in thread "main" java.lang.StackOverflowError\n'
+        self.assertEqual(self.decide("cpu_fixed", [run(0.5, sandbox_status="RE", exit_code=1,
+                                                       extra={"stderr_head": so})], ctx(JAVA))[0], "RE")
+        # exit 0 (the program caught it and finished): not decided by the message
+        self.assertEqual(self.decide("cpu_fixed", [run(0.5, extra={"stderr_head": oom})], ctx(JAVA))[0], "AC")
+
+    def test_jvm_heap(self):
+        from oj.lang.registry import load_languages
+        from oj.worker.worker import jvm_heap_mb
+        java = load_languages()["java"]
+        self.assertEqual(jvm_heap_mb(java, P, {}), 768)                         # research: as in every experiment
+        self.assertEqual(jvm_heap_mb(java, P, {"heap_from_ml": True}), 256 - 64)
+        self.assertEqual(jvm_heap_mb(java, replace(P, ml_kb=65536), {"heap_from_ml": True}), 32)   # floor
+        self.assertIn("-Xmx{heap_mb}m", java.run_cmd)
+
     def test_lang_mult(self):
         self.assertEqual(self.decide("cpu_lang_mult", [run(1.5)], ctx(JAVA))[0], "AC")
         self.assertEqual(self.decide("cpu_fixed", [run(1.5)], ctx(JAVA))[0], "TLE")

@@ -10,6 +10,11 @@ Not a hypothesis test and not used to choose any threshold. Prints:
      i.e. the share of TL_P values below cost_P where the rule finalises AC on E although P would give TLE
      (a test judged alone, medians only, no run-to-run noise);
   3. bootstrap 95% intervals (runs resampled within each cell and node; k and r_min recomputed in every resample).
+     The resampling unit is ONE RUN: the 16 runs of a cell on a node are treated as independent, but they share the
+     machine state of one session, so the interval only describes run-to-run noise within this session (not between
+     sessions or machines). Here it is close to the 1 ms resolution of cpu_s;
+  4. as a check on drift within the session, the range of E/P over time segments: median of the 4 runs of a cell in each
+     segment, every E segment paired with every P segment (8 segments of 92 runs, ABBA BAAB, node_stress1.yaml).
 Same exclusions as analyze_stress.py (failed runs, runs not on performance/AC power).
 """
 from __future__ import annotations
@@ -26,17 +31,35 @@ from analyze_confirm_node import E, P
 from analyze_stress import DELTA, HOLDOUT, name, open_db
 
 
+SEGMENT_RUNS = 92          # 23 cells x 4 runs per segment (node_stress1.yaml); checked below: one profile per segment
+
+
 def load(db, eid):
-    q = ("SELECT submission_id, test_id, profile, cpu_s, cycles, hw_before_json, sandbox_status, checker_ok "
+    q = ("SELECT submission_id, test_id, profile, cpu_s, cycles, hw_before_json, sandbox_status, checker_ok, order_idx "
          "FROM runs WHERE experiment_id=? AND profile IN (?,?)")
-    cells = {}
-    for sid, tid, prof, cpu, cyc, hb, status, ok in db.execute(q, (eid, P, E)):
+    cells, seg_prof = {}, {}
+    for sid, tid, prof, cpu, cyc, hb, status, ok, order in db.execute(q, (eid, P, E)):
+        seg = order // SEGMENT_RUNS
+        if seg_prof.setdefault(seg, prof) != prof:
+            sys.exit(f"segment {seg} mixes profiles: SEGMENT_RUNS does not match {eid}")
         h = json.loads(hb or "{}")
         if status or ok == 0 or not cpu or h.get("platform_profile") not in (None, "performance") \
                 or h.get("ac_online") == 0:
             continue
-        cells.setdefault((sid, tid), {P: [], E: []})[prof].append((cpu, cyc))
+        cells.setdefault((sid, tid), {P: [], E: []})[prof].append((cpu, cyc, seg))
     return {c: v for c, v in cells.items() if v[P] and v[E]}
+
+
+def segment_range(v):
+    """(min, max) of E/P over every (E segment, P segment) pair, each side the median of that segment's runs."""
+    med = {}
+    for side in (P, E):
+        by = {}
+        for cpu, _, seg in v[side]:
+            by.setdefault(seg, []).append(cpu)
+        med[side] = [st.median(x) for x in by.values()]
+    ratios = [e / p for e in med[E] for p in med[P]]
+    return min(ratios), max(ratios)
 
 
 def stats(cells):
@@ -86,7 +109,8 @@ def main():
           f"   (bootstrap {boot}, 95%)")
     print(f"theta: one-sided k(1 - {DELTA}) = {k * (1 - DELTA):.4f}; fixed r_min = {r_min:.4f}")
     print("\nw = width of the lenient-AC window below cost_P (share of TL_P), point [95% CI]; cyc = E/P of median cycles")
-    print(f"{'cell':9s} {'E/P':>7s} {'95% CI':>17s} {'cyc':>6s}  {'w one-sided':>22s}  {'w fixed':>22s}")
+    print(f"{'cell':9s} {'E/P':>7s} {'95% CI (runs)':>17s} {'segments':>15s} {'cyc':>6s}  {'w one-sided':>22s}  "
+          f"{'w fixed':>22s}")
     order = sorted(cells, key=lambda c: (c[0] in HOLDOUT, c[0].startswith("xc"), an.prob_of(c[0]), c[1]))
     for c in order:
         cyc = st.median(x[1] for x in cells[c][E]) / st.median(x[1] for x in cells[c][P])
@@ -94,7 +118,8 @@ def main():
         o_lo, o_hi = ci([b[1] for b in bs[c]])
         f_lo, f_hi = ci([b[2] for b in bs[c]])
         label = c[0].replace("canary_", "can_") if c[0] in an.CANARIES else name(c)
-        print(f"{label:9s} {R[c]:7.4f} [{r_lo:.4f}; {r_hi:.4f}] {cyc:6.3f}  "
+        s_lo, s_hi = segment_range(cells[c])
+        print(f"{label:9s} {R[c]:7.4f} [{r_lo:.4f}; {r_hi:.4f}] {s_lo:7.4f}-{s_hi:.4f} {cyc:6.3f}  "
               f"{W[c][0]:6.3f} [{o_lo:.3f}; {o_hi:.3f}]  {W[c][1]:6.3f} [{f_lo:.3f}; {f_hi:.3f}]")
     print("\nHypothetical pure pointer chase (p = *p) at E/P 0.86 / 1.08 (not measured): "
           + "; ".join(f"{r}: w one-sided {max(0, 1 - r / (k * (1 - DELTA))):.3f}, fixed {max(0, 1 - r / r_min):.3f}"

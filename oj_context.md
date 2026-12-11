@@ -822,3 +822,50 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
   - **Điều mới:** trên cùng một tỉ lệ verdict, r_min hơn sàng lọc 0,4–0,6 lần thông lượng trên i5. Trước đây ước lượng chênh khoảng 0,1, vì f của hai quy tắc lấy từ hai nguồn khác nhau. Vậy giá trị của việc kiểm r_min (node-stress-3) lớn hơn đã nghĩ.
   - **Giới hạn:** bài AC lấy từ các cặp A/B nên chạy ở khoảng nửa TL (bài AC thật thường chạy xa hơn, có lợi cho r_min); bỏ qua thời gian dịch; chưa đo chạy song song; nhân i9/i7 lấy W_E/W_P của i5.
   - Báo cáo (rev 147): đoạn và bảng dung lượng ở §10 thay bằng số theo thời gian chấm; khuyến nghị 6 và một mục hướng tiếp ở §12 được sửa theo.
+- **Sửa theo rà soát 5 điểm (11/12, Claude Code; báo cáo rev 147 → 174):**
+  - (1) D4 vào báo cáo. Bảng §7 thêm dòng "Xác nhận 2 (D4) | 9 | 68,3% | 3,7% | 1,66". Đoạn sau bảng ghi pilot là thăm dò (nơi tìm ra quy tắc); H8, C5, D4 là ba đợt kiểm định. Cờ D4 có thêm 0x613, nhưng 0x613 luôn bằng 0 (§8), nên trên thực tế vẫn là cờ PL1. C5 và D4 dùng cùng bộ chương trình. Tóm tắt và khuyến nghị 2 đổi "ba đợt đo / ba bộ dữ liệu" thành "pilot và ba đợt kiểm định". Dải 67–83% → 3–8% và khoảng 1,7 lần chạy không đổi.
+  - (2) Hai biểu đồ nhúng (§5 khối A/B, §7 chính sách chấm lại) thay bằng bảng có chú thích nguồn, vì bản xuất Markdown chỉ còn "[embedded content]". Số lấy từ dữ liệu của chính biểu đồ; biểu đồ cũ còn trong lịch sử phiên bản của doc.
+  - (3) Giới hạn phạm vi. Tóm tắt và §10 ghi rõ kết quả node đo trên hai loại nhân của một CPU; định tuyến giữa hai máy riêng hay hai thế hệ CPU chưa được kiểm (§12).
+    - Sàng lọc chỉ an toàn xét theo kết quả đạt/không đạt. Nó là đường cơ sở vận hành dựa vào luật ICPC, không phải đóng góp.
+    - Loại lỗi báo cho thí sinh có thể khác node tham chiếu, ví dụ TLE ở test 2 trên P nhưng WA ở test 5 trên E khi E/P < k.
+    - Với luật phạt khác nhau theo loại lỗi, hay chấm kiểu OI, mọi test phải chạy trên node tham chiếu.
+    - §11: khuyến nghị 6 tách tính an toàn (không phụ thuộc máy) khỏi các con số (mới đo trên một CPU).
+  - **Ca biên mới tìm thấy (đã sửa, xem mục ngay dưới):** CE do vượt giới hạn dịch 30 s CPU phụ thuộc tốc độ node. Sàng lọc từng chốt CE này trên node khác loại, vì `TIMING_VERDICTS = ("AC", "TLE")` trong `worker.py`.
+- **Sửa ca CE do timeout khi dịch (11/12, Claude Code, theo yêu cầu người dùng):**
+  - Vì sao không chỉ chuyển job: bản dịch được lưu đệm theo bài nộp (`ensure_build`, bảng `builds`). Hai worker P, E trên cùng máy dùng chung bộ đệm, nên P sẽ lấy lại bản dịch lỗi của E và vẫn trả CE.
+  - `Build.timed_out` (`oj/oj/lang/registry.py`) = trạng thái isolate `TO` (CPU hoặc wall), hoặc `TimeoutExpired` khi dịch trên host. Cờ này được lưu vào cột mới `builds.timed_out` (`schema.sql`, và `ADDED_COLUMNS` để nâng cấp DB cũ; `save_build` ghi rõ tên cột).
+  - `ensure_build` không bao giờ dùng lại bản dịch lỗi do timeout: worker nào cần thì dịch lại. Kết quả CE có thêm `compile_timeout`.
+  - `borderline_tests` trả `["compile timeout"]` với mọi quy tắc (screen, margin). Vì vậy node khác loại chuyển ca này về node tham chiếu; node tham chiếu dịch lại và chốt.
+  - Test: `tests/test_nodes.py` thêm 6 test (định tuyến E → P, bộ đệm, timeout trên host, nâng cấp bảng cũ). `tests/test_isolate.py` thêm 2 test với isolate thật: `<bits/stdc++.h>` với giới hạn 0,1 s CPU bị TO; lần chấm lại dịch được và ra WA. 119 test qua trên SQLite. Chưa chạy bản PostgreSQL (không có server ở 55432); đã kiểm tay câu lệnh chuyển sang PostgreSQL.
+  - DB thật (`data/oj.sqlite`) sẽ được thêm cột `timed_out` (mặc định 0) ở lần mở tiếp theo.
+  - Giả định còn lại của sàng lọc (suy luận, chưa đo, chưa xử lý): đầu ra không phụ thuộc tốc độ chạy. Chương trình tự đọc đồng hồ (dừng tìm kiếm gần hết giờ) có thể ra WA trên E ở chỗ P cho AC. Báo cáo rev 175 (§10) và `oj_architecture.md` đã ghi điều này.
+  - (4) Tách hai tiêu chí. §1 thêm đoạn "Mức độ kiểm chứng".
+    - Tiêu chí 1 (nhất quán) được kiểm chứng trực tiếp.
+    - Tiêu chí 2 mới kiểm một phần. Theo loại tải, đổi cấu hình vi phạm tiêu chí này (shift 0,81–1,25, cơ sở của khuyến nghị 4). Theo ngôn ngữ, chỉ có H2' phần 2 (26 cặp) và việc mức dịch không theo ngôn ngữ, đều trên bộ bài viết tay.
+    - Chưa có tỉ lệ phán sai theo ngôn ngữ với TL thật. TL mô phỏng = r × median của chính bài, nên mọi bài sát ngưỡng như nhau theo cách dựng.
+    - Báo cáo không kết luận công bằng giữa C++/Java/Python. §12 thêm hướng tiếp: TL theo (bài, ngôn ngữ) bằng `oj limits compute`.
+  - (5) Tài liệu và CI:
+    - `oj/oj/analysis/metrics.py`: docstring cũ ("resampling cases (submission x test) as clusters") sai, vì hàm lấy mẫu từng case độc lập. `bootstrap_ci` thêm `clusters=` (bootstrap theo cụm, trung bình gộp như ước lượng điểm). `summarize` thêm `subs`, `rho_ci_sub`, `mis_ci_sub`, và `oj analyze` in khoảng theo bài nộp. `tests/test_metrics.py` thêm 6 test; 111 test qua. Không số nào trong báo cáo lấy từ hàm này.
+    - `describe_stress.py` ghi rõ đơn vị lấy mẫu là một lần chạy, và thêm cột dải E/P giữa các đoạn đo (mỗi đoạn 92 lần chạy, một profile). s1/t1 1,1172–1,1181; xc/t1 1,1492–1,1502. Khoảng cách 2,8% giữa s1/t1 và r_min lớn hơn nhiều mức trôi giữa các đoạn. CI theo lần chạy chỉ rộng cỡ độ phân giải 1 ms của cpu_s (s1/t1: P 1,625–1,626 s, E 1,816–1,818 s).
+    - Báo cáo §3 thêm quy ước ghi đơn vị lấy mẫu. §10 ghi CI của bảng giả thuyết là theo 18 bài nộp, CI của node-stress-2 là theo lần chạy.
+    - `oj_architecture.md` thêm ghi chú trạng thái 11/12 ở đầu tệp: kẹp [0.4, 2.5]; định tuyến bằng `--node-class`/`--reference-class`/`--route-rule`, mặc định screen, margin chỉ để tái lập; r_min chưa có trong code; hệ số node theo loại tải bị bác; tnorm dừng. Sửa thêm dòng kẹp, danh sách "Vẫn chưa làm" và mục 8 "Hệ số tốc độ".
+- **Sửa theo rà soát lần hai (`oj_review_issues.md`, 11/12, Claude Code; báo cáo rev 175 → 185; chưa commit):**
+  - Kết quả kiểm từng mục và cách sửa:
+    - A1 đúng, lỗi do bản sửa CE cùng ngày gây ra: máy E (cùng đường dẫn) giữ thư mục build rỗng sau lần dịch timeout, rồi dùng lại dòng `ok=1` do máy P ghi. Sửa: `worker.build_usable` (bản dịch tốt chỉ dùng lại khi mọi tệp kết quả có trên máy này).
+    - A2 đúng nhưng hẹp (cần worker treo quá lease giữa `add_job` và `finish_job`): job bị chuyển hai lần. Sửa: `Store.finish_and_route`, kết thúc và thêm job chuyển trong một giao dịch.
+    - A3 đúng, đã đo (isolate, chương trình tạo rác giữ ~0,3 MB, 3 lần mỗi mức): đỉnh 225–226 MB với `-Xmx768m`, 138–139 MB với 448m, 70 MB với 192m; test mới chạy lại cho 231/144/73 MB. JVM với heap 768 MB có vùng young 256 MB (`PrintFlagsFinal`). Sửa: `{heap_mb}` trong `run_cmd`, điền lúc chạy (`Runner.command`, `registry.fill_run_cmd`); profile nghiên cứu 768 MB như cũ, `contest`/`contest_turbo` có `heap_from_ml` (ML − 64 MB); `java.lang.OutOfMemoryError` + exit ≠ 0 → MLE. DB có 0 lần chạy Java hết heap, nên không verdict cũ nào đổi. Bản dịch cũ lưu `-Xmx768m` sẵn trong `cmd_json` vẫn chạy như trước.
+    - A4 đúng. Sửa: `claim_job(defer_s=)`, `work(route_defer_s=2.0)`, `oj worker --route-defer`.
+    - A5 đúng phần chính; câu "3τ ≈ 84–120 s đã đo" của rà soát sai (120 s là cool-min đã chọn). Mọi đoạn của pilot, đánh giá, xác nhận 1 và 2 bắt đầu sau `cool_s` = 120 s (một đoạn của đánh giá 600 s). Sửa docstring `pl1.py` ("bốn bộ dữ liệu độc lập" → pilot thăm dò + ba đợt đăng ký; chờ 30 s chưa kiểm; nên xếp lại hàng đợi thay vì ngủ), README, báo cáo §7.
+    - A6 đúng. Sửa: `contest_info` thêm `lang_tl_ms`, `tl_text` (TL theo `core.limits.resolve` với profile của kỳ thi); hai template hiện TL theo ngôn ngữ.
+    - B1: không sửa. Hướng dẫn của Claude Docs quy định công thức hiển thị là khối ```latex (TeX trần), nên khối `\rho = 2p(1-p)` là đúng dạng; bản xuất Markdown chỉ hiện mã TeX, còn `\[ \]` và `\_` là escape của trình xuất. Chưa kiểm cách bản Word/PDF hiển thị công thức (bản docx export về dạng base64, không giải nén được).
+    - B2 đúng. Khuyến nghị 5 sửa theo số tắt turbo: W90 số lệnh Java 0,56–10,2% (median 4,6%, cycles 5,7%, số lệnh lớn hơn ở 6/12 cặp); e1_py_A 22%.
+    - B3 đúng: ghi chú nháp ở §13 thay bằng câu mô tả.
+    - B4 đúng: §10 thêm E/P của số lệnh (node-pe-1_analysis.txt, dòng "Exploratory: instructions E/P").
+    - B5 đúng: 0,361 không có trong tệp nào. Đã lưu `oj-lab/node/node-pe-1_confirm.txt` (chạy lại `analyze_confirm_node.py node-pe-1`, chỉ đọc DB; đầu tệp ghi rõ đây là mô tả, các dòng HC không phải kiểm định với node-pe-1). Báo cáo ghi 0,445 là theo ô, hệ số kẹp 1,5; 0,361 là theo bài nộp, không kẹp.
+    - B6 đúng: ô chi phí của cấu hình giãn cách = ≈ 2 (`r_eval.log`: "paced x1.0", nghỉ bằng thời gian chạy).
+    - C1 đúng: README sửa dòng 3, kẹp [0.4, 2.5], `PYTHONHASHSEED`, số test, bảng chính sách thêm `pl1_rerun`, CI theo bài nộp; thêm phần "Nhiều loại node" và đoạn heap Java.
+    - C2: chi tiết của rà soát sai (12 tệp sửa + 1 tệp mới lúc kiểm). `runner.py.bak`…`bak7` có trong lịch sử git; `bak8` thì không (bản trước lần sửa lúc 03/12 20:19, có lẽ là mã đã chạy đợt xác nhận 1 lúc 19:18–20:01; xem dòng "bản trước: runner.py.bak8"), nên chưa xoá gì. `oj-lab/known/__pycache__/runner.cpython-314.pyc` đang bị track. Chờ người dùng quyết.
+    - D1 đúng một phần: con số β ≈ 0,05–0,15 của rà soát là phỏng đoán. Báo cáo §12 thêm mục: bài trong ước lượng chỉ có 1–2 test; (1 − p)^m; β có lẽ gần đầu dưới nên G của sàng lọc quanh 1,07 (suy luận, phải đo).
+    - D2 đúng: §10 thêm giả định MLE. Số node-pe-1 (theo ô bài nộp × test × node, 16 lần): đỉnh nhỏ nhất lệch P/E tối đa 1,5% (median 0,01%); ô rộng nhất p2_cpp_B/t1 trên P 13,1–31,6 MB, p3_java_A/t2 trên P 39,5–82,7 MB, e3_java_B/t2 P 131,6–207,6 / E 131,3–182,8 MB; tỉ lệ ô có max/min > 1,10: C++ 2%, Java 10%, Python 0%. Vì có ngoại lệ C++, không viết "bộ nhớ C++ cố định".
+  - Báo cáo (rev 185): §6 ô chi phí; §7 thời gian chờ của pl1_rerun; §9 bảng (chờ 2 s); §10 câu về số lệnh, chú thích HN3, giả định MLE trong đoạn sàng lọc; §11 khuyến nghị 5; §12 hai mục hạn chế mới (số test và β; heap Java 768 MB); §13 ghi chú (*).
+  - Test: 127 test (SQLite) đều qua, gồm test isolate thật cho heap Java; PostgreSQL chưa chạy (không có server).

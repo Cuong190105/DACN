@@ -10,6 +10,7 @@ from typing import Callable, Protocol
 from ..core.models import Decision, JudgeContext, RunRecord
 
 SIGXFSZ = 25    # sent by the kernel when a write exceeds the sandbox file-size limit (isolate --fsize)
+JVM_OOM = "java.lang.OutOfMemoryError"  # the JVM ran out of the heap it was given (languages.yaml heap_mb)
 
 
 class Policy(Protocol):
@@ -30,6 +31,8 @@ def hard_outcome(run: RunRecord, ctx: JudgeContext) -> str | None:
         return "OLE"
     if run.oom_killed or (run.mem_peak_kb is not None and run.mem_peak_kb > ctx.problem.ml_kb):
         return "MLE"
+    if run.exit_code not in (None, 0) and JVM_OOM in ((run.extra or {}).get("stderr_head") or ""):
+        return "MLE"        # heap sized from the memory limit (contest profiles): out of heap = out of memory
     if run.sandbox_status in ("RE", "SG") or (run.exit_code not in (None, 0)):
         return "RE"
     return None

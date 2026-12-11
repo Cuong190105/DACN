@@ -24,7 +24,7 @@ ADDED_COLUMNS = [("jobs", c, d) for c, d in (
     ("worker_id", "TEXT"), ("lease_until", "REAL"), ("attempts", "INTEGER NOT NULL DEFAULT 0"), ("started_at", "REAL"),
     ("user_id", "INTEGER"), ("priority", "INTEGER NOT NULL DEFAULT 0"), ("fair_seq", "INTEGER NOT NULL DEFAULT 0"),
     ("suspect", "INTEGER NOT NULL DEFAULT 0"), ("node_class", "TEXT"), ("parent_job", "INTEGER"))] + [
-    ("runs", "node_id", "TEXT")]
+    ("runs", "node_id", "TEXT"), ("builds", "timed_out", "INTEGER NOT NULL DEFAULT 0")]
 
 
 class Store:
@@ -131,10 +131,11 @@ class Store:
     def submissions(self) -> list[Submission]:
         return [self.submission(r["id"]) for r in self.db.execute("SELECT id FROM submissions ORDER BY id")]
 
-    def save_build(self, sid, ok, build_dir, compile_s, log, files, cmd):
+    def save_build(self, sid, ok, build_dir, compile_s, log, files, cmd, timed_out=False):
         with self.db:
-            self.db.execute("INSERT OR REPLACE INTO builds VALUES (?,?,?,?,?,?,?)",
-                            (sid, int(ok), build_dir, compile_s, log, json.dumps(files), json.dumps(cmd)))
+            self.db.execute("INSERT OR REPLACE INTO builds (submission_id, ok, build_dir, compile_s, log, files_json, "
+                            "cmd_json, timed_out) VALUES (?,?,?,?,?,?,?,?)",
+                            (sid, int(ok), build_dir, compile_s, log, json.dumps(files), json.dumps(cmd), int(timed_out)))
 
     def build(self, sid):
         r = self.db.execute("SELECT * FROM builds WHERE submission_id=?", (sid,)).fetchone()
@@ -150,29 +151,43 @@ class Store:
         node_class: only a worker of that class takes the job (borderline results re-decided on the reference
         node type, oj.worker.worker.work); parent_job: the job it re-decides."""
         with self.db:
-            seq = 0 if user_id is None else self.db.execute(
-                "SELECT COUNT(*) FROM jobs WHERE user_id=? AND status IN ('queued','running')", (user_id,)).fetchone()[0]
-            c = self.db.execute("INSERT INTO jobs(submission_id, profile, policy, policy_params_json, created_at, user_id, "
-                                "priority, fair_seq, node_class, parent_job) VALUES (?,?,?,?,?,?,?,?,?,?)",
-                                (sid, profile, policy, json.dumps(params or {}), time.time(), user_id, priority, seq,
-                                 node_class, parent_job))
-            return c.lastrowid
+            return self._insert_job(sid, profile, policy, params, user_id, priority, node_class, parent_job)
+
+    def _insert_job(self, sid, profile, policy, params, user_id=None, priority=0, node_class=None,
+                    parent_job=None) -> int:
+        """add_job inside the caller's transaction (finish_and_route)."""
+        seq = 0 if user_id is None else self.db.execute(
+            "SELECT COUNT(*) FROM jobs WHERE user_id=? AND status IN ('queued','running')", (user_id,)).fetchone()[0]
+        c = self.db.execute("INSERT INTO jobs(submission_id, profile, policy, policy_params_json, created_at, user_id, "
+                            "priority, fair_seq, node_class, parent_job) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                            (sid, profile, policy, json.dumps(params or {}), time.time(), user_id, priority, seq,
+                             node_class, parent_job))
+        return c.lastrowid
+
+    @staticmethod
+    def _claimable(t: float, node_class: str | None, defer_s: float) -> tuple[str, tuple]:
+        """WHERE clause of claim_job. defer_s > 0: a job without a class is taken only once it has waited that long,
+        so that an idle reference worker takes it first (work(route_defer_s))."""
+        q = "(status='queued' OR (status='running' AND lease_until < ?)) AND "
+        if defer_s > 0:
+            return q + "(node_class = ? OR (node_class IS NULL AND created_at <= ?))", (t, node_class, t - defer_s)
+        return q + "(node_class IS NULL OR node_class = ?)", (t, node_class)
 
     def claim_job(self, worker_id: str = "local", lease_s: float = 60, max_attempts: int = 3,
-                  now: float | None = None, node_class: str | None = None) -> dict | None:
+                  now: float | None = None, node_class: str | None = None, defer_s: float = 0.0) -> dict | None:
         """Atomically take the oldest queued job, or a running one whose lease expired (its worker died).
         A job whose lease expired `max_attempts` times is failed instead of retried forever (a submission
         that crashes the worker must not take the queue down with it). A job with a node_class goes only to a
-        worker of that class; a worker without a class takes only jobs without one."""
+        worker of that class; a worker without a class takes only jobs without one. defer_s: see _claimable."""
         if self.pg:
-            return self._claim_pg(worker_id, lease_s, max_attempts, now, node_class)
+            return self._claim_pg(worker_id, lease_s, max_attempts, now, node_class, defer_s)
         while True:
             t = time.time() if now is None else now
+            where, args = self._claimable(t, node_class, defer_s)
             self.db.execute("BEGIN IMMEDIATE")      # write lock first: two workers cannot pick the same row
             try:
-                r = self.db.execute("SELECT * FROM jobs WHERE (status='queued' OR (status='running' AND lease_until < ?)) "
-                                    "AND (node_class IS NULL OR node_class = ?) "
-                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1", (t, node_class)).fetchone()
+                r = self.db.execute(f"SELECT * FROM jobs WHERE {where} "
+                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1", args).fetchone()
                 if not r:
                     self.db.execute("COMMIT")
                     return None
@@ -189,14 +204,14 @@ class Store:
                 self.db.execute("ROLLBACK")
                 raise
 
-    def _claim_pg(self, worker_id, lease_s, max_attempts, now, node_class=None):
+    def _claim_pg(self, worker_id, lease_s, max_attempts, now, node_class=None, defer_s=0.0):
         """FOR UPDATE SKIP LOCKED: concurrent workers each lock a different row instead of queueing on one."""
         while True:
             t = time.time() if now is None else now
+            where, args = self._claimable(t, node_class, defer_s)
             with self.db:
-                r = self.db.execute("SELECT * FROM jobs WHERE (status='queued' OR (status='running' AND lease_until < ?)) "
-                                    "AND (node_class IS NULL OR node_class = ?) "
-                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1 FOR UPDATE SKIP LOCKED", (t, node_class)).fetchone()
+                r = self.db.execute(f"SELECT * FROM jobs WHERE {where} "
+                                    "ORDER BY priority DESC, fair_seq, id LIMIT 1 FOR UPDATE SKIP LOCKED", args).fetchone()
                 if not r:
                     return None
                 if r["attempts"] >= max_attempts:
@@ -222,13 +237,26 @@ class Store:
 
     def finish_job(self, jid, verdict=None, error=None, worker_id: str | None = None) -> bool:
         """With worker_id, only the current owner can finish the job (a worker that lost its lease is ignored)."""
+        with self.db:
+            return self._finish(jid, verdict, error, worker_id)
+
+    def _finish(self, jid, verdict, error, worker_id) -> bool:
         q = "UPDATE jobs SET status=?, verdict=?, error=?, finished_at=?, lease_until=NULL WHERE id=? AND status='running'"
         a = ["error" if error else "done", verdict, error, time.time(), jid]
         if worker_id is not None:
             q += " AND worker_id=?"
             a.append(worker_id)
+        return self.db.execute(q, a).rowcount == 1
+
+    def finish_and_route(self, jid, verdict, error, worker_id: str, route: dict) -> int | None:
+        """Finishes a job whose result this node cannot settle and queues the job that re-decides it (route: the
+        arguments of add_job), in one transaction. A worker that no longer owns the job (it stalled past its lease
+        and another worker took the job over) does neither, so a job is routed at most once, and no reader sees the
+        job finished without its successor queued. The new job's id, or None when the job was not this worker's."""
         with self.db:
-            return self.db.execute(q, a).rowcount == 1
+            if not self._finish(jid, verdict, error, worker_id):
+                return None
+            return self._insert_job(**route)
 
     def jobs(self, limit=50):
         return [dict(r) for r in self.db.execute("SELECT * FROM jobs ORDER BY id DESC LIMIT ?", (limit,))]

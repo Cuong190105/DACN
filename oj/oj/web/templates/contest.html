@@ -4,7 +4,7 @@
 {% if c.phase == 'before' and not c.problems %}<p>Kỳ thi chưa bắt đầu. Đề bài sẽ hiện khi bắt đầu.</p>{% endif %}
 {% if c.problems %}<table><tr><th>Bài</th><th>Tên</th><th>Giới hạn</th></tr>
 {% for p in c.problems %}<tr><td>{{ p.label }}</td><td><a href="/c/{{ c.id }}/p/{{ p.label }}">{{ p.name }}</a></td>
-<td>{{ p.tl_ms }} ms, {{ p.ml_mb }} MB</td></tr>{% endfor %}</table>{% endif %}
+<td>{{ p.tl_text }}; {{ p.ml_mb }} MB</td></tr>{% endfor %}</table>{% endif %}
 <p class="muted">Penalty {{ c.penalty_min|int }} phút cho mỗi lần sai trước khi AC. Bảng xếp hạng đóng băng {{ (c.freeze_s/60)|int }} phút cuối.</p>
 {% if user and c.problems and c.phase in ('running', 'frozen') or (user and user.role == 'admin' and c.problems) %}
 {% if c.registered or user.role == 'admin' %}

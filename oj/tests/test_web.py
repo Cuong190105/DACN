@@ -87,6 +87,19 @@ class Web(unittest.TestCase):
         st = self.c.get("/api/contests/live/problems/A", headers=h).json()
         self.assertIn("số nguyên tố", st["statement"])
 
+    def test_time_limit_per_language(self):
+        """The contest shows the limit each language is judged with (contest profile: problem TL x tl_mult)."""
+        from oj.lang.registry import load_languages
+        java = load_languages()["java"]
+        h = self.login("an", "password1")
+        p = self.c.get("/api/contests/live", headers=h).json()["problems"][0]
+        self.assertEqual(p["lang_tl_ms"]["java"], round(p["tl_ms"] * java.tl_mult))
+        self.assertEqual(p["lang_tl_ms"]["cpp"], p["tl_ms"])
+        self.assertIn(f"Java {p['lang_tl_ms']['java']} ms", p["tl_text"])
+        self.c.post("/login", data={"username": "an", "password": "password1"})
+        self.assertIn(p["tl_text"], self.c.get("/c/live/p/A").text)
+        self.assertIn(p["tl_text"], self.c.get("/c/live").text)
+
     def test_submit_rate_limit_and_errors(self):
         h = self.login("an", "password1")
         r = self.c.post("/api/contests/live/submissions", headers=h, json={"label": "A", "language": "cpp", "source": CPP})

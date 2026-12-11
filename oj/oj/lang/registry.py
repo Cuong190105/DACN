@@ -24,7 +24,9 @@ def load_languages(path: Path | None = None) -> dict[str, Language]:
             artifacts=tuple(d.get("artifacts") or ()), procs=int(d.get("procs", 1)),
             mem_extra_kb=int(d.get("mem_extra_kb", 0)), runtime_flags=tuple(d.get("runtime_flags") or ()),
             tl_mult=float(d.get("tl_mult", 1.0)), compile_mem_kb=int(d.get("compile_mem_kb", 1048576)),
-            compile_procs=int(d.get("compile_procs", 32)))
+            compile_procs=int(d.get("compile_procs", 32)),
+            heap_mb=int(d["heap_mb"]) if d.get("heap_mb") is not None else None,
+            heap_reserve_mb=int(d.get("heap_reserve_mb", 0)))
     return out
 
 
@@ -35,6 +37,17 @@ class Build:
     cmd: tuple[str, ...]
     compile_s: float
     log: str
+    timed_out: bool = False     # the compiler hit the time limit: depends on the node's speed and load
+
+
+def fill_run_cmd(cmd, heap_mb: int | None) -> tuple[str, ...]:
+    """A build's command with its run-time placeholder filled in: {heap_mb}, the JVM heap (worker.jvm_heap_mb). A
+    command without it (C++, Python, Java builds stored before it existed: -Xmx768m literally) is returned as is."""
+    if not any("{heap_mb}" in c for c in cmd):
+        return tuple(cmd)
+    if heap_mb is None:
+        raise ValueError(f"{cmd[0]}: the run command has {{heap_mb}} but no heap size was given")
+    return tuple(c.replace("{heap_mb}", str(heap_mb)) for c in cmd)
 
 
 def java_main_class(src: str) -> str:
@@ -63,7 +76,7 @@ def compile_source(lang: Language, source_path: str, build_dir: str, box: int | 
                                         time_s=timeout, wall_s=2 * timeout)
         dt, log = time.perf_counter() - t0, r.log
         if not r.ok:
-            return Build(False, {}, (), dt, log)
+            return Build(False, {}, (), dt, log, timed_out=r.status == "TO")   # TO: CPU or wall limit
     else:
         src = os.path.join(build_dir, src_name)
         shutil.copy(source_path, src)
@@ -73,7 +86,7 @@ def compile_source(lang: Language, source_path: str, build_dir: str, box: int | 
             try:
                 p = subprocess.run(cmd, capture_output=True, text=True, timeout=2 * timeout)
             except subprocess.TimeoutExpired:
-                return Build(False, {}, (), time.perf_counter() - t0, "compile timeout")
+                return Build(False, {}, (), time.perf_counter() - t0, "compile timeout", timed_out=True)
             log = (p.stdout + p.stderr)[-4000:]
             if p.returncode != 0:
                 return Build(False, {}, (), time.perf_counter() - t0, log)
@@ -84,5 +97,5 @@ def compile_source(lang: Language, source_path: str, build_dir: str, box: int | 
             files[os.path.basename(f)] = f
     if not files:
         return Build(False, {}, (), dt, log + f"\nno artifacts matching {lang.artifacts}")
-    cmd = tuple(c.format(main=main) for c in lang.run_cmd)
+    cmd = tuple(c.replace("{main}", main) for c in lang.run_cmd)     # {heap_mb} stays: filled in per run (Runner)
     return Build(True, files, cmd, dt, log)

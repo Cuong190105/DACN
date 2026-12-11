@@ -33,7 +33,7 @@ class Language:
     version: str
     source_name: str            # file name the source is saved as before compiling, e.g. main.cpp
     compile_cmd: tuple[str, ...]  # empty = interpreted; {src} {out_dir} are substituted
-    run_cmd: tuple[str, ...]      # run inside the box; {main} is substituted
+    run_cmd: tuple[str, ...]      # run inside the box; {main} filled in at compile time, {heap_mb} at run time
     artifacts: tuple[str, ...]    # glob(s) in the build dir copied into the box
     procs: int = 1
     mem_extra_kb: int = 0       # sandbox headroom (JVM reserves more than it uses)
@@ -41,6 +41,8 @@ class Language:
     tl_mult: float = 1.0        # hand-set multiplier for the cpu_lang_mult baseline
     compile_mem_kb: int = 1048576   # limits of the compile box (compilers run on untrusted input)
     compile_procs: int = 32
+    heap_mb: int | None = None      # JVM heap for {heap_mb}: research profiles (768 MB in every experiment)
+    heap_reserve_mb: int = 0        # profiles with heap_from_ml: heap = memory limit - this (worker.jvm_heap_mb)
 
 
 @dataclass(frozen=True)

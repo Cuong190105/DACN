@@ -57,25 +57,55 @@ def per_case(rows: list[dict], oracle: dict | None = None, band: float = 0.02) -
     return out
 
 
-def bootstrap_ci(vals: list[float], n_boot: int = 2000, alpha: float = 0.05, seed: int = 0) -> tuple[float, float]:
-    """Percentile CI of the mean, resampling cases (submission x test) as clusters."""
-    if len(vals) < 2:
-        return (float("nan"), float("nan"))
+def bootstrap_ci(vals: list[float], n_boot: int = 2000, alpha: float = 0.05, seed: int = 0,
+                 clusters: list | None = None) -> tuple[float, float]:
+    """Percentile CI of the mean of `vals`.
+
+    Without `clusters` every value is resampled on its own. With one value per (submission, test) case,
+    as in `summarize`, that treats the tests of one submission as independent, so the interval is too
+    narrow when they are correlated, and it says nothing about other submissions.
+    `clusters` gives one id per value (e.g. the submission id); whole clusters are then resampled
+    (cluster bootstrap) and each draw takes the mean over all values of the drawn clusters, the same
+    pooled mean as the point estimate. Fewer than two values, or two clusters, gives (nan, nan)."""
+    nan = (float("nan"), float("nan"))
     rng = random.Random(seed)
-    ms = sorted(st.mean(rng.choices(vals, k=len(vals))) for _ in range(n_boot))
+    if clusters is None:
+        if len(vals) < 2:
+            return nan
+        ms = sorted(st.mean(rng.choices(vals, k=len(vals))) for _ in range(n_boot))
+    else:
+        if len(clusters) != len(vals):
+            raise ValueError("clusters needs one id per value")
+        by = defaultdict(list)
+        for v, c in zip(vals, clusters):
+            by[c].append(v)
+        groups = [(sum(v), len(v)) for v in by.values()]
+        if len(groups) < 2:
+            return nan
+        ms = []
+        for _ in range(n_boot):
+            draw = rng.choices(groups, k=len(groups))
+            ms.append(sum(s for s, _ in draw) / sum(n for _, n in draw))
+        ms.sort()
     return ms[int(n_boot * alpha / 2)], ms[int(n_boot * (1 - alpha / 2)) - 1]
 
 
 def summarize(cases: list[dict], by=("policy", "r", "profile", "lang")) -> list[dict]:
+    """Mean ρ and misjudgement rate per group, with two 95% CIs each: `*_ci` resamples cases
+    (submission x test) one by one, `*_ci_sub` resamples whole submissions (see bootstrap_ci)."""
     g = defaultdict(list)
     for c in cases:
         g[tuple(c[k] for k in by)].append(c)
     out = []
     for key, cs in sorted(g.items(), key=lambda kv: tuple(str(k) for k in kv[0])):
         rho = [c["rho"] for c in cs]
-        mis = [c["mis"] for c in cs if c["mis"] is not None]
-        out.append({**dict(zip(by, key)), "cases": len(cs), "rho": st.mean(rho), "rho_ci": bootstrap_ci(rho),
+        subs = [c["submission_id"] for c in cs]
+        mc = [c for c in cs if c["mis"] is not None]
+        mis = [c["mis"] for c in mc]
+        out.append({**dict(zip(by, key)), "cases": len(cs), "subs": len(set(subs)), "rho": st.mean(rho),
+                    "rho_ci": bootstrap_ci(rho), "rho_ci_sub": bootstrap_ci(rho, clusters=subs),
                     "mis": st.mean(mis) if mis else None, "mis_ci": bootstrap_ci(mis) if mis else None,
+                    "mis_ci_sub": bootstrap_ci(mis, clusters=[c["submission_id"] for c in mc]) if mis else None,
                     "runs": st.mean(c["runs"] for c in cs)})
     return out
 

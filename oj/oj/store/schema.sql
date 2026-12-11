@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS submissions (
     created_at REAL
 );
 CREATE TABLE IF NOT EXISTS builds (
-    submission_id TEXT PRIMARY KEY, ok INTEGER, build_dir TEXT, compile_s REAL, log TEXT, files_json TEXT, cmd_json TEXT
+    submission_id TEXT PRIMARY KEY, ok INTEGER, build_dir TEXT, compile_s REAL, log TEXT, files_json TEXT, cmd_json TEXT,
+    timed_out INTEGER NOT NULL DEFAULT 0          -- compile hit its time limit: redone, never reused (worker.ensure_build)
 );
 CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT, submission_id TEXT NOT NULL, profile TEXT, policy TEXT,

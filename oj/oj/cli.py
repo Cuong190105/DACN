@@ -310,7 +310,7 @@ def cmd_worker(a, store):
          health_profile=a.profile, canary=not a.no_canary, canary_every_jobs=a.canary_every,
          canary_interval_s=a.canary_interval, tolerance=a.tolerance, scale_tl=not a.no_scale,
          node_class=a.node_class, reference_class=a.reference_class, route_margin=a.route_margin,
-         route_rule=a.route_rule)
+         route_rule=a.route_rule, route_defer_s=a.route_defer)
 
 
 def cmd_calibrate(a, store):
@@ -465,6 +465,9 @@ def main(argv=None):
     p.add_argument("--route-margin", type=float, default=None,
                    help="with --route-rule margin: one-sided band on a slower/faster node (default 0.20), "
                         "±band on a node of unknown speed (default 0.30)")
+    p.add_argument("--route-defer", type=float, default=2.0,
+                   help="a non-reference worker leaves a new job to the reference workers for this many s, so an "
+                        "idle reference judges it once instead of both nodes (default 2; 0: take it at once)")
     p.set_defaults(f=cmd_worker)
     p = sp.add_parser("calibrate", help="measure this worker's canary baseline (once per machine and box)")
     p.add_argument("--box", type=int); p.add_argument("--cpu", type=int); p.add_argument("--compile-box", type=int)

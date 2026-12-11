@@ -4,6 +4,21 @@
 
 (Hợp nhất với nhánh `oj-contest` 04/12/2026, Claude Code: thêm mục 0b về trạng thái trên nhánh này; các ghi chú *[nhánh oj-contest]* đánh dấu phần đã hiện thực hoặc đã khác thiết kế. Nhật ký chi tiết: `oj_context.md` 15.8.)
 
+(Ghi chú trạng thái 11/12/2026, Claude Code: phần thiết kế bên dưới giữ như bản 04/12 để làm tư liệu, không mô tả hệ thống hiện tại. Những điểm đã khác:
+- `worker/health.py` kẹp hệ số TL trong [0.4, 2.5], trước là [0.67, 1.5]. Giới hạn được nới ở commit `c416697` (05/12), vì ở node-pe-1 việc kẹp làm tỉ lệ sai tăng từ 0,347 lên 0,445.
+- Chấm lại trên node khác đã có, dưới dạng định tuyến về node tham chiếu. Worker nhận `--node-class` và `--reference-class`. Mặc định là `--route-rule screen` (commit `7ccedb1`, 11/12): node khác loại chỉ chốt WA/RE/MLE/OLE/CE, còn mọi AC và TLE chấm trên node tham chiếu. `--route-rule margin` (dải một phía, `--route-margin`, commit `c416697`) chỉ còn để tái lập các đợt node-pe, và worker in cảnh báo khi nó được bật. Ngưỡng `r_min` chưa có trong code. CE do vượt giới hạn thời gian dịch cũng phụ thuộc tốc độ node, nên với mọi quy tắc nó không được chốt trên node khác loại. Node tham chiếu dịch lại, vì bản dịch lỗi do timeout không bao giờ được dùng lại (cột `builds.timed_out`). Giả định còn lại của sàng lọc: đầu ra của chương trình không phụ thuộc tốc độ chạy. Chương trình tự đọc đồng hồ là ngoại lệ, chưa xử lý.
+- Hệ số node theo loại tải (mục 8, mục 9) bị bác bằng thí nghiệm. Không hệ số đơn nào (canary, theo ngôn ngữ, theo loại tải từ bộ đếm) chuyển TL đủ chính xác giữa nhân P và nhân E (node-pe-1: HN4 so với M2 và HN5 không đạt). Hệ số canary vẫn được nhân vào TL khi node khác loại chấm sơ bộ, nhưng không chốt AC/TLE.
+- `tnorm` dừng ở nghiên cứu, vì còn sai 1–3% (báo cáo §8).
+- `analysis` in khoảng tin cậy bootstrap theo bài nộp (mọi test của một bài nộp được lấy mẫu lại cùng nhau). Khoảng theo từng cặp (bài nộp, test) vẫn có trong `summarize`.
+- Sửa theo rà soát lần hai (11/12):
+  - Bản dịch dùng chung chỉ được dùng lại khi thư mục và mọi tệp kết quả có trên máy đang chấm (`worker.build_usable`).
+  - Kết thúc job và thêm job chuyển về node tham chiếu nằm trong một giao dịch (`Store.finish_and_route`), nên worker đã mất lease không chuyển job lần nữa.
+  - Node khác loại chỉ nhận job mới sau `--route-defer` giây (mặc định 2), để node tham chiếu đang rảnh nhận trước.
+  - Heap Java: profile nghiên cứu giữ 768 MB (mọi thí nghiệm); profile `contest`, `contest_turbo` (`heap_from_ml`) cấp heap = ML − `heap_reserve_mb` (64 MB). Vẫn `-Xms = -Xmx`. `java.lang.OutOfMemoryError` → MLE (`verdict.base.hard_outcome`).
+  - Trang kỳ thi hiện TL theo từng ngôn ngữ (`core.limits.resolve` với profile của kỳ thi).
+  - Thời gian chờ 30 s của `pl1_rerun` chưa được kiểm: mô phỏng lấy lần chạy lại từ các lần đo sau ≥ 120 s nghỉ.
+Nhật ký chi tiết: `oj_context.md`.)
+
 ## 0. Trạng thái triển khai (03/12)
 - **[đã có]** `oj/` chạy bằng `python3 -m oj ...`: `core` (models, problems), `lang` (languages.yaml), `sandbox` (isolate, direct), `measure` (perf trong box, meta isolate, hwstate có lấy mẫu trong lúc chạy và MSR 0x64F khi sudo), `store` (SQLite, `runs` append-only bằng trigger), `verdict` (engine + wall_fixed, cpu_fixed, cpu_lang_mult, virtual_time, best_of_k, median_of_k, adaptive), `worker` (hàng đợi bảng jobs), `experiments` (plan YAML, run theo đoạn đổi turbo + đợi nguội, replay, import JSONL của runner.py), `analysis` (ρ, tỉ lệ phán sai, CI bootstrap, chênh lệch ngôn ngữ), 18 test đơn vị. Dữ liệu pilot đã nạp (`pilot-20261203`).
 - **[đã có]** Giới hạn sandbox = 3 × TL (+1 s); mọi chính sách nhận `tl_mode=rel, r=...` để mô phỏng bài sát ngưỡng.
@@ -13,10 +28,10 @@
 ## 0b. Trạng thái trên nhánh `oj-contest` (04/12, commit `43195a1` → `dd9106a`)
 - **[đã có] Gia cố sandbox và contest:** compile trong isolate (box chạy + 100, giới hạn bộ nhớ/tiến trình/thời gian/fsize), biến môi trường theo danh sách trắng, mount `/etc/alternatives`, `--fsize` + verdict **OLE**; profile `contest` (dừng ở test sai đầu tiên, sandbox 1.1 × TL + 0.2 s, tắt perf/sampler); job có lease/heartbeat/attempts, ưu tiên (contest > chấm lại > thí nghiệm) và xoay vòng theo người dùng; `oj-hwd` (daemon root chỉ đọc MSR/RAPL, worker không cần sudo).
 - **[đã có] `contest/`** (luật ICPC: phạt 20 phút, freeze, finalize, đồng hạng, giải đầu tiên; user scrypt, đăng ký, giới hạn tần suất nộp, chấm lại theo bài/lỗi/sát ngưỡng/suspect) và **web/API** (FastAPI: trang thi, đề, nộp bài, bảng xếp hạng SSE, trang quản trị; phiên lưu SHA-256, cookie HttpOnly + kiểm tra Origin, CSP, chặn đăng nhập sai, cache bảng xếp hạng).
-- **[đã có, một phần của `nodes/`]** `worker/health.py`: canary compute/memory, hiệu chỉnh theo worker `host:boxN`, hệ số TL so với worker tham chiếu (trung bình nhân, kẹp [0.67, 1.5]), kiểm tra định kỳ, lệch hai lần liên tiếp → cách ly + đánh dấu job nghi ngờ, tự trở lại. Policy **`pl1_rerun`** (= `pl1_rejudge` ở mục 6).
+- **[đã có, một phần của `nodes/`]** `worker/health.py`: canary compute/memory, hiệu chỉnh theo worker `host:boxN`, hệ số TL so với worker tham chiếu (trung bình nhân, kẹp [0.67, 1.5]; *[11/12]* nay là [0.4, 2.5]), kiểm tra định kỳ, lệch hai lần liên tiếp → cách ly + đánh dấu job nghi ngờ, tự trở lại. Policy **`pl1_rerun`** (= `pl1_rejudge` ở mục 6).
 - **[đã có] Triển khai:** PostgreSQL tùy chọn (`OJ_DB=postgresql://...`, `FOR UPDATE SKIP LOCKED`, pool), mã nguồn bài nộp lưu trong DB cho worker nhiều máy, Docker Compose (Postgres + web + Caddy), unit systemd cho worker (isolate không chạy trong container), `scripts/loadtest.py`. 75 test, chạy được trên cả SQLite và PostgreSQL.
 - **[đã có, 04/12 sau khi hợp nhất tài liệu]** `node_id` trong mỗi lần chạy (+ TL đã dùng); bảng **`lang_limits`** và `oj limits compute|show|set|clear` (TL theo (bài, ngôn ngữ) từ `problems/<id>/refs/<lang>/{pass,tle}/*`, mục 7 và tầng 2 của định nghĩa công bằng); kỳ thi không có `lang_limits` thì dùng TL × `tl_mult` (trước đó `cpu_fixed` dùng cùng TL cho mọi ngôn ngữ); `oj contest whatif` (bảng xếp hạng theo chính sách khác từ lần chạy đã ghi, mục 15 bước 3); `PYTHONHASHSEED=0`, JVM `-Xms=-Xmx` + SerialGC (mục 5, chưa bật chỉ-C1).
-- **Vẫn chưa làm:** `tnorm` (dừng ở nghiên cứu), `bytecode_py`, `node_env`, `cgroup`, `lang_calibrated` theo loại tải, `adaptive_sprt` / chấm lại trên node khác, hệ số node theo loại tải, `node_normalized`, mô phỏng node (`nodes.yaml`), oracle `abs` quy đổi giữa cấu hình, `adversarial/`, phiên bản hoá test.
+- **Vẫn chưa làm:** `tnorm` (dừng ở nghiên cứu), `bytecode_py`, `node_env`, `cgroup`, `lang_calibrated` theo loại tải, `adaptive_sprt` (*[11/12]* chấm lại trên node khác đã có, xem ghi chú đầu tệp), hệ số node theo loại tải và `node_normalized` (*[11/12]* hệ số theo loại tải bị bác, xem ghi chú đầu tệp), mô phỏng node (`nodes.yaml`), oracle `abs` quy đổi giữa cấu hình, `adversarial/`, phiên bản hoá test.
 
 ## 1. Mục tiêu thiết kế
 Hệ thống vừa là **OJ tối thiểu cho contest online** (luật ICPC) vừa là **nền tảng thí nghiệm** cho câu hỏi "verdict có công bằng không" — giữa các lần chạy, giữa các node và giữa các ngôn ngữ. Sáu nguyên tắc:
@@ -193,7 +208,7 @@ experiments(id, plan_yaml, seed, started_at, machine_info_json, notes)
 
 ## 8. Hiệu chỉnh và sức khỏe node
 - **Bộ hiệu chỉnh:** các chương trình known-answer (tính toán thuần, nặng bộ nhớ, tạo nhiều object; C++/Java/Python). Chạy khi node khởi động và mỗi T phút.
-- **Hệ số tốc độ:** tỉ số giữa thời gian trên node và trên node tham chiếu, tính riêng cho từng loại tải (tính toán / bộ nhớ) vì hai loại không co giãn như nhau.
+- **Hệ số tốc độ:** tỉ số giữa thời gian trên node và trên node tham chiếu, tính riêng cho từng loại tải (tính toán / bộ nhớ) vì hai loại không co giãn như nhau. *[11/12: bị bác]* Giữa nhân P và nhân E, không hệ số nào, kể cả theo loại tải, chuyển TL đủ chính xác (node-pe-1, HN5); thay bằng định tuyến về node tham chiếu, xem ghi chú đầu tệp.
 - **Canary:** chèn một chương trình known-answer sau mỗi m bài nộp; nếu lệch quá ngưỡng thì node chuyển `degraded` (chỉ nhận bài không sát ngưỡng) hoặc `quarantined`.
 - *[nhánh oj-contest]* Đã có: canary compute/memory sau mỗi 25 job hoặc 300 s, ngưỡng max(5%, 5 × rMAD mốc), lệch hai lần liên tiếp → cách ly (chưa có trạng thái `degraded`); hệ số tốc độ một con số (trung bình nhân hai canary), báo khi hai canary lệch nhau > 10%. Đo thật: tải nền trên core khác ×1.63, máy chạy pin/balanced ×1.98 → đều bị cách ly.
 - **Phát hiện node lệch:** so tỉ lệ TLE theo node trên cùng bài nộp (từ dữ liệu chấm lại) bằng kiểm định thống kê.
