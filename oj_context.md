@@ -750,8 +750,8 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - HS1 đạt và HS3, HS4 đạt: dùng ngưỡng r_min, dung lượng theo G_fixed.
     - HS4 không đạt, hoặc G_fixed dưới 1,1: dùng sàng lọc, hoặc nhóm node đồng nhất.
   - Điểm 5, 6, 7 của phản biện đã có ở các bổ sung trước (ghi `l2_peers_busy`, chặn khi không ở profile performance hoặc không cắm sạc, đếm `turbo_mismatch`; biên ε và trạng thái xung; cách trình bày HS1, AC lỏng, mô phỏng theo từng ô).
-- **Lượt chạy bị hủy (10/12, khoảng 16:53):** lượt `node-stress-1` bị hủy nhầm sau 10 lần chạy, tất cả trên node_p (đoạn 1). Turbo đã được runner khôi phục. 10 lần chạy này giữ nguyên trong DB (append-only) nhưng không dùng cho phân tích; thời gian của chúng không được xem. Chạy lại với **id `node-stress-2`**: cùng plan, seed, giả thuyết và script. Lệnh phân tích đổi thành `analyze_stress.py node-stress-2`. Log của lần thử chạy lại (chỉ có lỗi "already has 10 runs") nằm ở `oj-lab/node/node-stress-1_aborted.log`.
-- **Kết quả `node-stress-2` (10/12, xong khoảng 18:30; toàn văn `oj-lab/node/node-stress-2_analysis.txt`):**
+- **Lượt chạy bị hủy (10/12, khoảng 16:53):** lượt `node-stress-1` bị hủy nhầm sau 10 lần chạy, tất cả trên node_p (đoạn 1). Turbo đã được runner khôi phục. 10 lần chạy này giữ nguyên trong DB (append-only) nhưng không dùng cho phân tích và không được phân tích. Runner có in dòng tiến độ của từng lần chạy (kèm thời gian trên P) ra màn hình; điều đó không ảnh hưởng kết quả, vì thời gian trên P đã lộ ở bước `--check`. Chạy lại với **id `node-stress-2`**: cùng plan, seed, giả thuyết và script. Lệnh phân tích đổi thành `analyze_stress.py node-stress-2`. Log của lần thử chạy lại (chỉ có lỗi "already has 10 runs") nằm ở `oj-lab/node/node-stress-1_aborted.log`.
+- **Kết quả `node-stress-2` (10/12; theo `started_at` trong DB, lần chạy đầu 17:00:58, cuối 17:40:29, sau commit đăng ký 92b2d50 lúc 15:45; toàn văn `oj-lab/node/node-stress-2_analysis.txt`; log chạy `oj-lab/node/node-stress-2_run.log`, trước đây tên `node-stress-1_run.log` theo tên plan):**
   - Chất lượng dữ liệu: 23 ô, 736 lần chạy. Không lần nào lỗi, bị loại vì nguồn điện hay bị cờ `turbo_mismatch`. Nhân chung L2 bận nhiều nhất 0,039; không lần nào vượt 0,10, nên phân tích độ nhạy trùng hệ phân tích chính. k = 1,651 (compute 1,411, memory 1,932), khớp node-pe-2/3 (1,644/1,647).
   - **Giả thuyết (thống kê đã đăng ký):**
     - HS1 đạt: s1/t1 có (E/P)/k = 0,677 < 0,80, là ô t1 duy nhất vi phạm (s2–s5 t1: 0,88 / 0,90 / 0,86 / 0,95). Không ô t2 nào vi phạm.
@@ -760,7 +760,7 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     - HS4 đạt: bằng 0 trên 5 ô giữ lại.
   - **Phát hiện mô tả, ghi sau khi thấy dữ liệu, đi ngược ý nghĩa của HS3:**
     - r_min đã đăng ký là 1,150 (xc/t1). Thêm xb hay xh cũng không đổi.
-    - Nhưng s1/t1 có E/P = 1,1175 (bootstrap 95% [1,1175; 1,1178]), thấp hơn r_min 2,8%, vượt xa nhiễu (ε = 0,006). Vậy E/P nhỏ nhất của bộ canary không phải cận dưới cho chương trình khác.
+    - Nhưng s1/t1 có E/P = 1,1175 (bootstrap 95% [1,1175; 1,1178], `oj-lab/node/describe_stress.py`), thấp hơn r_min 2,8%, vượt xa nhiễu (ε = 0,006). Vậy E/P nhỏ nhất của bộ canary không phải cận dưới cho chương trình khác.
     - HS3 vẫn đạt chỉ vì các điểm lưới TL đã đăng ký (r ∈ {0,90; 0,95; 1,05; 1,10}) đều cách cost từ 5% trở lên. Trên s1/t1, quy tắc sửa cho AC lỏng khi TL_P ∈ (0,972; 1)·cost_P, khoảng này rơi giữa hai điểm lưới.
     - Biên ε = 0,6% không phủ được 2,8%. xh/t1 (giữ lại) có E/P 1,1519, chỉ cao hơn r_min 0,17%.
     - Xử lý: giữ nguyên ngưỡng và kết luận đã đăng ký. Không trình bày quy tắc sửa là "đã chứng minh an toàn". Không chọn biên mới từ số liệu này; muốn có biên mới phải đăng ký và đo đợt mới.
@@ -783,9 +783,42 @@ Phân loại nhiễu: (1) trạng thái phần cứng (xung nhịp, nhiệt cụ
     | Sửa (r_min) | 0,495 (0,389 / 0,601) | 1,51 | 1,34 | 1,13 |
     | Sàng lọc (f ≈ 0,59) | | 1,41 | 1,27 | 1,10 |
     - r_min thực tế (1,15) cao hơn nhiều mức 0,85 đã lo ở bổ sung 2, nên neo (tỉ lệ ô cũ có E/P < 2·r_min) là 0,93 / 0,87 / 0,90.
-  - **Kết luận theo cách đọc đã đăng ký:** HS1, HS3, HS4 đạt và G_fixed = 1,51 ≥ 1,1, nên báo cáo sửa (D): canary độ trễ thành bắt buộc, ngưỡng chốt AC là r_min·TL_P.
+  - **Kết luận theo cách đọc đã đăng ký (sửa câu chữ sau rà soát 10/12):** HS1, HS3, HS4 đạt và G_fixed (đếm job) = 1,51 ≥ 1,1. Tuy vậy, E/P nhỏ nhất của bộ canary không phải cận dưới (s1/t1 thấp hơn 2,8%), lưới TL chỉ phát hiện được vi phạm có cửa sổ trên 5%, và chuỗi con trỏ thuần được dự đoán còn thấp hơn. Vì vậy quy tắc r_min mới là ứng viên, chờ node-stress-3. Quy tắc một phía bị bác. Sàng lọc an toàn theo cấu tạo, nhưng dung lượng phụ thuộc việc máy chấm có dừng sớm hay không. (Bản cũ của câu này: "báo cáo sửa (D): canary độ trễ thành bắt buộc, ngưỡng chốt AC là r_min·TL_P".)
   - **Hạn chế bắt buộc ghi kèm:**
-    - Quy tắc một phía bị bác: AC lỏng 50% trên ô vi phạm, gặp cả ở bài thường (s1, automaton 15 KB nằm trong L1).
+    - Quy tắc một phía bị bác: trên s1/t1 cửa sổ AC lỏng rộng 15,4% dưới cost_P (50% là tỉ lệ trên lưới 4 điểm), gặp cả ở bài thường (s1, automaton 15 KB nằm trong L1).
     - Quy tắc r_min chỉ đạt ở độ phân giải lưới TL 5%, vì có bài nằm dưới r_min 2,8%.
-    - Chỉ quy tắc sàng lọc an toàn theo cấu tạo cho chấm đạt/không đạt, đổi lại G thấp hơn khoảng 0,10 trên i5-1240P.
+    - Chỉ quy tắc sàng lọc an toàn theo cấu tạo cho chấm đạt/không đạt, đổi lại G thấp hơn khoảng 0,10 trên i5-1240P (theo đếm job; xem rà soát bên dưới: G theo công việc thấp hơn nữa).
     - Kết quả trên một máy, một kiểu E-core.
+- **Đổi worker sang quy tắc sàng lọc (10/12, sau node-stress-2; người dùng duyệt hướng này):**
+  - `oj worker` thêm `--route-rule {screen,margin}`, mặc định `screen`: node khác loại chỉ chốt WA/RE/MLE/OLE/CE, mọi AC và TLE xếp job cho `--reference-class`. Không cần nới giới hạn sandbox (mọi TLE đều chuyển).
+  - `margin` là quy tắc một phía / dải ± cũ, giữ lại chỉ để tái lập node-pe-1..3; worker in cảnh báo không an toàn. `--route-margin` chỉ dùng được với `margin`. Ngưỡng r_min không cài vì chưa có biên an toàn.
+  - Code: `oj/oj/worker/worker.py` (`borderline_tests` thêm hướng `screen`, `work(route_rule=...)`), `oj/oj/cli.py`; test `tests/test_nodes.py` (thêm 3 test, các test cũ chạy với `margin`). 105 test qua.
+  - Chạy thử thật trên bản sao `~/oj-route-demo.sqlite` (DB gốc không đổi; turbo bật như lúc đặt TL demo): 9 bài nộp demo + 1 bài WA (p1, in "0"). Worker E (box 4, hệ số 1,371): bài WA chốt trên E; 9 bài AC/TLE chuyển sang P (jobs 21–29). Worker P: cả 9 AC. p1_cpp_B TLE trên E nhưng AC trên P (ca sát ngưỡng thật, turbo bật). `oj health`: routed jobs P done 10, 0 job đáng ngờ. no_turbo vẫn 0.
+- **Rà soát kết quả node-stress-2 (10/12, sau khi có dữ liệu; mọi số dưới đây chỉ là mô tả, không chọn ngưỡng nào từ chúng):**
+  - **Đã kiểm, đạt:** bổ sung (xh, xb, HS4, runner) nằm trong commit 92b2d50 (15:45), trước lượt hủy (~16:53) và lượt chạy (17:00–17:40). 736 lần = 23 ô × 32. k, r_min, ε, HS1–HS4, f, G khớp file phân tích. s1/t1 là vòng quét automaton; hàm sinh số không nằm trên chuỗi phụ thuộc, nên gọi là bài thường là được.
+  - **Thống kê không phụ thuộc lưới** (`oj-lab/node/describe_stress.py` → `node-stress-2_posthoc.txt`, bootstrap 2000 lần, khoảng 95%): độ rộng cửa sổ AC lỏng w = max(0, 1 − R/θ), θ = k(1 − δ) = 1,321 cho quy tắc một phía, θ = r_min = 1,150 cho quy tắc sửa.
+    | Ô | E/P | w một phía | w sửa |
+    |---|---|---|---|
+    | s1/t1 | 1,1175 | 0,154 [0,151; 0,155] | 0,028 [0,028; 0,029] |
+    | xc/t1 | 1,1499 | 0,129 | 0 |
+    | xh/t1 | 1,1519 | 0,128 | 0 |
+    | xh/t3 | 1,2433 | 0,059 [0,036; 0,066] | 0 |
+    | Chuỗi con trỏ giả định, E/P 0,86 (chưa đo) | | 0,349 | 0,252 |
+  - **Tỉ lệ chu kỳ E/P (cột cycles trong DB):** s1/t1 0,778; xc/t1 0,801; xh/t1 0,802. Xung hiệu dụng (cycles/cpu_s) ≈ 1,66 GHz trên P, 1,16 GHz trên E. E cần ít chu kỳ hơn P ở các ô này, nhưng chưa đủ bù xung thấp hơn.
+  - **Vì sao chuỗi con trỏ có thể thủng sâu hơn (giả thuyết, chưa đo):** vòng xc là `mov edx, [rbx+rdx*4]` (base + index·4). Độ trễ L1D 3 chu kỳ của Gracemont được đo với chuỗi con trỏ thuần (p = *p); kỳ vọng 0,85 ghi trước cho xc 16 KB đã áp con số này cho một vòng không phải chuỗi thuần. Suy từ xc/t1: p = *p ở 16 KB có E/P ≈ 0,86 nếu chỉ E có đường nhanh; ≈ 1,08 nếu cả hai giảm một chu kỳ; ≈ 1,15 nếu không bên nào có.
+  - **G đếm theo job là lạc quan, lạc quan nhất với sàng lọc.** Việc chuyển sang P là việc đắt (gần TL, TLE, và với sàng lọc là mọi AC). Profile `contest` có `stop_on_fail: true` (`oj/config/profiles.yaml`): bài WA dừng ở test sai đầu tiên, nên tốn ít thời gian E hơn một bài AC (β < 1). Công thức đếm job ngầm giả định β = 1. Với sàng lọc, G ≤ 1/(1 − w_rej), w_rej là tỉ lệ công việc (không phải số bài) của các bài bị từ chối không vì thời gian. Mô phỏng thô của người rà soát (tỉ lệ verdict CodeNet), i5-1240P: β = 0,2 → G 1,11; 0,4 → 1,19–1,21; 0,7 → 1,30–1,31; 1 → 1,38–1,39. Chưa chạy lại trong repo. G sàng lọc 1,35–1,45 trước đây chỉ đúng khi β ≈ 1. G theo từng đợt: sửa 1,61 (pe-2) / 1,40 (pe-3), một phía 1,66 / 1,56; chênh giữa hai đợt lớn hơn chênh giữa hai quy tắc, nên báo cáo khoảng.
+  - **Vệ sinh đã làm:** đổi `node-stress-1_run.log` → `node-stress-2_run.log` (đây là log lượt đầy đủ); xoá `node-stress-1_analysis.txt` (rỗng, vì id hủy không có lần chạy nào trên E); thêm `describe_stress.py` in thời điểm chạy, bootstrap, tỉ lệ chu kỳ và w. Script phân tích đã đăng ký không đổi.
+  - **Đề xuất chưa làm (chờ người dùng duyệt):**
+    - node-stress-3, đăng ký trước khi đo: xp (chuỗi con trỏ thuần p = *p, cùng chu trình Sattolo với xc) ở 16 KB và 24 KB. HS5: E/P(xp, 16 KB) < r_min·(1 − ε) = 1,143. Trước khi đo, chạy phần chi phí với r_min ∈ {1,08; 1,00; 0,86} và ghi trước cách đọc. Nếu HS5 đạt: r_min tính cả xp, kết luận theo cách đọc đã đăng ký (G < 1,1 → sàng lọc hoặc nhóm node đồng nhất). Nguyên tắc: canary để tính r_min phải là chương trình cực trị theo hướng có lợi cho E, không phải một mẫu tiện tay. `xp_cpp_A.cpp` chưa có trong repo.
+    - ~~G theo công việc~~: đã làm, xem mục ngay dưới.
+- **G theo thời gian chấm (10/12, mô tả, làm theo đề xuất rà soát; `oj-lab/node/capacity_work.py` → `node-stress-2_capacity.txt`):**
+  - Mô hình: G = min(1 + (n_E/n_P)·S/W_E; W_P/R). W_E là thời gian E cho mỗi bài gửi sang E; S là thời gian P tiết kiệm được (bài chốt trên E); R là thời gian P vẫn phải chấm (bài bị chuyển). Thời gian chấm tính như worker: một lần chạy mỗi test, dừng ở test sai đầu tiên, test TLE bị dừng ở 1,1·TL + 0,2 s (profile `contest`). Dữ liệu node-pe-2/3, TL_P = 2·cost_P(A), r_min = 1,150.
+  - (a) Riêng các cặp A/B (24 AC, 12 TLE): W_E/W_P = 1,81. So với đếm job, G thấp hơn 0,01–0,06. i5-1240P, đếm job / theo thời gian: một phía 1,61 / 1,57; r_min 1,51 / 1,48 (pe-2 1,57, pe-3 1,37). Cách đọc đã đăng ký (G_fixed ≥ 1,1) không đổi.
+  - (b) Tỉ lệ verdict CodeNet (AC 53,6%, TLE 5%, từ chối khác 41,4%). Bài bị từ chối tốn β lần một bài AC; β chưa đo nên quét 0,1–1. Kết quả theo thời gian chấm, cho i5 / i9-13900H / i7-12700:
+    - sàng lọc 1,07–1,42 / 1,04–1,28 / 1,02–1,11;
+    - r_min 1,71–1,83 / 1,47–1,55 / 1,18–1,21;
+    - một phía 1,82–1,90 / 1,55–1,60 / 1,20–1,22.
+  - Với sàng lọc, vế W_P/R chặn G khi β nhỏ (β = 0,1 → 1,07; β = 0,2 → 1,13 trên i5). Kết quả này khớp mô phỏng thô của người rà soát (1,11 / 1,19–1,21 ở β = 0,2 / 0,4; ở đây 1,13 / 1,23).
+  - **Điều mới:** trên cùng một tỉ lệ verdict, r_min hơn sàng lọc 0,4–0,6 lần thông lượng trên i5. Trước đây ước lượng chênh khoảng 0,1, vì f của hai quy tắc lấy từ hai nguồn khác nhau. Vậy giá trị của việc kiểm r_min (node-stress-3) lớn hơn đã nghĩ.
+  - **Giới hạn:** bài AC lấy từ các cặp A/B nên chạy ở khoảng nửa TL (bài AC thật thường chạy xa hơn, có lợi cho r_min); bỏ qua thời gian dịch; chưa đo chạy song song; nhân i9/i7 lấy W_E/W_P của i5.
+  - Báo cáo (rev 147): đoạn và bảng dung lượng ở §10 thay bằng số theo thời gian chấm; khuyến nghị 6 và một mục hướng tiếp ở §12 được sửa theo.

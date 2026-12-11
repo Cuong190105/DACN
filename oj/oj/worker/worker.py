@@ -32,8 +32,18 @@ SANDBOX_TIME_PAD_S = 1.0
 #   >= (1 - 0.2) x the limit; only an AC well inside the limit stands. A node faster than the reference mirrors it.
 #   Safe while no program is relatively faster on this node than the factor says by more than 1 - margin
 #   (min E/P 1.34 vs k 1.64 x 0.8 = 1.32 on node-pe-1/2). Fixed after node-pe-2, confirmed or not by node-pe-3.
+#   node-stress-2 (15.14) broke that premise: a 15 KB automaton ran on E only 0.68 x k slower than on P, and the
+#   one-sided rule judged a should-be TLE as AC in half the draws. A threshold from latency canaries (r_min) passed
+#   the registered test but one program sat 2.8% below it. Kept as route rule 'margin' to reproduce node-pe-1..3.
+# screen (default): this node settles only the rejections that do not depend on time (WA, RE, MLE, OLE, CE); every
+#   AC and TLE is decided on the reference. Right whatever the program's own speed ratio. Pass/fail (ICPC) only:
+#   with several errors any of them may be the judgment (ICPC WF 2024 Judging Notes, item 3), so a WA found here
+#   stands even if the reference would have stopped at an earlier TLE. Partial scoring per test would need every
+#   test on the reference.
 ROUTE_MARGIN = 0.30
 ROUTE_MARGIN_ONE_SIDED = 0.20
+ROUTE_RULES = ("screen", "margin")
+TIMING_VERDICTS = ("AC", "TLE")
 
 
 def route_direction(scale: float) -> str:
@@ -43,7 +53,7 @@ def route_direction(scale: float) -> str:
 
 def route_kill_factor(margin: float | None, direction: str) -> float:
     """Sandbox factor a routing worker needs: see past the band on the TLE side, unless every TLE is re-decided."""
-    if not margin or direction == "slower":
+    if not margin or direction in ("slower", "screen"):
         return 0.0
     return (1 + margin) * 1.1
 
@@ -200,7 +210,14 @@ def borderline_tests(result: dict, margin: float, direction: str = "both") -> li
     cost ratio between two programs itself shifts between P and E cores, by up to 3x against the canary factor).
     both: time within +-margin of TL. slower (this node is slower than the reference): every TLE, and an AC at
     >= (1 - margin) x TL. faster: every AC, and a TLE at <= (1 + margin) x TL. Any judged test counts, not only the
-    failing one: a test passed by a hair here may fail on the reference."""
+    failing one: a test passed by a hair here may fail on the reference.
+    screen: the result's verdict decides, not each test: an AC or TLE is not settled here (its AC/TLE tests are
+    listed), any other verdict is."""
+    if direction == "screen":
+        if result.get("verdict") not in TIMING_VERDICTS:
+            return []
+        return [t["test"] for t in result.get("tests", []) if t["verdict"] in TIMING_VERDICTS] or [result["verdict"]]
+
     def unsettled(t):
         x, v = t.get("ratio"), t["verdict"]
         if v not in ("AC", "TLE"):
@@ -251,7 +268,7 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
          overrides: dict | None = None, lease_s: float = 60, max_attempts: int = 3, health_profile: str = "contest",
          canary: bool = True, canary_every_jobs: int = 25, canary_interval_s: float = 300, tolerance: float = 0.05,
          scale_tl: bool = True, quarantine_poll_s: float = 30, node_class: str | None = None,
-         reference_class: str | None = None, route_margin: float | None = None):
+         reference_class: str | None = None, route_margin: float | None = None, route_rule: str = "screen"):
     """Process queued jobs. Several workers may share the database, each with its own box (and CPU):
     concurrency on one machine is itself a noise factor, so research runs keep one worker.
 
@@ -260,8 +277,10 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
     claimed; the jobs it finished since its last good check are marked suspect) until a check passes again.
 
     Node types (oj_context.md 15.10): a worker of `node_class` takes jobs without a class and jobs of its class.
-    When it is not the `reference_class`, a result this node cannot settle (borderline_tests: one-sided when its TL
-    scale says it is slower or faster than the reference, a +-band otherwise) is not published: a job for the
+    When it is not the `reference_class`, a result this node cannot settle is not published (borderline_tests).
+    route_rule 'screen' (default): every AC and TLE is not settled here. 'margin' (node-pe-1..3 only, not safe:
+    oj_context.md 15.14): one-sided when its TL scale says it is slower or faster than the reference, a +-band
+    otherwise. A job for the
     reference class is queued first (the contestant sees PENDING, never the provisional verdict) and its result
     replaces this one. Without a reference worker running, such jobs wait. route_margin None: the default for the
     direction (ROUTE_MARGIN_ONE_SIDED or ROUTE_MARGIN)."""
@@ -294,20 +313,32 @@ def work(store: Store, once: bool = False, poll_s: float = 1.0, log=print, worke
                     log(f"worker {wid}: WARNING TL scale clamped from {info['raw']:.3f}: outside the range a factor "
                         "can be trusted at all")
     overrides["tl_scale"] = scale
-    route_dir = route_direction(scale)
-    if route_margin is None:
-        route_margin = ROUTE_MARGIN if route_dir == "both" else ROUTE_MARGIN_ONE_SIDED
+    if route_rule not in ROUTE_RULES:
+        raise ValueError(f"route_rule {route_rule!r}: one of {', '.join(ROUTE_RULES)}")
+    if route_rule == "screen":
+        route_dir, route_margin = "screen", None
+    else:
+        route_dir = route_direction(scale)
+        if route_margin is None:
+            route_margin = ROUTE_MARGIN if route_dir == "both" else ROUTE_MARGIN_ONE_SIDED
     if routing:
-        rule = {"both": f"results within ±{route_margin:.0%} of TL",
-                "slower": f"every TLE and every AC at >= {1 - route_margin:.0%} of TL",
-                "faster": f"every AC and every TLE at <= {1 + route_margin:.0%} of TL"}[route_dir]
-        log(f"worker {wid}: node class {node_class} ({route_dir} than the reference), reference {reference_class}: "
-            f"{rule} re-decided on {reference_class}")
+        rule = {"screen": "WA/RE/MLE/OLE/CE settled here, every AC and every TLE",
+                "both": f"results within ±{route_margin or 0:.0%} of TL",
+                "slower": f"every TLE and every AC at >= {1 - (route_margin or 0):.0%} of TL",
+                "faster": f"every AC and every TLE at <= {1 + (route_margin or 0):.0%} of TL"}[route_dir]
+        log(f"worker {wid}: node class {node_class}, reference {reference_class}, rule {route_rule}"
+            + (f" ({route_dir} than the reference)" if route_rule == "margin" else "")
+            + f": {rule} re-decided on {reference_class}")
+        if route_rule == "margin":
+            log(f"worker {wid}: WARNING route rule 'margin' is not safe: a program can run on this node relatively "
+                "faster than the margin allows (node-stress-2: a should-be TLE judged AC). Use it only to reproduce "
+                "the node-pe experiments; contests use the default rule 'screen'")
     log(f"worker {wid} started" + (f" ({overrides})" if overrides else ""))
     if health:
         health.event("start", {"overrides": overrides, "calibrated": health.enabled, "node_class": node_class,
                                "reference_class": reference_class, "route_margin": route_margin if routing else None,
-                               "route_dir": route_dir if routing else None})
+                               "route_dir": route_dir if routing else None,
+                               "route_rule": route_rule if routing else None})
     jobs_since, last_check, quarantined = 0, 0.0, False
     while True:
         if health and health.enabled and (quarantined or jobs_since >= canary_every_jobs or last_check == 0

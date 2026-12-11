@@ -87,8 +87,33 @@ class Routing(unittest.TestCase):
             return results[sid]
         W.judge_submission = judge
 
-    def run_worker(self, cls, ref="P"):
-        W.work(self.s, once=True, canary=False, node_class=cls, reference_class=ref, log=lambda *a: None)
+    def run_worker(self, cls, ref="P", rule="screen"):
+        W.work(self.s, once=True, canary=False, node_class=cls, reference_class=ref, log=lambda *a: None,
+               route_rule=rule)
+
+    def test_screen_rule(self):
+        self.assertEqual(W.borderline_tests(_res("AC", 0.1, 0.2), None, "screen"), ["t0", "t1"])  # far AC too
+        self.assertEqual(W.borderline_tests(_res("TLE", 0.2, 2.5), None, "screen"), ["t0", "t1"])
+        self.assertEqual(W.borderline_tests(_res("WA", 0.9, 0.99), None, "screen"), [])  # settled here
+        for v in ("RE", "MLE", "OLE"):
+            self.assertEqual(W.borderline_tests(_res(v, 0.5), None, "screen"), [])
+        self.assertEqual(W.borderline_tests({"verdict": "CE", "tests": []}, None, "screen"), [])
+        self.assertEqual(W.borderline_tests({"verdict": "AC", "tests": []}, None, "screen"), ["AC"])
+        self.assertEqual(W.route_kill_factor(None, "screen"), 0.0)
+
+    def test_screen_node_sends_every_ac_and_tle(self):
+        self.fake({"far_ac": _res("AC", 0.1, 0.3), "far_tle": _res("TLE", 0.2, 2.5), "wa": _res("WA", 0.2, 0.97),
+                   "ce": {"verdict": "CE", "tests": []}})
+        for sid in ("far_ac", "far_tle", "wa", "ce"):
+            self.s.add_job(sid, "contest", "cpu_fixed", {})
+        self.run_worker("E")
+        self.assertEqual(self.judged, [("far_ac", None), ("far_tle", None), ("wa", None), ("ce", None)])
+        routed = [r[0] for r in self.s.db.execute("SELECT submission_id FROM jobs WHERE node_class='P' ORDER BY id")]
+        self.assertEqual(routed, ["far_ac", "far_tle"])
+
+    def test_unknown_route_rule(self):
+        with self.assertRaises(ValueError):
+            self.run_worker("E", rule="nope")
 
     def test_claim_respects_node_class(self):
         a = self.s.add_job("any", "contest", "cpu_fixed", {})
@@ -109,7 +134,7 @@ class Routing(unittest.TestCase):
         self.fake({"near": _res("AC", 0.3, 0.9), "far": _res("AC", 0.2, 0.4)})
         j_near = self.s.add_job("near", "contest", "cpu_fixed", {}, user_id=7)
         self.s.add_job("far", "contest", "cpu_fixed", {})
-        self.run_worker("E")
+        self.run_worker("E", rule="margin")
         self.assertEqual(self.judged, [("near", 0.30), ("far", 0.30)])
         routed = [dict(r) for r in self.s.db.execute("SELECT * FROM jobs WHERE node_class IS NOT NULL")]
         self.assertEqual(len(routed), 1)
@@ -121,7 +146,7 @@ class Routing(unittest.TestCase):
         self.assertEqual(latest, r["id"])
         self.judged.clear()
         self.fake({"near": _res("TLE", 0.3, 1.05)})
-        self.run_worker("P")                                              # the reference decides, no further routing
+        self.run_worker("P", rule="margin")                               # the reference decides, no further routing
         self.assertEqual(self.judged, [("near", None)])
         row = self.s.db.execute("SELECT status, verdict FROM jobs WHERE id=?", (r["id"],)).fetchone()
         self.assertEqual(tuple(row), ("done", "TLE"))
@@ -147,7 +172,7 @@ class Routing(unittest.TestCase):
         try:
             self.s.add_job("far_tle", "contest", "cpu_fixed", {})
             self.s.add_job("fast_ac", "contest", "cpu_fixed", {})
-            self.run_worker("E")
+            self.run_worker("E", rule="margin")
         finally:
             W.route_direction = orig
         self.assertEqual(self.judged, [("far_tle", 0.20), ("fast_ac", 0.20)])

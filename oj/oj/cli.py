@@ -304,10 +304,13 @@ def cmd_hwd(a):
 def cmd_worker(a, store):
     from .worker.worker import work
     ov = {k: v for k, v in (("box", a.box), ("cpu", a.cpu), ("compile_box", a.compile_box)) if v is not None}
+    if a.route_margin is not None and a.route_rule != "margin":
+        raise SystemExit("--route-margin applies only with --route-rule margin")
     work(store, once=a.once, worker_id=a.id, overrides=ov, lease_s=a.lease, max_attempts=a.max_attempts,
          health_profile=a.profile, canary=not a.no_canary, canary_every_jobs=a.canary_every,
          canary_interval_s=a.canary_interval, tolerance=a.tolerance, scale_tl=not a.no_scale,
-         node_class=a.node_class, reference_class=a.reference_class, route_margin=a.route_margin)
+         node_class=a.node_class, reference_class=a.reference_class, route_margin=a.route_margin,
+         route_rule=a.route_rule)
 
 
 def cmd_calibrate(a, store):
@@ -454,10 +457,14 @@ def main(argv=None):
     p.add_argument("--tolerance", type=float, default=0.05, help="canary band, at least ±this (default 0.05)")
     p.add_argument("--no-scale", action="store_true", help="do not scale TL by this worker's speed vs the reference")
     p.add_argument("--node-class", help="this worker's node type (e.g. P, E): it also takes jobs routed to that type")
-    p.add_argument("--reference-class", help="node type that decides borderline results (the one TL was set on)")
+    p.add_argument("--reference-class", help="node type that decides timing results (the one TL was set on)")
+    p.add_argument("--route-rule", choices=("screen", "margin"), default="screen",
+                   help="screen (default): settle only WA/RE/MLE/OLE/CE here, re-decide every AC and TLE on the "
+                        "reference (pass/fail scoring). margin: the one-sided rule of node-pe-1..3, NOT safe "
+                        "(node-stress-2), only to reproduce those experiments")
     p.add_argument("--route-margin", type=float, default=None,
-                   help="band for re-deciding on the reference: one-sided on a slower/faster node (default 0.20: "
-                        "every TLE, AC at >= 80%% of TL), ±band on a node of unknown speed (default 0.30)")
+                   help="with --route-rule margin: one-sided band on a slower/faster node (default 0.20), "
+                        "±band on a node of unknown speed (default 0.30)")
     p.set_defaults(f=cmd_worker)
     p = sp.add_parser("calibrate", help="measure this worker's canary baseline (once per machine and box)")
     p.add_argument("--box", type=int); p.add_argument("--cpu", type=int); p.add_argument("--compile-box", type=int)
